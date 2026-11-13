@@ -26,6 +26,11 @@ MAX_FRAME = 1024
 MAX_CHAT_MESSAGE = 512
 PASSWORD_ITERATIONS = 600_000
 WORLD_REQUESTS = {"lbp", "otbag", "load_motd", "getweather", "spritenum"}
+OBSERVED_UNIMPLEMENTED_REQUESTS = {
+    "lc": "probable clan-list request",
+    "corpselist": "corpse-list request (response schema unresolved)",
+    "quit": "observed exit message (effect unresolved)",
+}
 STARTER_SPRITE = "spritenum:1"
 # Local encounter values, not recovered from the original server.
 # 23 reads name, current HP, max HP, a second label, and the item variant.
@@ -242,13 +247,22 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             self.world_reply(command)
         elif command == "95" and self.character is not None:
             level, separator, distance = payload.partition(":")
+            level_value = level.strip()
+            distance_value = distance.strip()
+            if not re.fullmatch(r"-?[0-9]{1,5}", level_value):
+                level_value = "<invalid>"
+            if not re.fullmatch(r"-?[0-9]{1,5}", distance_value):
+                distance_value = "<invalid>"
+            log(f"Received encounter request (95): level={level_value}, distance={distance_value}.")
             if level.strip() == "1" and separator and re.fullmatch(r"-?[0-9]{1,5}", distance.strip()):
                 self.request.sendall(encode(STARTER_ENCOUNTER))
-                log("Sent local level 1 encounter (23).")
+                log("Sent local level 1 encounter response (23).")
             else:
-                log("Encounter request outside the local level 1 prototype.")
+                log("Encounter request (95) outside local level 1 scope; no encounter reply sent.")
         elif command == "39":
             log("Received player position update (39; payload omitted).")
+        elif command in OBSERVED_UNIMPLEMENTED_REQUESTS:
+            log(f"Received {OBSERVED_UNIMPLEMENTED_REQUESTS[command]} ({command}; payload omitted; no reply implemented).")
         else:
             log(f"Received unsupported client message command {command!r} (payload omitted).")
 

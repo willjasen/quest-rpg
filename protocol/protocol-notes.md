@@ -1,5 +1,7 @@
 # Quest client protocol notes
 
+For the action-to-command summary, confidence levels, and local server behavior, see the [client command map](client-command-map.md).
+
 ## Scope
 
 Static analysis covers the recovered Quest Beta 4.3.0 client from the May 2006 full installer and the installed Beta 4.4.1 client. The installed client has been run in CrossOver for controlled loopback observations. Treat static-analysis conclusions as leads until confirmed from code or an authorized test server.
@@ -59,7 +61,7 @@ A loopback capture during a LoopHero session recorded `39:-2890:-2922:0:1` repea
 
 The server log and screenshot show the client sends `quit` on exit, after its periodic `39` updates. This is consistent with an exit notification, but its payload and original-server behavior remain unverified.
 
-A level 1 forest encounter sends `95:<level>:<distance>`. The prototype replies `23:Slime:5:5:Local encounter:0:`. The original client then draws the Slime from `graphics/monsters/level1/Slime.jpg` and the player from its built-in sheet. This exchange was verified in CrossOver. The values are local placeholders; the original server's encounter selection and the rest of the battle exchange are unresolved. See the [world entry runbook](../runbooks/2026-11-13-quest-world-entry.md).
+A level 1 forest encounter sends `95:<level>:<distance>`. The prototype replies `23:Slime:5:5:Local encounter:0:` only for a level 1 request with a valid distance. That exchange was verified in CrossOver. In the current playthrough, walking south through the grass to distance 538 opened the battle interface and produced `Encounter request outside the local level 1 prototype.` The user reported a non-Slime encounter; the available screenshot showed no identifiable monster sprite. The exact request fields were not present in the earlier log, so whether this was another level or a malformed field is not established. The current logger records validated level and distance values without logging the raw payload. Original server encounter selection and the rest of the battle exchange remain unresolved. See the [world entry runbook](../runbooks/2026-11-13-quest-world-entry.md) and [client command map](client-command-map.md).
 
 ## In-game chat
 
