@@ -10,4 +10,5 @@
 - [Quest local character registration](2026-11-13-quest-local-registration.md) — Trace and verify local character creation with a loopback server and SQLite storage.
 - [Quest socket-event trace](2026-11-13-quest-socket-event-trace.md) — Statically inspect the installed client and SocketWrench control to narrow connection-state and receive-data callbacks.
 - [Quest local login](2026-11-13-quest-local-login.md) — Set a local password for an existing character and trace the Quest sign-in exchange.
+- [Quest music and audio troubleshooting](2026-11-13-quest-music-audio-troubleshooting.md) — Check the installed MIDI tracks, game sound setting, and CrossOver audio path.
 - [Quest world entry and first encounter](2026-11-13-quest-world-entry.md) — Load Llirrem and the player sprite after sign-in, install the archived Monster Pack, and verify a local Slime encounter.

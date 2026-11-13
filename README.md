@@ -43,4 +43,4 @@ To install the monster portraits and try a level 1 encounter, follow the [world 
 
 ## Research caveats
 
-The 4.4.1 version request and acceptance reply have been verified. The registration server uses placeholder stats for race previews. Other version replies come from static analysis. See the protocol notes for the message format and open questions.
+The 4.4.1 version request and acceptance reply have been verified. The registration server uses placeholder stats for race previews. Other version replies come from static analysis. The installed CrossOver client has valid bundled MIDI tracks, but its current `config.ini` sets `sound=0`; audio playback has not yet been retested with sound enabled. See the protocol notes for the message format and open questions.
