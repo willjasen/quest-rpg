@@ -3,13 +3,15 @@
 from contextlib import closing
 from pathlib import Path
 import sqlite3
+import socket
 import sys
 import tempfile
+import threading
 from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from quest_registration_server import CharacterStore, RegistrationHandler
+from quest_registration_server import CharacterStore, RegistrationHandler, RegistrationServer, encode
 
 
 def wire(text):
@@ -38,7 +40,11 @@ class RegistrationTests(unittest.TestCase):
 
     def exchange(self, *chunks):
         sock = FakeSocket(chunks)
-        server = SimpleNamespace(characters=self.store)
+        server = SimpleNamespace(
+            characters=self.store,
+            add_chat_client=lambda client: None,
+            remove_chat_client=lambda client: None,
+        )
         RegistrationHandler(sock, ("127.0.0.1", 12345), server)
         return sock.replies
 
@@ -68,6 +74,84 @@ class RegistrationTests(unittest.TestCase):
             [wire("91:0")],
         )
         self.assertFalse(self.store.connection.execute("SELECT * FROM characters").fetchall())
+
+    def test_chat_is_only_relayed_for_signed_in_clients(self):
+        messages = []
+        server = SimpleNamespace(
+            characters=self.store,
+            add_chat_client=lambda client: None,
+            remove_chat_client=lambda client: None,
+            broadcast_chat=lambda sender, nickname, message: messages.append(
+                (sender, nickname, message)
+            ),
+        )
+        sock = FakeSocket([])
+        handler = RegistrationHandler(sock, ("127.0.0.1", 12345), server)
+        handler.character = ("LocalHero", "Male", "Elf")
+
+        handler.dispatch("1:hello")
+        self.assertEqual(messages, [(sock, "LocalHero", "hello")])
+
+        handler.character = None
+        handler.dispatch("1:ignored")
+        self.assertEqual(len(messages), 1)
+
+    def test_chat_broadcast_excludes_sender_and_uses_quest_framing(self):
+        server = RegistrationServer(0, self.path)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.characters.close)
+        sender = FakeSocket([])
+        recipient = FakeSocket([])
+        server.add_chat_client(sender)
+        server.add_chat_client(recipient)
+
+        server.broadcast_chat(sender, "LocalHero", "hello")
+
+        self.assertEqual(sender.replies, [])
+        self.assertEqual(recipient.replies, [wire("1:LocalHero:hello")])
+
+    def test_chat_frame_supports_windows_1252_text(self):
+        self.assertEqual(encode("1:LocalHero:café"), wire("1:LocalHero:café"))
+
+    def test_two_signed_in_clients_exchange_chat_over_loopback(self):
+        self.store.create("Alice", "Female", "Elf")
+        self.store.create("Bob", "Male", "Human")
+        self.store.set_password("Alice", "alice123")
+        self.store.set_password("Bob", "bob12345")
+
+        server = RegistrationServer(0, self.path)
+        server_port = server.server_address[1]
+        server_thread = threading.Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        self.addCleanup(lambda: (server.shutdown(), server_thread.join(timeout=2)))
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.characters.close)
+
+        alice = socket.create_connection(("127.0.0.1", server_port), timeout=2)
+        bob = socket.create_connection(("127.0.0.1", server_port), timeout=2)
+        self.addCleanup(alice.close)
+        self.addCleanup(bob.close)
+        alice.settimeout(2)
+        bob.settimeout(2)
+
+        def receive_frame(client):
+            data = bytearray()
+            while not data.endswith(b"\x56"):
+                data.extend(client.recv(1))
+            return bytes(value ^ 0xFF for value in data).decode("cp1252")[:-1]
+
+        for client, nickname, password in ((alice, "Alice", "alice123"),
+                                           (bob, "Bob", "bob12345")):
+            client.sendall(wire("90:@%441=!*"))
+            self.assertEqual(receive_frame(client), "91:1")
+            client.sendall(wire(f"88:{nickname}:{password}"))
+            self.assertEqual(receive_frame(client), "correct_login")
+
+        alice.sendall(wire("1:hello"))
+        self.assertEqual(receive_frame(bob), "1:Alice:hello")
+        alice.settimeout(0.1)
+        with self.assertRaises(socket.timeout):
+            alice.recv(1)
 
 
 if __name__ == "__main__":

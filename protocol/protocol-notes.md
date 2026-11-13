@@ -53,10 +53,14 @@ After sign-in, the client requests `otbag`, `lc`, `lbp`, `load_motd`, and `getwe
 
 A level 1 forest encounter sends `95:<level>:<distance>`. The prototype replies `23:Slime:5:5:Local encounter:0:`. The original client then draws the Slime from `graphics/monsters/level1/Slime.jpg` and the player from its built-in sheet. This exchange was verified in CrossOver. The values are local placeholders; the original server's encounter selection and the rest of the battle exchange are unresolved. See the [world entry runbook](../runbooks/2026-11-13-quest-world-entry.md).
 
+## In-game chat
+
+A loopback capture from the signed-in Beta 4.4.1 client recorded the outbound frame `1:hello again` after sending that message. The client displayed its own message locally as `<LoopHero> hello again`; that local echo does not establish server delivery. The prototype server now accepts command `1` from signed-in sessions and relays `1:<nickname>:<message>` to other signed-in local clients. Two synthetic TCP clients verified the relay framing and recipient behavior. The remote-message display path has not yet been verified in the running client, and the historical server's full chat features (including private messages) remain unknown. See the [chat relay runbook](../runbooks/2026-11-13-quest-chat-relay.md).
+
 ## Open questions
 
 - Determine the historical server's version policy and whether other builds follow the same token format.
-- Map reconnect behavior, remaining character and registration data, and the chat, combat, and game state messages.
+- Map reconnect behavior, remaining character and registration data, chat receive framing and private messages, combat, and game state messages.
 
 Wayback CDX lists two HTTP 404 captures for the advertised `clientdbg.zip` URL. No debug binary was recovered from those captures.
 
