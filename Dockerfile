@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
-COPY scripts/quest_registration_server.py /app/quest_registration_server.py
+COPY scripts/quest_registration_server.py scripts/quest_monsters.py /app/
 
 RUN mkdir -p /data && chown 10001:10001 /data
 USER 10001:10001

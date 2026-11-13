@@ -11,6 +11,7 @@ from getpass import GetPassWarning, getpass
 import hashlib
 import hmac
 from pathlib import Path
+from random import choice
 import re
 import secrets
 import socket
@@ -18,6 +19,8 @@ import socketserver
 import sqlite3
 import threading
 import warnings
+
+from quest_monsters import MONSTERS_BY_LEVEL
 
 LOOPBACK = "127.0.0.1"
 VERSION = "90:@%441=!*"
@@ -33,9 +36,6 @@ OBSERVED_UNIMPLEMENTED_REQUESTS = {
     "quit": "observed exit message (effect unresolved)",
 }
 STARTER_SPRITE = "spritenum:1"
-# Local encounter values, not recovered from the original server.
-# 23 reads name, current HP, max HP, a second label, and the item variant.
-# Variant 0 leaves both optional monster item records empty.
 # travelbag order, identified from the global pairs populated at 0x485026–0x485721.
 # Unarmed has its own globals and is absent from that record.
 SKILL_COMMANDS = (
@@ -49,7 +49,6 @@ SKILL_UPDATES = {
     for index, commands in enumerate(SKILL_COMMANDS)
     for is_rank, command in zip((True, False), commands)
 }
-STARTER_ENCOUNTER = "23:Slime:5:5:Local encounter:0:"
 
 
 def log(message: str) -> None:
@@ -348,6 +347,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
     character: tuple[str, str, str] | None = None
 
     encounter_pending = False
+    last_monster: str | None = None
 
     def handle(self) -> None:
         pending = bytearray()
@@ -399,12 +399,18 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
                 distance_value = "<invalid>"
             log(f"Received encounter request (95): level={level_value}, distance={distance_value}.")
             saved_level = self.server.characters.battle_progress(self.character[0]).level
-            if level_value == str(saved_level) and separator and distance_value != "<invalid>":
-                self.request.sendall(encode(STARTER_ENCOUNTER))
-                self.encounter_pending = True
-                log("Sent local Slime encounter response (23).")
+            if level_value != str(saved_level) or not separator or distance_value == "<invalid>":
+                log("Encounter request has a mismatched level or invalid distance; no reply sent.")
+            elif not (monsters := MONSTERS_BY_LEVEL.get(saved_level)):
+                log("No archived Monster Pack portraits for the saved level; no encounter reply sent.")
             else:
-                log("Encounter request (95) does not match the saved character level or has invalid distance; no encounter reply sent.")
+                # Variant 0 omits item records. Keep HP at the existing local
+                # placeholder until combat balance is understood.
+                name = choice([monster for monster in monsters if monster != self.last_monster])
+                self.request.sendall(encode(f"23:{name}:5:5:Local encounter:0:"))
+                self.last_monster = name
+                self.encounter_pending = True
+                log(f"Sent local encounter response (23): level={saved_level}, monster={name}.")
         elif command in ("battle_won", "battle_lost", "set_stats_run_battle", "set_stats_run", "lup"):
             self.save_battle_report(command, payload)
         elif self.character is not None and command in ("24", "35"):
@@ -511,6 +517,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
 
     def login(self, payload: str) -> None:
         self.encounter_pending = False
+        self.last_monster = None
         nickname, separator, rest = payload.partition(":")
         password, _, _computer_name = rest.partition(":")
         accepted = bool(separator and 1 <= len(password) <= 12

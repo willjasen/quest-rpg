@@ -14,7 +14,7 @@ This map lists commands observed in the installed client or identified in its pa
 | Open world after login | `lc` | Probable clan-list request. | Client sends `lc`; the parser has a `clanlist` response handler that fills the clan list. Pairing and payload format are not recovered. |
 | Load a map | `corpselist` | Corpse-list request. | Sent during map loading; a matching response handler renders corpses. List format and corpse interactions are unknown. |
 | Move or remain in the world | `39:<x>:<y>:<field>:<field>` | Player position update, sent more often during movement and periodically while stationary. | Controlled movement and loopback capture correlate changed coordinates with movement. Trailing fields and coordinate units are unresolved. The server omits the payload in logs. |
-| Enter an encounter | `95:<level>:<distance>` | Encounter request. | Observed during movement through grass; the local server parses level and distance. A recent request was outside the local level 1 scope, so it received no encounter response. The request's parsed values are timestamped in the local log; the full payload is not logged. |
+| Enter an encounter | `95:<level>:<distance>` | Encounter request. | Observed during movement through grass; the local server parses level and distance. The local server checks that the request level matches the saved character level and has a corresponding portrait pool. The request's parsed values are timestamped in the local log; the full payload is not logged. |
 | Win a forest fight | `battle_won:<gold-delta>:<hp>:<xp-delta>:<flask-string>:<flask-value>` | Save victory and rewards. | The client builds the report at `0x4DD0DE–0x4DD1A7`. |
 | Level up after a win | `lup:<gold-delta>:<hp>:<xp-delta>:<flask-value>:<max-hp-delta>:<def-delta>:<str-delta>:<dex-delta>:<int-delta>:<max-mp-delta>` | Save victory and the five allocated attribute points. | The client sends this after allocation from `0x4CE112–0x4CE2E3`. |
 | Update vitals | `24:<hp>`, `35:<mp>` | Save the reported current HP or MP. | The client serializes the corresponding globals. |
@@ -36,9 +36,9 @@ The request/reply pairings and remaining startup details are expanded in [protoc
 | `load_backpack:<fields>` | Inventory contents. | Local prototype sends an empty backpack record. |
 | `load_motd:<message>` | Message-of-the-day panel. | Opens the world form; the player clicks the blue panel to dismiss it. |
 | `rain:<value>`, `snow:<value>`, `night:<value>` | Weather flags. | These values are sent by the local prototype; historical semantics have not been independently recovered. |
-| `23:<name>:<hp>:<max-hp>:<label>:<variant>...` | Encounter/monster record. | Client rendering path was inspected. The local prototype sends a fixed Slime when the requested level matches the saved character level. Original monster selection and battle resolution are unknown. |
+| `23:<name>:<hp>:<max-hp>:<label>:<variant>...` | Encounter/monster record. | The client takes the first field as the monster name and loads `graphics/monsters/level<character level>/<name>.jpg`. The local server chooses a name from the corresponding archive folder. Original monster selection and battle resolution are unknown. |
 | `newuser_success`, `93:<status>` | Registration result. | Observed or identified in the client handlers; see the registration notes and runbook. |
 
 ## Logging policy
 
-The local server prefixes every application log line with an ISO-8601 UTC timestamp. It names recognized commands and omits raw payloads. For `95`, only validated `level` and `distance` fields are included because they are needed to explain whether the local level 1 encounter path applies. Unmapped commands remain visible by token with their payload omitted.
+The local server prefixes every application log line with an ISO-8601 UTC timestamp. It names recognized commands and omits raw payloads. For `95`, only validated `level` and `distance` fields are included because they are needed to explain whether the local encounter path applies. Unmapped commands remain visible by token with their payload omitted.
