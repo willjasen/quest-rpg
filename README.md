@@ -34,7 +34,7 @@ docker compose up --build -d
 docker compose logs -f quest-server
 ```
 
-The server listens on TCP port `16161`. Compose publishes it only on host loopback (`127.0.0.1`) by default, and the SQLite character database persists in the `quest-data` volume. Configure the Quest client to use `127.0.0.1:16161` when the client runs on the same host. To allow clients on another machine, set `QUEST_BIND_ADDRESS=0.0.0.0` in a local `.env` file and restrict access with the host firewall. Set `QUEST_PORT` to change the host port. Stop the service with `docker compose down`; the database volume remains. `docker compose down -v` also deletes character data.
+The server listens on TCP port `16161`. Compose publishes it only on host loopback (`127.0.0.1`) by default, and mounts the existing `~/Library/Application Support/Quest RPG Local` directory at `/data`, where `characters.sqlite3` is stored. The container runs as the current macOS user by setting `QUEST_UID` and `QUEST_GID` in a local `.env`; this lets it update the same SQLite database. Create `.env` with `QUEST_UID=501` and `QUEST_GID=20` (or use the values from `id -u` and `id -g`). Set `QUEST_DATA_DIR` to override the database directory. Configure the Quest client to use `127.0.0.1:16161` when the client runs on the same host. To allow clients on another machine, set `QUEST_BIND_ADDRESS=0.0.0.0` and restrict access with the host firewall. Set `QUEST_PORT` to change the host port. Stop the service with `docker compose down`.
 
 The container runs as an unprivileged user. For local password setup, first create a character through the client, then run:
 
