@@ -29,3 +29,7 @@ Static analysis of the recovered Quest Beta 4.3.0 client from the May 2006 full 
 - Actual transport and initial request bytes; capture them against the local loopback probe before implementing server replies.
 
 Next, map code references around the `modSocketParser` and `encryption` VB project metadata, then trace callers and SocketWrench event/property access in a disassembler suited to native VB6. Do not infer a server implementation contract from strings alone.
+
+## First live handshake observation
+
+With Beta 4.4.1 configured for `127.0.0.1:16161`, CrossOver's Winsock trace and a loopback TCP probe confirmed the client uses TCP. It connected from local port 60306 and sent 12 bytes: `c6 cf c5 bf da cb cb ce c2 de d5 56`. The server sent no reply, and the client kept the TCP connection open. These bytes are opaque and may be encrypted or obfuscated; one observation cannot distinguish a fixed handshake from dynamic data. Capture another launch, then map receive handling before implementing a reply. Wayback CDX lists two 404 captures for the advertised `clientdbg.zip` URL, so this dataset provides no debug binary.
