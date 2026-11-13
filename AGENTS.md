@@ -8,6 +8,7 @@ Keep indexes current when their subjects change: update [`scripts/README.md`](sc
 
 ## Research and implementation
 
+- Only one Quest app can run at a time; do not load more than one Quest app.
 - Treat conclusions from static strings, archived files, and observed client traffic as evidence with stated limits. Mark hypotheses and unresolved protocol details clearly; do not present them as established behavior.
 - Keep archived installers, extracted game binaries, captures, credentials, and other sensitive or bulky research artifacts out of Git unless the user explicitly requests otherwise. Do not put secrets or access-bearing data in documentation, logs, commits, or chat.
 - Preserve loopback-only behavior in local client probes unless the task explicitly requires a different scope. Probes should not send responses or alter the client/server protocol unless that behavior is explicitly requested and documented.
