@@ -19,6 +19,7 @@ Recover and analyze the historical Quest Online Windows client to determine its 
 - The NSIS header contains a payload manifest with `client.exe`, `readme.txt`, `Quest_Constitution.txt`, `version_history.txt`, `Quest.chm`, VB6 runtime/ActiveX dependencies, map files, MIDI files, and graphics.
 - The archived Quest Beta 4.3.0 `client.exe` was recovered without running the installer. It is a 32-bit PE with VB6 runtime dependencies, file/product version `4.02.0001`, compile timestamp `2005-08-15`, company `Quest Staff`, and comments pointing to `quest.dfxwebs.com`.
 - The VB6 binary retains module/form names including `modSocketParser`, `encryption`, `IniFile`, `frmSignOn`, `frmNewUser`, `frmChat`, and `frmSettings`. It references `SocketWrenchCtrl.Socket`; the bundled `CSWSK32.OCX` identifies as Catalyst SocketWrench Control 3.60.3640.
+- Static UTF-16 string inspection identifies `\config.ini`, the `Game Server` section, keys `qms_server` and `qms_port`, and the embedded port value `161`. The client PE imports only `MSVBVM60.DLL`; socket access is mediated through the SocketWrench ActiveX control. This narrows the connection configuration but does not establish TCP/UDP, packet framing, or the full call path.
 - The bundled readme credits Brandon Walters and Ben Patterson. Its version history describes the QMS server, says `qms_server` defaults to `homegrown.dhs.org` in `config.ini`, and records that client/server packets had been encrypted since 2000. Older notes say the QMS used an Access 2000 database and that network code was consolidated into one client form. The server itself was not included in the public downloads.
 - The [archived forum topic “Quest on Linux (Yes, it works)”](https://web.archive.org/web/20061020040702/http://www.questrpg.org/forum/index.php?topic=1136.0) records a 2006 Wine test. The poster reports the client and chat worked, with high-resolution transitions sometimes forcing a relog after death or leaving a dungeon. The captured download page advertised Beta 4.3.1, an updater, and a debug client, but the archive only has the May 2006 Beta 4.3.0 installer and a March 2007 Beta 4.4.1 installer/updater.
 - Added `scripts/extract_legacy_nsis.py`, a read-only-by-default extractor for this NSIS 2.0b3 table layout. Writing files requires `--apply --output-dir PATH`. From the Beta 4.3.0 full installer, 43 of 48 payloads were recovered, including `client.exe`, docs, DLL/OCX dependencies, maps, MIDI, and most graphics. Five entries (`Quest.chm`, `dock.jpg`, `dock_main.jpg`, `plot.jpg`, `splash.jpg`) fail DEFLATE decoding despite the installer CRC checking out; their status is unresolved.
@@ -32,6 +33,7 @@ Recover and analyze the historical Quest Online Windows client to determine its 
 - Read the upstream NSIS source at the March 2003 revision matching v2.0b3, used its structures to identify the old tables, and implemented a bounded parser/extractor in `scripts/extract_legacy_nsis.py`.
 - Used the script to list all payloads and recover supported files into `/tmp/quest43-recovered`; extracted game binaries and assets are not stored in the repository.
 - Inspected the readme, constitution, version history, client PE metadata, static strings, and SocketWrench control metadata. No installer code was run.
+- Continued static inspection with PE import/section data and ASCII/UTF-16 string extraction; recorded current protocol clues and unknowns in [`../protocol/protocol-notes.md`](../protocol/protocol-notes.md).
 - Tried bundled 7-Zip 17.05 and temporary official 7-Zip 26.06; neither recognizes the old NSIS package layout.
 
 ## Verification
@@ -40,11 +42,11 @@ Recover and analyze the historical Quest Online Windows client to determine its 
 - The May 2006 and March 2007 captures differ in size and in embedded Quest beta version.
 - The extracted 4.3.0 client has SHA-256 `76fcc924315f40713a1e6b42001ad19bce0fa8c5bc21bc9b450fd35f8007f49d` and is recognized as a Windows 32-bit executable.
 - NSIS CRC32 checks pass for the 2006/2007 full installers and updaters inspected. The 4.3.0 payloads that fail decoding therefore need separate format-level investigation.
-- The client has not been run; startup behavior, actual port, packet framing, encryption algorithm/keying, and server request/response details remain unverified.
+- The embedded default port value is 161, but runtime use is unverified. The client has not been run; transport type, packet framing, encryption algorithm/keying, and server request/response details remain unknown.
 
 ## Next steps
 
 1. Resolve the five Beta 4.3.0 payloads and the Beta 4.4.1 `client.exe` DEFLATE failures, or continue analysis with the recovered 4.3.0 client.
-2. Reverse engineer `modSocketParser` and `encryption` behavior, then identify connection/port configuration and packet framing from static analysis.
-3. Build a protocol notes document and a small compatible server only after the client protocol is understood.
+2. Reverse engineer `modSocketParser` and `encryption` behavior and trace SocketWrench calls to establish transport and packet framing; see [`../protocol/protocol-notes.md`](../protocol/protocol-notes.md).
+3. Refine the protocol notes as code paths are established, then build a small compatible server only after the client protocol is understood.
 4. Package the server with Docker Compose in a later phase, as requested.
