@@ -9,10 +9,12 @@ Investigate the persistent `Please wait...game is loading...` label shown in the
 - Startup code dispatches client requests `otbag`, `lc`, `lbp`, `load_motd`, and `getweather`; the local server did not recognize `lc` and logged it as unsupported.
 - The available notes and client traces do not establish an `lc` response format or prove that this command controls the loading label. Sending a speculative response could alter the client protocol, so this change only recognizes the request and sends no reply.
 - Updated protocol notes and a focused synthetic test to preserve that evidence boundary.
-- Static string search confirmed the loading label and repair warning exist in the archived client binary, but no callback mapping was established from that search. The label's cause remains unconfirmed.
+- The 4.4.1 client disassembly confirms the login-success path sends `otbag`, `lc`, `lbp`, and `load_motd`, then proceeds to `getweather`. The `load_motd` receive branch opens the main form once and appends the MOTD to the chat log.
+- The main-form resource contains the literal `Please wait...game is loading...` label and the screenshot shows its map and player rendered. No evidence ties this static label to `lc` or a server-side clearing command. The separate command `25` branch is combat text, not a world-ready signal.
+- The user confirmed the label persists after the previous change. This establishes that recognizing `lc` alone does not remove it; it does not establish whether the label is decorative, a stale UI placeholder, or driven by another client-side condition.
 
 ## Verification and remaining work
 
 - `python3 -m unittest discover -s scripts/tests` passed all 8 tests; Python compilation and `git diff --check` passed.
 - A CrossOver restart with the updated listener and observation of the loading label: not performed. The user's running client/session was left untouched.
-- Continue static tracing or perform an authorized loopback capture to determine the `lc` contract and the label's state transition before implementing a response.
+- No supported server-side fix is currently established. Further client-side tracing or runtime observation is needed to determine whether the label is decorative or linked to a separate state transition; do not send speculative protocol replies.
