@@ -51,7 +51,7 @@ The manual sign-in form sends `88:<nickname>:<password>:<computer name>`. Auto l
 
 ## World entry and encounters
 
-After sign-in, the client requests `otbag`, `lc`, `lbp`, `load_motd`, and `getweather`. The local server uses `86:<race>:<gender>:0:`, `spritenum:1`, and the full `travelbag` record to set up a starter character, plus an empty `load_backpack` and clear weather. `load_motd:<message>` opens the main form, which loads the installed Llirrem map. The sprite is local; sending the index before the MOTD was verified to render it in CrossOver. The `86` placeholder does not contain the user's password.
+After sign-in, the client requests `otbag`, `lc`, `lbp`, `load_motd`, and `getweather`. The `lc` request is observed, but its response contract remains unknown; the local server records receipt and sends no guessed reply. The local server uses `86:<race>:<gender>:0:`, `spritenum:1`, and the full `travelbag` record to set up a starter character, plus an empty `load_backpack` and clear weather. `load_motd:<message>` opens the main form, which loads the installed Llirrem map. The sprite is local; sending the index before the MOTD was verified to render it in CrossOver. The `86` placeholder does not contain the user's password.
 
 Static analysis of the 4.4.1 client shows that the login-time `lc` request is followed in the receive parser by a `clanlist` handler that populates the `lstClans` UI list. This strongly suggests `lc` asks the server to load clan names. The pairing is an inference from request order and matching UI/parser code; the original server's `clanlist` payload format has not been recovered, and the local prototype does not yet answer `lc`.
 
