@@ -46,6 +46,7 @@
       <p id="stats"></p>
       <h3>Llirrem</h3>
       <p id="map-status" role="status">Loading the local map...</p>
+      <p id="sprite-status" role="status"></p>
       <canvas id="map" width="576" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
       <div id="map-controls" hidden aria-label="Map controls">
         <button type="button" data-direction="up" aria-label="Move up">↑</button>
@@ -53,7 +54,19 @@
         <button type="button" data-direction="down" aria-label="Move down">↓</button>
         <button type="button" data-direction="right" aria-label="Move right">→</button>
       </div>
-      <p id="map-note" hidden>The dot marks a provisional starting position, not your original character sprite. Exploration is local only: movement is not saved or synced, and combat is not implemented.</p>
+      <p id="map-note" hidden>The starting position and generic sprite are provisional. Exploration is local only: movement is not saved or synced, and combat is not implemented.</p>
+      <div id="encounter-area">
+        <h3>Local encounter</h3>
+        <p>Request the prototype server's fixed level 1 encounter. Battle actions are not implemented.</p>
+        <button id="find-encounter" type="button">Find encounter</button>
+        <p id="encounter-status" role="status"></p>
+        <div id="encounter" hidden>
+          <h4 id="monster-name"></h4>
+          <p id="monster-hp"></p>
+          <img id="monster-image" alt="" hidden>
+          <button id="leave-encounter" type="button">Close encounter</button>
+        </div>
+      </div>
       <h3>Local chat</h3>
       <div id="chat" role="log" aria-live="polite"></div>
       <form id="chat-form">

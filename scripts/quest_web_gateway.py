@@ -6,8 +6,10 @@ from __future__ import annotations
 import argparse
 import asyncio
 from pathlib import Path
+import struct
 
 from aiohttp import WSMsgType, web
+import pefile
 
 from quest_registration_server import INVERT, MAX_FRAME, TERMINATOR, encode
 
@@ -21,7 +23,34 @@ ASSETS = {
 GAME_ASSETS = {
     "/game-assets/llirrem.qmp": ("maps/llirrem.qmp", "application/octet-stream"),
     "/game-assets/standard2.bmp": ("graphics/standard2.bmp", "image/bmp"),
+    "/game-assets/slime.jpg": ("graphics/monsters/level1/Slime.jpg", "image/jpeg"),
 }
+REQUIRED_GAME_ASSETS = ("/game-assets/llirrem.qmp", "/game-assets/standard2.bmp")
+
+
+def sprite_sheet(path: Path) -> bytes:
+    if path.stat().st_size > 32 * 1024 * 1024:
+        raise ValueError("client.exe is too large")
+    pe = pefile.PE(str(path), fast_load=True)
+    try:
+        pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY["IMAGE_DIRECTORY_ENTRY_RESOURCE"]])
+        resources = pe.DIRECTORY_ENTRY_RESOURCE.entries
+        bitmap = next(item for item in resources if item.id == 2)
+        sheet = next(item for item in bitmap.directory.entries if item.id == 264)
+        entry = sheet.directory.entries[0].data.struct
+        expected = 3168 * 256 * 3
+        if entry.Size != 40 + expected:
+            raise ValueError("unsupported sprite bitmap size")
+        data = pe.get_data(entry.OffsetToData, entry.Size)
+        if len(data) < 40:
+            raise ValueError("sprite bitmap header is incomplete")
+        header_size, width, height, planes, bits, compression, size = struct.unpack_from("<IiiHHII", data)
+        if (header_size != 40 or width != 3168 or height != 256 or planes != 1
+                or bits != 24 or compression != 0 or size != expected or len(data) != 40 + expected):
+            raise ValueError("unsupported sprite bitmap format")
+        return struct.pack("<2sIHHI", b"BM", len(data) + 14, 0, 0, 54) + data
+    finally:
+        pe.close()
 
 
 async def asset(request: web.Request) -> web.Response:
@@ -46,6 +75,16 @@ async def game_asset(request: web.Request) -> web.FileResponse:
     filename, content_type = GAME_ASSETS[request.path]
     return web.FileResponse(directory / filename, headers={
         "Content-Type": content_type,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+async def sprite_asset(request: web.Request) -> web.Response:
+    sprite = request.app["sprite_sheet"]
+    if sprite is None:
+        raise web.HTTPNotFound(text="The installed Quest client.exe is needed for character sprites.")
+    return web.Response(body=sprite, content_type="image/bmp", headers={
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     })
@@ -136,17 +175,26 @@ def main() -> None:
         parser.error("ports must be between 1024 and 65535")
     if args.assets_dir is not None:
         args.assets_dir = args.assets_dir.resolve()
-        for filename, _ in GAME_ASSETS.values():
+        for key in REQUIRED_GAME_ASSETS:
+            filename, _ = GAME_ASSETS[key]
             if not (args.assets_dir / filename).is_file():
                 parser.error(f"--assets-dir is missing {filename}")
+    sprites = None
+    if args.assets_dir is not None and (client := args.assets_dir / "client.exe").is_file():
+        try:
+            sprites = sprite_sheet(client)
+        except (OSError, ValueError, pefile.PEFormatError, AttributeError, IndexError, StopIteration, struct.error) as error:
+            parser.error(f"cannot load character sprites from client.exe: {error}")
     app = web.Application(client_max_size=4096)
     app["web_port"] = args.port
     app["quest_port"] = args.quest_port
     app["assets_dir"] = args.assets_dir
+    app["sprite_sheet"] = sprites
     for path in ASSETS:
         app.router.add_get(path, asset)
     for path in GAME_ASSETS:
         app.router.add_get(path, game_asset)
+    app.router.add_get("/game-assets/sprites.bmp", sprite_asset)
     app.router.add_get("/ws", websocket)
     web.run_app(app, host=HOST, port=args.port, access_log=None)
 
