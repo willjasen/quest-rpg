@@ -23,5 +23,13 @@ Record the objective, relevant initial state, actions and useful commands, probl
 
 - Before editing, inspect `git status --short --branch`. Preserve all pre-existing or concurrent changes and stage only paths owned by the current task.
 - Do not use blanket staging. Review the staged diff and exclude secrets before committing.
-- Commit task-owned changes at meaningful milestones. Push only when the branch has an upstream and every outgoing commit belongs to the current task. Never force-push, create a remote, merge branches, or rewrite shared history.
+- Commit task-owned changes at meaningful milestones. Push only to an existing configured remote when every outgoing commit belongs to the current task. Never force-push, create a remote, merge branches, or rewrite shared history.
 - Do not add or run tests unless the user asks to test or verify implementation.
+
+## Codex worktree and pull request workflow
+
+- For each coding task, use an isolated local Git worktree on a task-specific feature branch based on the repository's default branch. Do not make task changes directly in the default-branch checkout or reuse another task's branch unless the user asks.
+- Start by checking the worktree and branch status. Preserve unrelated changes, and commit only files owned by the task.
+- When implementation is complete, run the applicable checks, commit the task changes, push the feature branch to the existing configured remote, and open a pull request targeting the default branch. Include a concise summary and the checks' actual results in the pull request description.
+- Leave the pull request open for review and merge; address review feedback and failing required checks when possible. Do not merge it, force-push, or rewrite shared history unless the user explicitly asks.
+- If the repository has no usable configured remote or pull request capability, finish the local work and report what is missing instead of creating a remote or claiming a pull request was opened.
