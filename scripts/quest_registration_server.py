@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from getpass import GetPassWarning, getpass
 import hashlib
@@ -35,6 +36,19 @@ STARTER_SPRITE = "spritenum:1"
 # Local encounter values, not recovered from the original server.
 # 23 reads name, current HP, max HP, a second label, and the item variant.
 # Variant 0 leaves both optional monster item records empty.
+# travelbag order, identified from the global pairs populated at 0x485026–0x485721.
+# Unarmed has its own globals and is absent from that record.
+SKILL_COMMANDS = (
+    ("44", "45"), ("46", "47"), ("48", "49"), ("52", "53"), ("50", "51"),
+    ("54", "79"), ("55", "56"), ("69", "70"), ("71", "72"), ("57", "58"),
+    ("59", "60"), ("61", "62"), ("63", "64"), ("65", "66"), ("67", "68"),
+    ("83", "84"),  # Unarmed
+)
+SKILL_UPDATES = {
+    command: (index, is_rank)
+    for index, commands in enumerate(SKILL_COMMANDS)
+    for is_rank, command in zip((True, False), commands)
+}
 STARTER_ENCOUNTER = "23:Slime:5:5:Local encounter:0:"
 
 
@@ -71,32 +85,62 @@ def race_preview(race: str) -> str:
     return ":".join(["125", *fields])
 
 
+def battle_integer(text: str, maximum: int) -> int:
+    text = text.strip()
+    if not re.fullmatch(r"[0-9]{1,10}", text) or int(text) > maximum:
+        raise ValueError("invalid battle number")
+    return int(text)
+
+
 def password_digest(password: str, salt: bytes, iterations: int) -> bytes:
     return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
 
 
-def starter_travelbag(nickname: str) -> str:
+@dataclass(frozen=True)
+class BattleProgress:
+    deaths: int = 0
+    experience: int = 0
+    hp: int = 23
+    gold: int = 0
+    battles: int = 0
+    wins: int = 0
+    flask_name: str = ""
+    flask_value: int = 0
+    max_hp: int = 23
+    mp: int = 23
+    max_mp: int = 23
+    level: int = 1
+    defense: int = 3
+    dexterity: int = 3
+    strength: int = 3
+    intelligence: int = 3
+
+
+def starter_travelbag(nickname: str, progress: BattleProgress = BattleProgress(),
+                      skills: dict[int, tuple[float, int]] | None = None) -> str:
     """Build the full character record read by Quest 4.4.1 at 0x483BB0."""
     # Equipment records contain a name, a number, two strings and seven numbers.
     empty_equipment = ["", "0", "", "", *["0"] * 7]
+    skills = skills or {}
+    skill_fields = [str(value) for index in range(15) for value in skills.get(index, (0, 0))]
     fields = [
         nickname,
-        "0",    # Deaths
-        "0",    # Experience
-        "23",   # Maximum HP
-        "23",   # Current HP
-        "0",    # Gold
+        str(progress.deaths),
+        "0",    # Banked gold
+        str(progress.max_hp),
+        str(progress.hp),
+        str(progress.gold),
         *empty_equipment,  # Weapon
         *empty_equipment,  # Armor
-        "1",    # Level
-        "0",    # Battles
-        "0",    # Wins
-        "0",    # Additional numeric character field
-        *empty_equipment,  # Flask
-        "3", "3", "3", "3",  # Defense, dexterity, strength, intelligence
+        str(progress.level),
+        str(progress.battles),
+        str(progress.wins),
+        str(progress.experience),
+        progress.flask_name, str(progress.flask_value), *empty_equipment[2:],  # Flask
+        str(progress.defense), str(progress.dexterity), str(progress.strength), str(progress.intelligence),
         "0",    # Player kills
-        "23", "23",  # Current and maximum MP
-        *["0", "0"] * 15,  # Skill values and counters
+        str(progress.mp), str(progress.max_mp),
+        *skill_fields,
         "0",    # Tournament status
     ]
     return ":".join(["travelbag", *fields, ""])
@@ -125,6 +169,104 @@ class CharacterStore:
                     digest BLOB NOT NULL
                 )
             """)
+
+            self.connection.execute("""
+                CREATE TABLE IF NOT EXISTS battle_progress (
+                    nickname TEXT PRIMARY KEY COLLATE NOCASE
+                        REFERENCES characters(nickname) ON DELETE CASCADE,
+                    deaths INTEGER NOT NULL DEFAULT 0,
+                    experience INTEGER NOT NULL DEFAULT 0,
+                    hp INTEGER NOT NULL DEFAULT 23,
+                    gold INTEGER NOT NULL DEFAULT 0,
+                    battles INTEGER NOT NULL DEFAULT 0,
+                    wins INTEGER NOT NULL DEFAULT 0,
+                    flask_name TEXT NOT NULL DEFAULT '',
+                    flask_value INTEGER NOT NULL DEFAULT 0,
+                    max_hp INTEGER NOT NULL DEFAULT 23,
+                    mp INTEGER NOT NULL DEFAULT 23,
+                    max_mp INTEGER NOT NULL DEFAULT 23,
+                    level INTEGER NOT NULL DEFAULT 1,
+                    defense INTEGER NOT NULL DEFAULT 3,
+                    dexterity INTEGER NOT NULL DEFAULT 3,
+                    strength INTEGER NOT NULL DEFAULT 3,
+                    intelligence INTEGER NOT NULL DEFAULT 3
+                )
+            """)
+
+            self.connection.execute("""
+                CREATE TABLE IF NOT EXISTS character_skills (
+                    nickname TEXT NOT NULL COLLATE NOCASE
+                        REFERENCES characters(nickname) ON DELETE CASCADE,
+                    skill INTEGER NOT NULL,
+                    rank REAL NOT NULL DEFAULT 0,
+                    progress INTEGER NOT NULL DEFAULT 0,
+                    PRIMARY KEY (nickname, skill)
+                )
+            """)
+
+    def save_skill(self, nickname: str, index: int, rank: float, progress: int) -> None:
+        with self.lock, self.connection:
+            self.connection.execute("""
+                INSERT INTO character_skills (nickname, skill, rank, progress) VALUES (?, ?, ?, ?)
+                ON CONFLICT(nickname, skill) DO UPDATE
+                SET rank = round(rank + excluded.rank, 6), progress = progress + excluded.progress
+            """, (nickname, index, rank, progress))
+
+    def skills(self, nickname: str) -> dict[int, tuple[float, int]]:
+        with self.lock:
+            return {index: (rank, progress) for index, rank, progress in self.connection.execute(
+                "SELECT skill, rank, progress FROM character_skills WHERE nickname = ?", (nickname,)
+            )}
+
+    def save_vital(self, nickname: str, *, hp: int | None = None,
+                   mp: int | None = None) -> None:
+        with self.lock, self.connection:
+            self.connection.execute("""
+                INSERT INTO battle_progress (nickname) VALUES (?)
+                ON CONFLICT(nickname) DO NOTHING
+            """, (nickname,))
+            self.connection.execute("""
+                UPDATE battle_progress SET hp = min(COALESCE(?, hp), max_hp),
+                    mp = min(COALESCE(?, mp), max_mp) WHERE nickname = ?
+            """, (hp, mp, nickname))
+
+    def battle_progress(self, nickname: str) -> BattleProgress:
+        with self.lock:
+            row = self.connection.execute("""
+                SELECT deaths, experience, hp, gold, battles, wins, flask_name, flask_value,
+                    max_hp, mp, max_mp, level, defense, dexterity, strength, intelligence
+                FROM battle_progress WHERE nickname = ?
+            """, (nickname,)).fetchone()
+        return BattleProgress(*row) if row is not None else BattleProgress()
+
+    def save_battle(self, nickname: str, outcome: str, hp: int | None,
+                    gold: int, experience: int, flask_name: str | None, flask_value: int,
+                    allocation: tuple[int, ...] | None = None) -> None:
+        won = int(outcome == "battle_won")
+        lost = int(outcome == "battle_lost")
+        with self.lock, self.connection:
+            self.connection.execute("""
+                INSERT INTO battle_progress (nickname) VALUES (?)
+                ON CONFLICT(nickname) DO NOTHING
+            """, (nickname,))
+            self.connection.execute("""
+                UPDATE battle_progress
+                SET deaths = deaths + ?,
+                    experience = CASE WHEN ? THEN CAST(round(experience * 0.95) AS INTEGER)
+                                      ELSE experience + ? END,
+                    hp = CASE WHEN ? THEN max_hp ELSE min(COALESCE(?, hp), max_hp + ?) END,
+                    mp = CASE WHEN ? THEN max_mp ELSE mp END,
+                    gold = CASE WHEN ? THEN 0 ELSE gold + ? END,
+                    battles = battles + ?, wins = wins + ?,
+                    flask_name = COALESCE(?, flask_name),
+                    flask_value = ?,
+                    level = level + ?, max_hp = max_hp + ?, max_mp = max_mp + ?,
+                    defense = defense + ?, dexterity = dexterity + ?,
+                    strength = strength + ?, intelligence = intelligence + ?
+                WHERE nickname = ?
+            """, (lost, lost, experience, lost, hp, (allocation or (0,))[0], lost,
+                  lost, gold, won + lost, won, flask_name, flask_value,
+                  int(allocation is not None), *(allocation or (0,) * 6), nickname))
 
     def set_password(self, nickname: str, password: str) -> None:
         salt = secrets.token_bytes(16)
@@ -205,6 +347,8 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
     server: RegistrationServer
     character: tuple[str, str, str] | None = None
 
+    encounter_pending = False
+
     def handle(self) -> None:
         pending = bytearray()
         accepted = False
@@ -254,11 +398,38 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             if not re.fullmatch(r"-?[0-9]{1,5}", distance_value):
                 distance_value = "<invalid>"
             log(f"Received encounter request (95): level={level_value}, distance={distance_value}.")
-            if level.strip() == "1" and separator and re.fullmatch(r"-?[0-9]{1,5}", distance.strip()):
+            saved_level = self.server.characters.battle_progress(self.character[0]).level
+            if level_value == str(saved_level) and separator and distance_value != "<invalid>":
                 self.request.sendall(encode(STARTER_ENCOUNTER))
-                log("Sent local level 1 encounter response (23).")
+                self.encounter_pending = True
+                log("Sent local Slime encounter response (23).")
             else:
-                log("Encounter request (95) outside local level 1 scope; no encounter reply sent.")
+                log("Encounter request (95) does not match the saved character level or has invalid distance; no encounter reply sent.")
+        elif command in ("battle_won", "battle_lost", "set_stats_run_battle", "set_stats_run", "lup"):
+            self.save_battle_report(command, payload)
+        elif self.character is not None and command in ("24", "35"):
+            try:
+                value = battle_integer(payload, 32767)
+            except ValueError:
+                log(f"Ignored malformed vital update ({command}).")
+            else:
+                if command == "24":
+                    self.server.characters.save_vital(self.character[0], hp=value)
+                else:
+                    self.server.characters.save_vital(self.character[0], mp=value)
+        elif self.character is not None and command in SKILL_UPDATES:
+            index, is_rank = SKILL_UPDATES[command]
+            try:
+                if is_rank:
+                    if payload.strip() not in ("0.2", ".2"):
+                        raise ValueError("unexpected skill rank increment")
+                    rank, progress = 0.2, 0
+                else:
+                    rank, progress = 0, battle_integer(payload, 2_147_483_647)
+            except ValueError:
+                log(f"Ignored malformed skill update ({command}).")
+            else:
+                self.server.characters.save_skill(self.character[0], index, rank, progress)
         elif command == "39":
             log("Received player position update (39; payload omitted).")
         elif command in OBSERVED_UNIMPLEMENTED_REQUESTS:
@@ -266,13 +437,67 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         else:
             log(f"Received unsupported client message command {command!r} (payload omitted).")
 
+    def save_battle_report(self, command: str, payload: str) -> None:
+        if self.character is None or (command != "set_stats_run" and not self.encounter_pending):
+            log(f"Ignored {command} without the required sign-in or encounter.")
+            return
+
+        fields = payload.split(":")
+        hp = None
+        gold = experience = 0
+        allocation = None
+        try:
+            if command == "battle_won":
+                gold_text, hp_text, xp_text, flask_name, flask_text = fields
+                gold = battle_integer(gold_text, 2_147_483_647)
+                experience = battle_integer(xp_text, 2_147_483_647)
+                hp = battle_integer(hp_text, 32767)
+            elif command == "lup":
+                gold_text, hp_text, xp_text, flask_text, *attributes = fields
+                if len(attributes) != 6:
+                    raise ValueError("invalid attribute allocation")
+                hp_up, defense, strength, dexterity, intelligence, mp_up = (
+                    battle_integer(value, 5) for value in attributes
+                )
+                allocation = (hp_up, mp_up, defense, dexterity, strength, intelligence)
+                if sum(allocation) != 5:
+                    raise ValueError("invalid attribute budget")
+                gold = battle_integer(gold_text, 2_147_483_647)
+                experience = battle_integer(xp_text, 2_147_483_647)
+                hp = battle_integer(hp_text, 32767)
+                flask_name = None
+            elif command == "battle_lost":
+                flask_name, flask_text, x, y, map_id = fields
+                if any(not re.fullmatch(r"[+-]?[0-9]{1,9}(?:[.][0-9]{1,9})?",
+                                        coordinate.strip()) for coordinate in (x, y)):
+                    raise ValueError("invalid death location")
+                battle_integer(map_id, 32767)
+            else:
+                hp_text, flask_name, flask_text = fields
+                hp = battle_integer(hp_text, 32767)
+            flask_value = battle_integer(flask_text, 32767)
+            if flask_name and (len(flask_name) > 80 or not flask_name.isprintable()):
+                raise ValueError("invalid flask field")
+        except ValueError:
+            log(f"Ignored malformed {command} report.")
+            return
+
+        self.server.characters.save_battle(
+            self.character[0], "battle_won" if allocation else command, hp, gold,
+            experience, flask_name, flask_value, allocation,
+        )
+        if command != "set_stats_run":
+            self.encounter_pending = False
+        log(f"Saved {command} progress to SQLite.")
+
     def world_reply(self, command: str) -> None:
         assert self.character is not None
         nickname, gender, race = self.character
         log(f"Received world startup request ({command}).")
         if command == "otbag":
             # Set the sprite index before the first map draw triggered by the MOTD.
-            replies = (f"86:{race}:{gender}:0:", STARTER_SPRITE, starter_travelbag(nickname))
+            progress = self.server.characters.battle_progress(nickname)
+            replies = (f"86:{race}:{gender}:0:", STARTER_SPRITE, starter_travelbag(nickname, progress, self.server.characters.skills(nickname)))
         elif command == "lbp":
             slot = ["", "0", "", "", *["0"] * 7]
             replies = (":".join(["load_backpack", *slot * 5, ""]),)
@@ -285,6 +510,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         self.request.sendall(b"".join(encode(reply) for reply in replies))
 
     def login(self, payload: str) -> None:
+        self.encounter_pending = False
         nickname, separator, rest = payload.partition(":")
         password, _, _computer_name = rest.partition(":")
         accepted = bool(separator and 1 <= len(password) <= 12

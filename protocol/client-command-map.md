@@ -15,7 +15,10 @@ This map lists commands observed in the installed client or identified in its pa
 | Load a map | `corpselist` | Corpse-list request. | Sent during map loading; a matching response handler renders corpses. List format and corpse interactions are unknown. |
 | Move or remain in the world | `39:<x>:<y>:<field>:<field>` | Player position update, sent more often during movement and periodically while stationary. | Controlled movement and loopback capture correlate changed coordinates with movement. Trailing fields and coordinate units are unresolved. The server omits the payload in logs. |
 | Enter an encounter | `95:<level>:<distance>` | Encounter request. | Observed during movement through grass; the local server parses level and distance. A recent request was outside the local level 1 scope, so it received no encounter response. The request's parsed values are timestamped in the local log; the full payload is not logged. |
-| Combat | `126`, `79`, `56`, `set_stats_run_battle` | Unknown combat-related messages. | Tokens appeared in unsupported-message logs during prior gameplay. Their meanings and relationship to specific battle actions have not yet been established. |
+| Win a forest fight | `battle_won:<gold-delta>:<hp>:<xp-delta>:<flask-string>:<flask-value>` | Save victory and rewards. | The client builds the report at `0x4DD0DE–0x4DD1A7`. |
+| Level up after a win | `lup:<gold-delta>:<hp>:<xp-delta>:<flask-value>:<max-hp-delta>:<def-delta>:<str-delta>:<dex-delta>:<int-delta>:<max-mp-delta>` | Save victory and the five allocated attribute points. | The client sends this after allocation from `0x4CE112–0x4CE2E3`. |
+| Update vitals | `24:<hp>`, `35:<mp>` | Save the reported current HP or MP. | The client serializes the corresponding globals. |
+| Skill or spell mastery progress | e.g. `79:<delta>`, `56:<delta>`, `63:0.2`, `64:<delta>` | Save rank and usage separately. | The first two are parry and dodge usage. The latter pair are fire mastery rank and usage. |
 | Exit the client | `quit` | Observed exit message; exact effect unknown. | Seen when the client exits. Its payload and server-side meaning are unresolved. |
 | Send in-game chat | `1:<message>` | Chat message. | Captured after sending chat; local prototype relays it between signed-in test clients. Private-message behavior is unknown. |
 
@@ -33,7 +36,7 @@ The request/reply pairings and remaining startup details are expanded in [protoc
 | `load_backpack:<fields>` | Inventory contents. | Local prototype sends an empty backpack record. |
 | `load_motd:<message>` | Message-of-the-day panel. | Opens the world form; the player clicks the blue panel to dismiss it. |
 | `rain:<value>`, `snow:<value>`, `night:<value>` | Weather flags. | These values are sent by the local prototype; historical semantics have not been independently recovered. |
-| `23:<name>:<hp>:<max-hp>:<label>:<variant>...` | Encounter/monster record. | Client rendering path was inspected. The local prototype sends one fixed level 1 Slime only when the `95` request passes its local level 1 check. Original monster selection and battle resolution are unknown. |
+| `23:<name>:<hp>:<max-hp>:<label>:<variant>...` | Encounter/monster record. | Client rendering path was inspected. The local prototype sends a fixed Slime when the requested level matches the saved character level. Original monster selection and battle resolution are unknown. |
 | `newuser_success`, `93:<status>` | Registration result. | Observed or identified in the client handlers; see the registration notes and runbook. |
 
 ## Logging policy
