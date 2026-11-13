@@ -1,10 +1,10 @@
 # Quest RPG
 
-Tools and research notes for understanding the historical Quest Online client and developing a compatible server.
+Tools and research notes for understanding the historical Quest Online client and developing a compatible local server.
 
 ## Project status
 
-The repository focuses on recovering archived Windows clients and developing a compatible loopback server. Quest Beta 4.4.1 can pass the version check, register a character in SQLite, set a local password, and sign in. The running client has been verified in CrossOver: it renders Llirrem and the player sprite, allows movement, and displays a local level 1 Slime encounter with the original Monster Pack installed. Character stats and the encounter are placeholders; combat results and progression are still under investigation.
+The repository focuses on recovering archived Windows clients and developing a compatible loopback server. Quest Beta 4.4.1 can pass the version check, register a character in SQLite, set a local password, and sign in. The local server now relays in-game chat between concurrently signed-in clients using the observed `1:<message>` request. The running client has been verified in CrossOver: it renders Llirrem and the player sprite, allows movement, and displays a local level 1 Slime encounter with the original Monster Pack installed. Character stats and the encounter are placeholders; combat results and progression are still under investigation.
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
@@ -43,4 +43,4 @@ To install the monster portraits and try a level 1 encounter, follow the [world 
 
 ## Research caveats
 
-The 4.4.1 version request and acceptance reply have been verified. The registration server uses placeholder stats for race previews. Other version replies come from static analysis. The installed CrossOver client has valid bundled MIDI tracks, and its `config.ini` now sets `sound=1`; playback still needs to be checked after relaunch. See the protocol notes for the message format and open questions.
+The 4.4.1 version request and acceptance reply have been verified. The chat request was captured from the running client; the server relay framing is covered by loopback tests, but remote-message display still needs confirmation in CrossOver. The registration server uses placeholder stats for race previews. Other version replies come from static analysis. The installed CrossOver client has valid bundled MIDI tracks, and its `config.ini` now sets `sound=1`; playback still needs to be checked after relaunch. See the protocol notes for the message format and open questions.
