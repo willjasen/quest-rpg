@@ -10,6 +10,10 @@ let pendingNickname = "";
 let failure = "";
 let accountPending = false;
 let encounterTimer = null;
+let encounterAvailable = true;
+let battlePhase = "idle";
+let playerHealth = null;
+let monsterHealth = null;
 let worldMap = null;
 let mapImage = null;
 let sprites = null;
@@ -27,6 +31,8 @@ const tileSize = 32;
 const playerColumn = 8;
 const playerRow = 7;
 const stepDuration = 180;
+const grassTiles = new Set([5, 6, 146]);
+const grassEncounterChance = 0.12;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
@@ -110,9 +116,11 @@ function startStep(direction) {
   if (targetX === mapX && targetY === mapY) {
     spriteFrame = 1;
     drawMap();
+    updateEncounterButton();
     return;
   }
   walking = { fromX: mapX, fromY: mapY, targetX, targetY, started: null };
+  updateEncounterButton();
   requestAnimationFrame(animateStep);
 }
 
@@ -129,9 +137,16 @@ function animateStep(timestamp) {
     walking = null;
     spriteFrame = 1;
     drawMap();
+    if (battlePhase === "idle" && encounterAvailable && playerHealth &&
+        socket.readyState === WebSocket.OPEN &&
+        grassTiles.has(worldMap.tiles[mapY * worldMap.width + mapX]) &&
+        Math.random() < grassEncounterChance) {
+      requestEncounter();
+    }
     const next = [...heldDirections].at(-1) || queuedDirection;
     queuedDirection = null;
-    if (next) startStep(next);
+    if (next && battlePhase === "idle") startStep(next);
+    else updateEncounterButton();
   } else {
     drawMap();
     requestAnimationFrame(animateStep);
@@ -139,7 +154,7 @@ function animateStep(timestamp) {
 }
 
 function requestStep(direction) {
-  if (!worldMap) return;
+  if (!worldMap || battlePhase !== "idle") return;
   if (walking) queuedDirection = direction;
   else startStep(direction);
 }
@@ -218,6 +233,7 @@ async function loadMap() {
     document.querySelector("#map-controls").hidden = false;
     document.querySelector("#map-note").hidden = false;
     drawMap();
+    updateEncounterButton();
   } catch (error) {
     message.textContent = `Could not load Llirrem: ${error.message}`;
   }
@@ -230,12 +246,13 @@ document.querySelector("#map-controls").addEventListener("click", (event) => {
 });
 const arrowDirections = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 document.addEventListener("keydown", (event) => {
-  if (!worldMap || event.altKey || event.ctrlKey || event.metaKey ||
+  if (!worldMap || battlePhase !== "idle" || event.altKey || event.ctrlKey || event.metaKey ||
       (event.target instanceof Element &&
        (event.target.closest("input, textarea, select") || event.target.isContentEditable))) return;
   const direction = arrowDirections[event.key];
   if (direction) {
     event.preventDefault();
+    if (event.repeat && !heldDirections.has(direction)) return;
     if (!heldDirections.has(direction)) {
       heldDirections.add(direction);
       requestStep(direction);
@@ -259,29 +276,130 @@ document.addEventListener("visibilitychange", () => {
 
 const encounterStatus = document.querySelector("#encounter-status");
 const findEncounter = document.querySelector("#find-encounter");
-findEncounter.addEventListener("click", () => {
-  if (send("95:1:0")) {
-    findEncounter.disabled = true;
-    encounterStatus.textContent = "Requesting a local encounter...";
-    encounterTimer = setTimeout(() => {
-      encounterStatus.textContent = "The Quest server did not respond to the encounter request.";
-      findEncounter.disabled = false;
-      encounterTimer = null;
-    }, 10000);
+const battleDialog = document.querySelector("#encounter");
+const battleMessage = document.querySelector("#battle-message");
+const attack = document.querySelector("#attack");
+const flee = document.querySelector("#flee");
+const leaveEncounter = document.querySelector("#leave-encounter");
+
+function updateHealth() {
+  const hp = `HP: ${playerHealth.current} / ${playerHealth.max}`;
+  document.querySelector("#stats").textContent = `${hp} (local prototype)`;
+  document.querySelector("#battle-player-hp").textContent = hp;
+  if (monsterHealth) {
+    document.querySelector("#monster-hp").textContent = `HP: ${monsterHealth.current} / ${monsterHealth.max}`;
+  }
+}
+
+function updateEncounterButton() {
+  findEncounter.disabled = !worldMap || !!walking || !playerHealth || !encounterAvailable ||
+    battlePhase !== "idle" || socket.readyState !== WebSocket.OPEN;
+}
+
+function showEncounterError(message) {
+  clearTimeout(encounterTimer);
+  encounterTimer = null;
+  encounterAvailable = false;
+  battlePhase = "error";
+  battleMessage.textContent = message;
+  encounterStatus.textContent = `${message} Reload to enable encounters again.`;
+  attack.disabled = true;
+  flee.disabled = true;
+  leaveEncounter.hidden = false;
+  leaveEncounter.textContent = "Continue exploring";
+  updateEncounterButton();
+  leaveEncounter.focus();
+}
+
+function requestEncounter() {
+  if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
+      socket.readyState !== WebSocket.OPEN) return;
+  clearMovementInput();
+  battlePhase = "requesting";
+  monsterHealth = null;
+  document.querySelector("#battle-player-name").textContent = nickname;
+  document.querySelector("#monster-name").textContent = "Slime";
+  document.querySelector("#monster-hp").textContent = "";
+  document.querySelector("#monster-image").hidden = true;
+  updateHealth();
+  attack.disabled = true;
+  flee.disabled = true;
+  leaveEncounter.hidden = true;
+  battleMessage.textContent = "Looking for an encounter...";
+  encounterStatus.textContent = "Requesting a local encounter...";
+  updateEncounterButton();
+  battleDialog.showModal();
+  if (!send("95:1:0")) {
+    showEncounterError("Could not request an encounter.");
+    return;
+  }
+  encounterTimer = setTimeout(() => {
+    showEncounterError("The Quest server did not respond to the encounter request.");
+  }, 10000);
+}
+
+findEncounter.addEventListener("click", requestEncounter);
+attack.addEventListener("click", () => {
+  if (battlePhase !== "active") return;
+  monsterHealth.current = Math.max(0, monsterHealth.current - 2);
+  if (monsterHealth.current === 0) {
+    battlePhase = "victory";
+    battleMessage.textContent = "You defeated the Slime! No rewards or progress are saved.";
+  } else {
+    playerHealth.current = Math.max(0, playerHealth.current - 1);
+    if (playerHealth.current === 0) {
+      battlePhase = "defeat";
+      battleMessage.textContent = "You were defeated. Return to the starting view to restore your local HP.";
+    } else {
+      battleMessage.textContent = "You hit the Slime for 2 HP. The Slime hits back for 1 HP.";
+    }
+  }
+  updateHealth();
+  if (battlePhase !== "active") {
+    attack.disabled = true;
+    flee.disabled = true;
+    leaveEncounter.hidden = false;
+    leaveEncounter.textContent = battlePhase === "defeat" ? "Recover at starting view" : "Continue exploring";
+    leaveEncounter.focus();
   }
 });
-document.querySelector("#leave-encounter").addEventListener("click", () => {
-  document.querySelector("#encounter").hidden = true;
-  encounterStatus.textContent = "Encounter closed locally; combat is not implemented.";
-  findEncounter.disabled = socket.readyState !== WebSocket.OPEN;
+
+function closeEncounter() {
+  if (battlePhase === "requesting") return;
+  if (battlePhase === "defeat") {
+    playerHealth.current = playerHealth.max;
+    mapX = Math.min(98, worldMap.width - 1);
+    mapY = Math.min(101, worldMap.height - 1);
+    viewX = mapX;
+    viewY = mapY;
+    updateHealth();
+    drawMap();
+    encounterStatus.textContent = "Recovered at the starting view; local HP restored.";
+  } else if (battlePhase === "active") {
+    encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
+  } else if (battlePhase === "victory") {
+    encounterStatus.textContent = "Slime defeated. Battle results are local and unsaved.";
+  }
+  battlePhase = "idle";
+  clearMovementInput();
+  battleDialog.close();
+  updateEncounterButton();
+}
+
+flee.addEventListener("click", closeEncounter);
+leaveEncounter.addEventListener("click", closeEncounter);
+battleDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeEncounter();
 });
 
 socket.addEventListener("open", () => send("90:@%441=!*"));
 socket.addEventListener("close", () => {
   setAccountEnabled(false);
   chatForm.querySelector("button").disabled = true;
-  findEncounter.disabled = true;
-  clearTimeout(encounterTimer);
+  encounterAvailable = false;
+  if (battlePhase === "requesting") showEncounterError("Disconnected while requesting an encounter.");
+  updateEncounterButton();
   status.textContent = failure || "Disconnected. Reload the page to reconnect.";
 });
 socket.addEventListener("error", () => { status.textContent = "Could not connect to the web gateway."; });
@@ -290,6 +408,7 @@ socket.addEventListener("message", (event) => {
   if (data.error) {
     failure = data.error;
     status.textContent = data.error;
+    if (battlePhase === "requesting") showEncounterError("The gateway could not complete the encounter request.");
     if (accountPending) {
       accountPending = false;
       setAccountEnabled(true);
@@ -332,7 +451,18 @@ socket.addEventListener("message", (event) => {
     document.querySelector("#motd").textContent = frame.slice("load_motd:".length);
   } else if (frame.startsWith("travelbag:")) {
     const fields = frame.split(":");
-    if (fields.length > 5) document.querySelector("#stats").textContent = `HP: ${fields[5]} / ${fields[4]}`;
+    if (fields.length > 5 && /^\d+$/.test(fields[4]) && /^\d+$/.test(fields[5]) &&
+        Number.isSafeInteger(Number(fields[4])) && Number.isSafeInteger(Number(fields[5])) &&
+        Number(fields[4]) > 0 && Number(fields[5]) > 0 && Number(fields[5]) <= Number(fields[4])) {
+      if (!playerHealth) {
+        playerHealth = { max: Number(fields[4]), current: Number(fields[5]) };
+        updateHealth();
+        encounterStatus.textContent = "Walk in grass for a chance of a Slime encounter.";
+        updateEncounterButton();
+      }
+    } else {
+      encounterStatus.textContent = "Valid character HP was not received; encounters are unavailable.";
+    }
   } else if (frame.startsWith("spritenum:")) {
     const number = Number(frame.slice("spritenum:".length));
     if (Number.isInteger(number) && number >= 1 && number <= 44) {
@@ -345,25 +475,33 @@ socket.addEventListener("message", (event) => {
       if (worldMap) drawMap();
     }
   } else if (frame.startsWith("23:")) {
+    if (battlePhase !== "requesting") {
+      console.warn("Ignoring an unexpected encounter response.");
+      return;
+    }
     clearTimeout(encounterTimer);
     encounterTimer = null;
     const fields = frame.split(":");
-    if (fields.length < 6 || !fields[1] || !/^\d+$/.test(fields[2]) || !/^\d+$/.test(fields[3]) || fields[5] !== "0") {
-      encounterStatus.textContent = "The server returned an unsupported encounter.";
-      findEncounter.disabled = false;
+    if (fields.length < 6 || fields[1] !== "Slime" || !/^\d+$/.test(fields[2]) ||
+        !/^\d+$/.test(fields[3]) || !Number.isSafeInteger(Number(fields[2])) ||
+        !Number.isSafeInteger(Number(fields[3])) || Number(fields[2]) <= 0 ||
+        Number(fields[2]) > Number(fields[3]) || fields[5] !== "0") {
+      showEncounterError("The server returned an unsupported encounter.");
       return;
     }
-    document.querySelector("#monster-name").textContent = fields[1];
-    document.querySelector("#monster-hp").textContent = `HP: ${fields[2]} / ${fields[3]}`;
+    monsterHealth = { current: Number(fields[2]), max: Number(fields[3]) };
+    updateHealth();
     const image = document.querySelector("#monster-image");
     image.hidden = true;
-    image.alt = fields[1];
     image.onload = () => { image.hidden = false; };
-    image.onerror = () => { encounterStatus.textContent = "Portrait unavailable; install the local Monster Pack."; };
-    if (fields[1] === "Slime") image.src = "/game-assets/slime.jpg";
-    else encounterStatus.textContent = "No local portrait is available for this encounter.";
-    document.querySelector("#encounter").hidden = false;
-    if (fields[1] === "Slime") encounterStatus.textContent = "Local encounter received. Combat is not implemented.";
+    image.onerror = () => { encounterStatus.textContent = "Slime portrait unavailable; install the local Monster Pack."; };
+    image.src = "/game-assets/slime.jpg";
+    battlePhase = "active";
+    battleMessage.textContent = "A Slime appeared!";
+    encounterStatus.textContent = "Slime battle in progress.";
+    attack.disabled = false;
+    flee.disabled = false;
+    attack.focus();
   } else if (frame.startsWith("1:")) {
     const separator = frame.indexOf(":", 2);
     if (separator !== -1) addChat(frame.slice(2, separator), frame.slice(separator + 1));

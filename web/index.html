@@ -54,18 +54,12 @@
         <button type="button" data-direction="down" aria-label="Move down">↓</button>
         <button type="button" data-direction="right" aria-label="Move right">→</button>
       </div>
-      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, movement is local and unsaved, and combat is not implemented.</p>
+      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, and movement is local and unsaved.</p>
       <div id="encounter-area">
         <h3>Local encounter</h3>
-        <p>Request the prototype server's fixed level 1 encounter. Battle actions are not implemented.</p>
-        <button id="find-encounter" type="button">Find encounter</button>
-        <p id="encounter-status" role="status"></p>
-        <div id="encounter" hidden>
-          <h4 id="monster-name"></h4>
-          <p id="monster-hp"></p>
-          <img id="monster-image" alt="" hidden>
-          <button id="leave-encounter" type="button">Close encounter</button>
-        </div>
+        <p>Walking in grass can start a Slime battle. You can also request one here.</p>
+        <button id="find-encounter" type="button" disabled>Find encounter</button>
+        <p id="encounter-status" role="status">Waiting for character HP...</p>
       </div>
       <h3>Local chat</h3>
       <div id="chat" role="log" aria-live="polite"></div>
@@ -74,6 +68,27 @@
         <button type="submit">Send</button>
       </form>
     </section>
+    <dialog id="encounter" aria-labelledby="battle-title">
+      <h2 id="battle-title">Slime battle</h2>
+      <p>Prototype battle: attacks deal 2 HP; the Slime hits back for 1 HP. HP and results are local and unsaved.</p>
+      <div class="battle-combatants">
+        <div>
+          <h3 id="battle-player-name"></h3>
+          <p id="battle-player-hp"></p>
+        </div>
+        <div>
+          <h3 id="monster-name">Slime</h3>
+          <p id="monster-hp"></p>
+          <img id="monster-image" alt="Slime" hidden>
+        </div>
+      </div>
+      <p id="battle-message" role="status"></p>
+      <div class="battle-actions">
+        <button id="attack" type="button" disabled>Attack</button>
+        <button id="flee" type="button" disabled>Flee</button>
+        <button id="leave-encounter" type="button" hidden>Continue</button>
+      </div>
+    </dialog>
   </main>
 </body>
 </html>
