@@ -239,7 +239,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             else:
                 print("Encounter request outside the local level 1 prototype.", flush=True)
         else:
-            print("Received an unsupported client message (payload omitted).", flush=True)
+            print(f"Received unsupported client message command {command!r} (payload omitted).", flush=True)
 
     def world_reply(self, command: str) -> None:
         assert self.character is not None
