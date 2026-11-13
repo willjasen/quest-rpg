@@ -10,6 +10,8 @@ Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply 
 
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
+An early browser-native prototype implements local character creation, sign-in, starter HP display, and chat through a loopback-only WebSocket gateway to the existing Quest server. These browser flows still need end-to-end verification. It does not yet render the map, support movement or combat, or reproduce the original UI. Server world data and stats remain placeholders.
+
 ## Contents
 
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
@@ -17,6 +19,7 @@ The archived installer and extracted game binaries are kept outside the reposito
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
 - [`scripts/quest_registration_server.py`](scripts/quest_registration_server.py) — local character registration, password setup, sign-in, and starter world data.
 - [`scripts/install_monster_pack.py`](scripts/install_monster_pack.py) — verifies and installs the separate archived Monster Pack.
+- [`web/`](web/) and [`scripts/quest_web_gateway.py`](scripts/quest_web_gateway.py) — browser-native prototype and local WebSocket-to-Quest bridge.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
 Use Python 3.10 or newer. To see the extractor's options:
@@ -24,6 +27,18 @@ Use Python 3.10 or newer. To see the extractor's options:
 ```sh
 python3 scripts/extract_legacy_nsis.py --help
 ```
+
+### Browser prototype
+
+Start the Quest server first using Docker Compose below or the [local registration runbook](runbooks/2026-11-13-quest-local-registration.md), then in a separate terminal run (use a stable Python release such as 3.13 if your default is experimental):
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-web.txt
+.venv/bin/python scripts/quest_web_gateway.py
+```
+
+Open **http://127.0.0.1:8080/**. The gateway connects only to `127.0.0.1:16161` and listens only on `127.0.0.1:8080`; use `--port` or `--quest-port` to change those ports. Stop it with Ctrl+C. Register in the browser, then set the character's password with the local server command below before signing in. The local server discards the registration email and does not issue passwords. Use only a password dedicated to this local prototype: the legacy Quest connection is unencrypted and this gateway is not designed for remote or public deployment. See the [web client runbook](runbooks/2026-11-13-native-web-client.md) for limitations and the path to a playable port.
 
 ### Run the local server with Docker Compose
 

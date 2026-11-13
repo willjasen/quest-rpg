@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quest RPG - Web prototype</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Quest RPG</p>
+      <h1>Local web prototype</h1>
+      <p>Browser-native sign-in and chat. The world, movement, and combat are not implemented yet.</p>
+      <p id="status" role="status">Connecting to the local server...</p>
+    </header>
+    <section id="account">
+      <div class="panel">
+        <h2>Enter Quest</h2>
+        <form id="login">
+          <label>Character name <input name="nickname" autocomplete="username" required maxlength="20"></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="12"></label>
+          <button type="submit" disabled>Sign in</button>
+        </form>
+        <p>Passwords are set locally using the server command in the README.</p>
+      </div>
+      <div class="panel">
+        <h2>Create a character</h2>
+        <form id="register">
+          <label>Character name <input name="nickname" required minlength="3" maxlength="20" pattern="[A-Za-z0-9 _-]+"></label>
+          <label>Race <select name="race" required>
+            <option>Torthan</option><option>Galin</option><option>Wiban</option>
+            <option>Half-Orc</option><option>Elf</option><option>Ogre</option>
+            <option>Human</option><option>Soham</option><option>Halfling</option><option>Dwarf</option>
+          </select></label>
+          <label>Gender <select name="gender"><option>Female</option><option>Male</option></select></label>
+          <button type="submit" disabled>Create character</button>
+        </form>
+        <p>The local server does not send email or assign a password.</p>
+      </div>
+    </section>
+    <section id="world" class="panel" hidden>
+      <h2>Welcome, <span id="character"></span></h2>
+      <p id="motd">Loading local world data...</p>
+      <p id="stats"></p>
+      <h3>Local chat</h3>
+      <div id="chat" role="log" aria-live="polite"></div>
+      <form id="chat-form">
+        <label>Message <input name="message" maxlength="512" required></label>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
