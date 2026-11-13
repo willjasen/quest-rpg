@@ -4,7 +4,7 @@ Tools and research notes for understanding the historical Quest Online client an
 
 ## Project status
 
-The repository currently focuses on recovering and analyzing archived Windows client releases. The opening TCP message for Quest Beta 4.4.1 has been decoded as a version check. The loopback server accepts Quest Beta 4.4.1, responds to race preview requests, and saves new characters in a local SQLite database. Existing characters can set a password locally and sign in. Loading character and world data after sign-in is still under investigation.
+The repository focuses on recovering archived Windows clients and developing a compatible loopback server. Quest Beta 4.4.1 can pass the version check, register a character in SQLite, set a local password, and sign in. The running client has been verified in CrossOver: it renders Llirrem and the player sprite, allows movement, and displays a local level 1 Slime encounter with the original Monster Pack installed. Character stats and the encounter are placeholders; combat results and progression are still under investigation.
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
@@ -15,7 +15,8 @@ The archived installer and extracted game binaries are kept outside the reposito
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
-- [`scripts/quest_registration_server.py`](scripts/quest_registration_server.py) — local character registration, password setup, and sign-in.
+- [`scripts/quest_registration_server.py`](scripts/quest_registration_server.py) — local character registration, password setup, sign-in, and starter world data.
+- [`scripts/install_monster_pack.py`](scripts/install_monster_pack.py) — verifies and installs the separate archived Monster Pack.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
 ## Getting started
@@ -37,6 +38,8 @@ The probe listens only when explicitly started with `--listen`, and is restricte
 To create a character in Quest 4.4.1, follow the [local registration runbook](runbooks/2026-11-13-quest-local-registration.md). The client asks for an email address. Use `a@b.invalid` for local registration.
 
 To set a password for an existing character and sign in, follow the [local login runbook](runbooks/2026-11-13-quest-local-login.md).
+
+To install the monster portraits and try a level 1 encounter, follow the [world entry runbook](runbooks/2026-11-13-quest-world-entry.md).
 
 ## Research caveats
 
