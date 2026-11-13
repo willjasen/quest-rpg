@@ -37,9 +37,15 @@ A loopback probe sent `91:1©` to the running 4.4.1 client. The title changed to
 
 The earlier loopback echo returned command `90` to the client. The “server found” title is set when the client sends its request, before it handles any version reply. The client sent no follow-up during that observation window.
 
+## Character registration
+
+The race list is built into the 4.4.1 client. Selecting a race sends `125:<race>`. Its reply has three groups containing a skipped field and two stats, ordered as defense/dexterity, max HP/intelligence, and max MP/strength, then skill name/value pairs.
+
+The registration form sends `29:<nickname>:<email>:<gender>:<race>`. The loopback server saved the character to SQLite and replied with the standalone `newuser_success` frame. The client also handles `93:0` as a duplicate nickname, `93:1` as an email account limit, and `93:2` as an undeliverable password email. The local server does not issue a password. See the [registration runbook](../runbooks/2026-11-13-quest-local-registration.md).
+
 ## Open questions
 
 - Determine the historical server's version policy and whether other builds follow the same token format.
-- Map reconnect behavior and the login, registration, chat, movement, and game-state messages.
+- Map reconnect behavior, the remaining login and registration behavior, and the chat, movement, and game state messages.
 
 Wayback CDX lists two HTTP 404 captures for the advertised `clientdbg.zip` URL. No debug binary was recovered from those captures.

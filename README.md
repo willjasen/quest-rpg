@@ -4,7 +4,7 @@ Tools and research notes for understanding the historical Quest Online client an
 
 ## Project status
 
-The repository currently focuses on recovering and analyzing archived Windows client releases. The opening TCP message for Quest Beta 4.4.1 has been decoded as a version check. The version acceptance reply has been verified with the running client on loopback. The rest of the protocol is still under investigation, and a compatible server remains to be implemented.
+The repository currently focuses on recovering and analyzing archived Windows client releases. The opening TCP message for Quest Beta 4.4.1 has been decoded as a version check. The loopback server accepts Quest Beta 4.4.1, responds to race preview requests, and saves new characters in a local SQLite database. Login and gameplay are still under investigation.
 
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
@@ -13,6 +13,7 @@ The archived installer and extracted game binaries are kept outside the reposito
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
+- [`scripts/quest_registration_server.py`](scripts/quest_registration_server.py) — local character registration and SQLite storage.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
 ## Getting started
@@ -31,6 +32,8 @@ python3 scripts/quest_local_server_probe.py --help
 
 The probe listens only when explicitly started with `--listen`, and is restricted to a numeric loopback address. It defaults to port `16161` and is intended for authorized local testing.
 
+To create a character in Quest 4.4.1, follow the [local registration runbook](runbooks/2026-11-13-quest-local-registration.md). The client asks for an email address. Use `a@b.invalid` for local registration.
+
 ## Research caveats
 
-The 4.4.1 version request and acceptance reply have been verified. Other version replies come from static analysis. See the protocol notes for the message format and open questions.
+The 4.4.1 version request and acceptance reply have been verified. The registration server uses placeholder stats for race previews. Other version replies come from static analysis. See the protocol notes for the message format and open questions.
