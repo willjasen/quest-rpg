@@ -9,6 +9,13 @@ let nickname = "";
 let pendingNickname = "";
 let failure = "";
 let accountPending = false;
+let worldMap = null;
+let mapImage = null;
+let mapX = 0;
+let mapY = 0;
+const tileSize = 32;
+const canvas = document.querySelector("#map");
+const context = canvas.getContext("2d");
 
 function setAccountEnabled(enabled) {
   for (const button of document.querySelectorAll("#account button")) button.disabled = !enabled;
@@ -39,6 +46,95 @@ function addChat(name, message) {
   chat.append(line);
   chat.scrollTop = chat.scrollHeight;
 }
+
+function drawMap() {
+  const columns = canvas.width / tileSize;
+  const rows = canvas.height / tileSize;
+  const left = mapX - Math.floor(columns / 2);
+  const top = mapY - Math.floor(rows / 2);
+  const sheetColumns = mapImage.width / tileSize;
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingEnabled = false;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < columns; x++) {
+      const worldX = left + x;
+      const worldY = top + y;
+      if (worldX < 0 || worldY < 0 || worldX >= worldMap.width || worldY >= worldMap.height) continue;
+      const tile = worldMap.tiles[worldY * worldMap.width + worldX];
+      if (tile === 0) continue;
+      const index = tile - 1;
+      context.drawImage(mapImage, (index % sheetColumns) * tileSize, Math.floor(index / sheetColumns) * tileSize,
+        tileSize, tileSize, x * tileSize, y * tileSize, tileSize, tileSize);
+    }
+  }
+  context.fillStyle = "#ffdc67";
+  context.strokeStyle = "#24200d";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.arc((Math.floor(columns / 2) + 0.5) * tileSize, (Math.floor(rows / 2) + 0.5) * tileSize, 7, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+  document.querySelector("#map-status").textContent = `Exploring Llirrem: ${mapX}, ${mapY}`;
+}
+
+function moveMap(dx, dy) {
+  if (!worldMap) return;
+  mapX = Math.max(0, Math.min(worldMap.width - 1, mapX + dx));
+  mapY = Math.max(0, Math.min(worldMap.height - 1, mapY + dy));
+  drawMap();
+}
+
+async function loadMap() {
+  const message = document.querySelector("#map-status");
+  try {
+    const response = await fetch("/game-assets/llirrem.qmp");
+    if (!response.ok) throw new Error("Map unavailable. Start the gateway with --assets-dir pointing to the installed Quest folder.");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const view = new DataView(bytes.buffer);
+    const header = 1 + bytes[0] * 2;
+    if (header + 4 > bytes.length) throw new Error("The Quest map header is incomplete.");
+    const sheet = new TextDecoder("utf-16le", { fatal: true }).decode(bytes.slice(1, header));
+    if (sheet.toLowerCase() !== "standard2") throw new Error("This map requires a different tilesheet.");
+    const width = view.getUint16(header, true);
+    const height = view.getUint16(header + 2, true);
+    const records = header + 4;
+    if (!width || !height || width * height > 100000 || records + width * height * 3 > bytes.length) {
+      throw new Error("The Quest map has an unsupported layout.");
+    }
+    const tiles = new Uint16Array(width * height);
+    for (let i = 0; i < tiles.length; i++) tiles[i] = view.getUint16(records + i * 3 + 1, true);
+    const image = new Image();
+    image.src = "/game-assets/standard2.bmp";
+    await image.decode();
+    if (image.width % tileSize || image.height % tileSize ||
+        tiles.some((tile) => tile > (image.width / tileSize) * (image.height / tileSize))) {
+      throw new Error("The Quest tilesheet does not match the map.");
+    }
+    worldMap = { width, height, tiles };
+    mapImage = image;
+    mapX = Math.floor(width / 2);
+    mapY = Math.floor(height / 2);
+    canvas.hidden = false;
+    document.querySelector("#map-controls").hidden = false;
+    document.querySelector("#map-note").hidden = false;
+    drawMap();
+  } catch (error) {
+    message.textContent = `Could not load Llirrem: ${error.message}`;
+  }
+}
+
+const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+document.querySelector("#map-controls").addEventListener("click", (event) => {
+  const direction = event.target.closest("button")?.dataset.direction;
+  if (directions[direction]) moveMap(...directions[direction]);
+});
+canvas.addEventListener("keydown", (event) => {
+  const direction = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
+  if (direction) {
+    event.preventDefault();
+    moveMap(...directions[direction]);
+  }
+});
 
 socket.addEventListener("open", () => send("90:@%441=!*"));
 socket.addEventListener("close", () => {
@@ -88,6 +184,7 @@ socket.addEventListener("message", (event) => {
     document.querySelector("#world").hidden = false;
     status.textContent = "Signed in. World data is provisional.";
     for (const command of ["otbag", "lbp", "load_motd", "getweather"]) send(command);
+    loadMap();
   } else if (frame.startsWith("load_motd:")) {
     document.querySelector("#motd").textContent = frame.slice("load_motd:".length);
   } else if (frame.startsWith("travelbag:")) {

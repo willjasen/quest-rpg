@@ -10,7 +10,7 @@ Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply 
 
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
-An early browser-native prototype implements local character creation, sign-in, starter HP display, and chat through a loopback-only WebSocket gateway to the existing Quest server. These browser flows still need end-to-end verification. It does not yet render the map, support movement or combat, or reproduce the original UI. Server world data and stats remain placeholders.
+An early browser-native prototype implements local character creation, sign-in, starter HP display, chat, and a view of Llirrem through a loopback-only WebSocket gateway to the existing Quest server. The map uses files from an installed Quest client. Its starting location and marker are provisional; exploration is local and is not saved or synchronized. Combat and the original UI are not implemented. Server world data and stats remain placeholders.
 
 ## Contents
 
@@ -35,10 +35,10 @@ Start the Quest server first using Docker Compose below or the [local registrati
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-web.txt
-.venv/bin/python scripts/quest_web_gateway.py
+.venv/bin/python scripts/quest_web_gateway.py --assets-dir "/path/to/installed/Quest"
 ```
 
-Open **http://127.0.0.1:8080/**. The gateway connects only to `127.0.0.1:16161` and listens only on `127.0.0.1:8080`; use `--port` or `--quest-port` to change those ports. Stop it with Ctrl+C. Register in the browser, then set the character's password with the local server command below before signing in. The local server discards the registration email and does not issue passwords. Use only a password dedicated to this local prototype: the legacy Quest connection is unencrypted and this gateway is not designed for remote or public deployment. See the [web client runbook](runbooks/2026-11-13-native-web-client.md) for limitations and the path to a playable port.
+Replace the asset path with the installed Quest directory containing `maps/llirrem.qmp` and `graphics/standard2.bmp`; these files are not included in the repository. Without `--assets-dir`, sign-in still works but the map cannot load. Open **http://127.0.0.1:8080/**. Click the map and use arrow keys, or use the on-screen buttons, to explore. The gateway connects only to `127.0.0.1:16161` and listens only on `127.0.0.1:8080`; use `--port` or `--quest-port` to change those ports. Stop it with Ctrl+C. Register in the browser, then set the character's password with the local server command below before signing in. The local server discards the registration email and does not issue passwords. Use only a password dedicated to this local prototype: the legacy Quest connection is unencrypted and this gateway is not designed for remote or public deployment. See the [web world runbook](runbooks/2026-11-13-web-world-entry.md) for limitations and remaining work.
 
 ### Run the local server with Docker Compose
 

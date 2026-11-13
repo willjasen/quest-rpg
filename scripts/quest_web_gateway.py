@@ -18,6 +18,10 @@ ASSETS = {
     "/app.js": ("app.js", "application/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
+GAME_ASSETS = {
+    "/game-assets/llirrem.qmp": ("maps/llirrem.qmp", "application/octet-stream"),
+    "/game-assets/standard2.bmp": ("graphics/standard2.bmp", "image/bmp"),
+}
 
 
 async def asset(request: web.Request) -> web.Response:
@@ -33,6 +37,18 @@ async def asset(request: web.Request) -> web.Response:
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+async def game_asset(request: web.Request) -> web.FileResponse:
+    directory = request.app["assets_dir"]
+    if directory is None:
+        raise web.HTTPNotFound(text="Start the gateway with --assets-dir pointing to the installed Quest folder.")
+    filename, content_type = GAME_ASSETS[request.path]
+    return web.FileResponse(directory / filename, headers={
+        "Content-Type": content_type,
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
 
 
 async def websocket(request: web.Request) -> web.WebSocketResponse:
@@ -114,14 +130,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8080, help="loopback web port (default 8080)")
     parser.add_argument("--quest-port", type=int, default=16161, help="loopback Quest port (default 16161)")
+    parser.add_argument("--assets-dir", type=Path, help="installed Quest directory containing maps and graphics")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535 or not 1024 <= args.quest_port <= 65535:
         parser.error("ports must be between 1024 and 65535")
+    if args.assets_dir is not None:
+        args.assets_dir = args.assets_dir.resolve()
+        for filename, _ in GAME_ASSETS.values():
+            if not (args.assets_dir / filename).is_file():
+                parser.error(f"--assets-dir is missing {filename}")
     app = web.Application(client_max_size=4096)
     app["web_port"] = args.port
     app["quest_port"] = args.quest_port
+    app["assets_dir"] = args.assets_dir
     for path in ASSETS:
         app.router.add_get(path, asset)
+    for path in GAME_ASSETS:
+        app.router.add_get(path, game_asset)
     app.router.add_get("/ws", websocket)
     web.run_app(app, host=HOST, port=args.port, access_log=None)
 

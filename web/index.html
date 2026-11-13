@@ -12,7 +12,7 @@
     <header>
       <p class="eyebrow">Quest RPG</p>
       <h1>Local web prototype</h1>
-      <p>Browser-native sign-in and chat. The world, movement, and combat are not implemented yet.</p>
+      <p>Browser-native local Quest prototype.</p>
       <p id="status" role="status">Connecting to the local server...</p>
     </header>
     <section id="account">
@@ -44,6 +44,16 @@
       <h2>Welcome, <span id="character"></span></h2>
       <p id="motd">Loading local world data...</p>
       <p id="stats"></p>
+      <h3>Llirrem</h3>
+      <p id="map-status" role="status">Loading the local map...</p>
+      <canvas id="map" width="576" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
+      <div id="map-controls" hidden aria-label="Map controls">
+        <button type="button" data-direction="up" aria-label="Move up">↑</button>
+        <button type="button" data-direction="left" aria-label="Move left">←</button>
+        <button type="button" data-direction="down" aria-label="Move down">↓</button>
+        <button type="button" data-direction="right" aria-label="Move right">→</button>
+      </div>
+      <p id="map-note" hidden>The dot marks a provisional starting position, not your original character sprite. Exploration is local only: movement is not saved or synced, and combat is not implemented.</p>
       <h3>Local chat</h3>
       <div id="chat" role="log" aria-live="polite"></div>
       <form id="chat-form">

@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Web world entry](2026-11-13-web-world-entry.md) — Load the installed Llirrem map after browser sign-in and explore a provisional local-only view.
 - [Native web client prototype](2026-11-13-native-web-client.md) — Run the loopback browser client and gateway, and track the work remaining for a playable web port.
 - [Run Quest server with Docker Compose](2026-11-13-docker-compose-server.md) — Build and run the local Quest server with persistent SQLite storage and loopback-only host publication by default.
 - [Codex worktree and pull request workflow](2026-11-13-codex-worktree-pr-workflow.md) — Define Codex's isolated-branch, commit, push, and reviewable pull request workflow.
