@@ -33,3 +33,7 @@ Next, map code references around the `modSocketParser` and `encryption` VB proje
 ## First live handshake observation
 
 With Beta 4.4.1 configured for `127.0.0.1:16161`, CrossOver's Winsock trace and a loopback TCP probe confirmed the client uses TCP. It connected from local port 60306 and sent 12 bytes: `c6 cf c5 bf da cb cb ce c2 de d5 56`. The server sent no reply, and the client kept the TCP connection open. These bytes are opaque and may be encrypted or obfuscated; one observation cannot distinguish a fixed handshake from dynamic data. Capture another launch, then map receive handling before implementing a reply. Wayback CDX lists two 404 captures for the advertised `clientdbg.zip` URL, so this dataset provides no debug binary.
+
+## Echo response experiment
+
+The loopback probe was extended with an opt-in `--reply-hex` option; capture-only remains the default. With the client configured for 16161, the server echoed the stable 12-byte request. CrossOver's Winsock trace shows a receive occurred, and both client and server sockets remained established. The client sent no second request during observation. Thus TCP transport and basic response delivery work, but the echoed payload does not complete the application handshake. The response grammar remains unknown.

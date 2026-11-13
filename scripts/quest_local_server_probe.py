@@ -17,6 +17,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--host", default="127.0.0.1", help="loopback address to bind (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=16161, help="unprivileged local port (default: 16161)")
     parser.add_argument("--listen", action="store_true", help="open local TCP and UDP listeners; default is a dry run")
+    parser.add_argument("--reply-hex", help="experimental TCP reply bytes in hex; no reply is sent by default")
     parser.add_argument("--timeout", type=float, default=120.0, help="stop listening after this many seconds (default: 120)")
     parser.add_argument("--max-packets", type=int, default=0, help="stop after this many captured TCP/UDP payloads (0 means no limit)")
     args = parser.parse_args()
@@ -32,6 +33,17 @@ def parse_args() -> argparse.Namespace:
         parser.error("--timeout must be greater than zero")
     if args.max_packets < 0:
         parser.error("--max-packets cannot be negative")
+    if args.reply_hex is not None:
+        try:
+            args.reply = bytes.fromhex(args.reply_hex)
+        except ValueError as exc:
+            parser.error(f"--reply-hex must contain an even number of hexadecimal digits: {exc}")
+        if not args.reply:
+            parser.error("--reply-hex cannot be empty")
+        if not args.listen:
+            parser.error("--reply-hex requires --listen")
+    else:
+        args.reply = None
     return args
 
 
@@ -58,7 +70,8 @@ def main() -> int:
             listener.setblocking(False)
             selector.register(listener, selectors.EVENT_READ, (kind, "listener"))
             sockets.append(listener)
-        print(f"Listening on {args.host}:{args.port} for {args.timeout:g}s; this probe sends no replies.", flush=True)
+        behavior = "experimental TCP reply enabled" if args.reply is not None else "this probe sends no replies"
+        print(f"Listening on {args.host}:{args.port} for {args.timeout:g}s; {behavior}.", flush=True)
 
         while time.monotonic() < deadline:
             remaining = max(0.0, deadline - time.monotonic())
@@ -88,6 +101,9 @@ def main() -> int:
                 print(payload.hex(" "), flush=True)
                 printable = "".join(chr(byte) if 32 <= byte < 127 else "." for byte in payload)
                 print(printable, flush=True)
+                if kind == "TCP" and args.reply is not None:
+                    connection.sendall(args.reply)
+                    print(f"Sent experimental reply: {args.reply.hex(' ')}", flush=True)
                 if args.max_packets and captured >= args.max_packets:
                     print(f"Capture limit reached ({captured} payloads).", flush=True)
                     break

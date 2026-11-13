@@ -37,3 +37,10 @@ Restore the saved `config.ini` backup to return the client to its previous `depr
 - The installed 4.4.1 and recovered 4.3.0 standard clients contain the same network strings and SocketWrench references. Both also contain a `Quest Free RPG On-line Debug Error` message string, but neither exposes a useful debug switch through simple printable-string inspection.
 - The client permits only one running instance; each repeat capture stopped the old process and verified it was gone before starting exactly one replacement.
 - Next, trace the client's VB6 SocketWrench event handlers and parser/encryption routines to identify the first response contract. Do not infer the protocol from port 161 or strings alone.
+
+## Experimental response probe
+
+To test whether the client advances after any structurally similar response, `quest_local_server_probe.py` now accepts an explicit `--reply-hex` TCP payload. The default remains capture-only. This mode is exploratory; an echoed request is not considered a protocol implementation. The echo experiment below checked whether the client sent another message, closed, or remained waiting.
+
+- Tested the opt-in experimental `--reply-hex` mode by echoing the client’s stable 12-byte request. CrossOver’s Winsock trace showed a receive, while `lsof` showed both endpoints remained `ESTABLISHED`. The client sent no second request during the observation window. Echo is therefore only a transport test and is not a valid handshake response.
+- The Quest client enforces a single instance. Each controlled retry stopped that instance first, verified it exited, started the listener, then launched one replacement.
