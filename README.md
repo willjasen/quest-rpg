@@ -59,6 +59,9 @@ To install the monster portraits and try a local Slime encounter, follow the [wo
 
 The local server saves reported HP, MP, gold, XP, battle counts, level-up attributes, and skill and spell mastery progress in the character database. The next sign-in loads the saved values. The prototype uses the same Slime encounter at the saved character level. See the [persistence runbook](runbooks/2026-11-13-quest-battle-saves.md) for coverage and limits.
 
+If Quest movement feels slow in CrossOver, see the [movement troubleshooting runbook](runbooks/2026-11-13-quest-slow-movement.md).
+
+
 ## Research caveats
 
 The 4.4.1 version request and acceptance reply have been verified. The chat request was captured from the running client; the server relay framing is covered by loopback tests, but remote-message display still needs confirmation in CrossOver. The registration server uses placeholder stats for race previews. Other version replies come from static analysis. The installed CrossOver client has valid bundled MIDI tracks, and its `config.ini` now sets `sound=1`; playback still needs to be checked after relaunch. The recent protocol playthrough correlated keyboard movement with `39:<x>:<y>:0:1` packets at about half-second intervals, versus a roughly 10.5-second stationary heartbeat; the final two fields and original server handling remain unknown. See the protocol notes for command findings and open questions.
