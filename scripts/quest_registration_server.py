@@ -156,8 +156,8 @@ class RegistrationServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, port: int, database: Path):
-        super().__init__((LOOPBACK, port), RegistrationHandler)
+    def __init__(self, host: str, port: int, database: Path):
+        super().__init__((host, port), RegistrationHandler)
         self.chat_clients: dict[socket.socket, threading.Lock] = {}
         self.chat_clients_lock = threading.Lock()
         try:
@@ -328,7 +328,8 @@ def set_local_password(database: Path, nickname: str) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=16161, help="loopback TCP port (default 16161)")
+    parser.add_argument("--host", default=LOOPBACK, help="TCP bind address (default 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=16161, help="TCP port (default 16161)")
     parser.add_argument("--database", type=Path, required=True, help="local SQLite character database")
     parser.add_argument("--set-password", metavar="NICKNAME", help="set a local password for an existing character")
     parser.add_argument("--apply", action="store_true", help="enable the listener or apply the password change")
@@ -351,13 +352,13 @@ def main() -> int:
             return 130
         return 0
 
-    print(f"Quest registration and login on {LOOPBACK}:{args.port}, SQLite database {args.database}", flush=True)
+    print(f"Quest registration and login on {args.host}:{args.port}, SQLite database {args.database}", flush=True)
     if not args.apply:
         print("Dry run. Use --apply to open the listener and enable local registration.")
         return 0
 
     try:
-        with RegistrationServer(args.port, args.database) as server:
+        with RegistrationServer(args.host, args.port, args.database) as server:
             print("Listening for one local Quest client. Use a placeholder .invalid email.", flush=True)
             try:
                 server.serve_forever()

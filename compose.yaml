@@ -1,0 +1,12 @@
+services:
+  quest-server:
+    build: .
+    container_name: quest-server
+    restart: unless-stopped
+    user: "${QUEST_UID:-10001}:${QUEST_GID:-10001}"
+    ports:
+      - "${QUEST_BIND_ADDRESS:-127.0.0.1}:${QUEST_PORT:-16161}:16161/tcp"
+    volumes:
+      - type: bind
+        source: ${QUEST_DATA_DIR:-${HOME}/Library/Application Support/Quest RPG Local}
+        target: /data

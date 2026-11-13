@@ -19,12 +19,28 @@ The archived installer and extracted game binaries are kept outside the reposito
 - [`scripts/install_monster_pack.py`](scripts/install_monster_pack.py) — verifies and installs the separate archived Monster Pack.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
-## Getting started
-
 Use Python 3.10 or newer. To see the extractor's options:
 
 ```sh
 python3 scripts/extract_legacy_nsis.py --help
+```
+
+### Run the local server with Docker Compose
+
+With Docker Engine and the Compose plugin installed:
+
+```sh
+docker compose up --build -d
+docker compose logs -f quest-server
+```
+
+The server listens on TCP port `16161`. Compose publishes it only on host loopback (`127.0.0.1`) by default, and mounts the existing `~/Library/Application Support/Quest RPG Local` directory at `/data`, where `characters.sqlite3` is stored. The container runs as the current macOS user by setting `QUEST_UID` and `QUEST_GID` in a local `.env`; this lets it update the same SQLite database. Create `.env` with `QUEST_UID=501` and `QUEST_GID=20` (or use the values from `id -u` and `id -g`). Set `QUEST_DATA_DIR` to override the database directory. Configure the Quest client to use `127.0.0.1:16161` when the client runs on the same host. To allow clients on another machine, set `QUEST_BIND_ADDRESS=0.0.0.0` and restrict access with the host firewall. Set `QUEST_PORT` to change the host port. Stop the service with `docker compose down`.
+
+The container runs as an unprivileged user. For local password setup, first create a character through the client, then run:
+
+```sh
+docker compose exec quest-server python /app/quest_registration_server.py \
+  --database /data/characters.sqlite3 --set-password NICKNAME --apply
 ```
 
 To see the local probe's options:
