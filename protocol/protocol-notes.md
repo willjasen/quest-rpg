@@ -33,11 +33,12 @@ The 4.4.1 receive parser splits decoded frames on the first colon and handles th
 | `91:2©` | `c6 ce c5 cd 56` | Server full |
 | `91:3©` | `c6 ce c5 cc 56` | Multiple clients |
 
-The reply values come from static analysis. The earlier loopback echo returned command `90` to the client. The “server found” title is set when the client sends its request, before it handles any version reply. The client sent no follow-up during that observation window.
+A loopback probe sent `91:1©` to the running 4.4.1 client. The title changed to “quest master server is allowing your version...”, and the client sent no automatic follow-up during observation. The user confirmed that Create and Enter were clickable after acceptance. The other reply values come from static analysis. See the [loopback runbook](../runbooks/2026-11-13-quest-version-loopback.md).
+
+The earlier loopback echo returned command `90` to the client. The “server found” title is set when the client sends its request, before it handles any version reply. The client sent no follow-up during that observation window.
 
 ## Open questions
 
-- Confirm the version acceptance reply in a loopback session.
 - Determine the historical server's version policy and whether other builds follow the same token format.
 - Map reconnect behavior and the login, registration, chat, movement, and game-state messages.
 

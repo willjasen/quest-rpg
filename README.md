@@ -4,7 +4,7 @@ Tools and research notes for understanding the historical Quest Online client an
 
 ## Project status
 
-The repository currently focuses on recovering and analyzing archived Windows client releases. The opening TCP message for Quest Beta 4.4.1 has been decoded as a version check. The client’s version reply parser has been traced in the executable. The rest of the protocol is still under investigation, and a compatible server remains to be implemented.
+The repository currently focuses on recovering and analyzing archived Windows client releases. The opening TCP message for Quest Beta 4.4.1 has been decoded as a version check. The version acceptance reply has been verified with the running client on loopback. The rest of the protocol is still under investigation, and a compatible server remains to be implemented.
 
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
@@ -33,4 +33,4 @@ The probe listens only when explicitly started with `--listen`, and is restricte
 
 ## Research caveats
 
-The 4.4.1 version request matches the captured bytes. The expected version replies come from static analysis and still need a loopback check. See the protocol notes for the message format and open questions.
+The 4.4.1 version request and acceptance reply have been verified. Other version replies come from static analysis. See the protocol notes for the message format and open questions.
