@@ -4,3 +4,4 @@
 - [CrossOver Quest client OCX registration](2026-11-13-crossover-ocx-registration.md) — Diagnose and register the Quest client's bundled SocketWrench ActiveX control in a CrossOver bottle.
 - [Run Quest client in CrossOver](2026-11-13-run-quest-client-in-crossover.md) — Install its missing VC++ 6 runtime dependency and confirm the client reaches its main menu.
 - [Local Quest server prototype](2026-11-13-local-quest-server-prototype.md) — Configure the client for a loopback-only endpoint, capture its initial TCP handshake, and trace the protocol.
+- [Quest version handshake](2026-11-13-quest-version-handshake.md) — Recover the 4.4.1 client payload, decode its opening version request, and trace the client's reply parser.

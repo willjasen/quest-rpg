@@ -2,38 +2,43 @@
 
 ## Scope
 
-Static analysis of the recovered Quest Beta 4.3.0 client from the May 2006 full installer. The installer and game client have not been executed. Treat findings as leads until confirmed from code or an authorized test server.
+Static analysis of the Quest Beta 4.3.0 and 4.4.1 clients recovered from archived installers, plus observations of 4.4.1 traffic on a loopback TCP connection.
 
 ## Connection configuration
 
 - The client has a `\config.ini` path and reads `qms_server` and `qms_port` under the `Game Server` section through its bundled `IniFile` class.
-- The embedded value adjacent to `qms_port` in the VB6 string table is `161`. This indicates the configured default port value, but the exact call path and transport behavior have not yet been confirmed.
+- The embedded value adjacent to `qms_port` in the VB6 string table is `161`. The loopback capture below confirms TCP for the 4.4.1 version check.
 - Version history says the 4.3.0-era `qms_server` default is `homegrown.dhs.org`; this hostname is documented in the extracted version history, not independently confirmed as an embedded client default.
 - The client uses the `SocketWrenchCtrl.Socket` ActiveX control (`CSWSK32.OCX`, Catalyst SocketWrench 3.60.3640). The PE imports only `MSVBVM60.DLL`; network functions are therefore mediated by the VB runtime/ActiveX control rather than obvious direct Winsock imports.
-- The installed Beta 4.4.1 client embeds `depression.homeip.net` and port `161` in its VB6 string table; the bottle's `config.ini` has the same endpoint. Port 161 is assigned to SNMP over UDP and TCP, with SNMP conventionally using UDP, but this does not establish Quest's transport or protocol. The local prototype uses port `16161` instead.
+- The installed Beta 4.4.1 client embeds `depression.homeip.net` and port `161` in its VB6 string table; the bottle's `config.ini` has the same endpoint. The local probe used port `16161`.
 
 ## Code clues
 
 - Retained VB6 module names include `modSocketParser` and `encryption`.
 - Other retained UI/form names include `frmSignOn`, `frmNewUser`, `frmChat`, and `frmSettings`.
-- Error and status strings mention the Quest Master Server, version acceptance, capacity, login/register outcomes, and single-client restrictions. These identify likely protocol operations but do not reveal their packet encoding.
-- The version history says client/server packets had been encrypted since 2000. The cipher, keying, framing, and integrity checks remain unknown.
+- The version history describes packet encryption. The 4.4.1 startup code uses byte inversion (XOR with `0xff`) on the framed request and decodes incoming bytes with the same transform before parsing.
 
-## Unknowns and next analysis
+## Version check
 
-- Whether the client uses TCP or UDP, beyond the SocketWrench control association.
-- Exact connect flow, timeout/reconnect behavior, and any master-server versus game-server roles.
-- Packet boundaries, message identifiers, field encoding, character encoding, and checksums.
-- Encryption algorithm, key material, initialization, and whether encryption is applied before or after framing.
-- Login, registration, chat, movement, and game-state request/response schemas.
-- Actual transport and initial request bytes; capture them against the local loopback probe before implementing server replies.
+On two loopback TCP connections, Beta 4.4.1 sent `c6 cf c5 bf da cb cb ce c2 de d5 56` and waited for a reply. Inverting every byte produces `90:@%441=!*\xa9`. Command `90` carries the hardcoded release token `@%441=!*`, followed by the frame terminator `0xA9` (`©`). The same startup handler sends the request and then sets the window title to “server found. checking if your version is acceptable...”.
 
-Next, map code references around the `modSocketParser` and `encryption` VB project metadata, then trace callers and SocketWrench event/property access in a disassembler suited to native VB6. Do not infer a server implementation contract from strings alone.
+The corresponding 4.3.0 handler builds `90:430#)@\xa9`. Both tokens contain the installer release digits, even though the clients' Windows file metadata differs. The meaning of the punctuation is unknown. See the [version handshake runbook](../runbooks/2026-11-13-quest-version-handshake.md) for installer recovery, disassembly addresses, and the comparison.
 
-## First live handshake observation
+The 4.4.1 receive parser splits decoded frames on the first colon and handles these version replies:
 
-With Beta 4.4.1 configured for `127.0.0.1:16161`, CrossOver's Winsock trace and a loopback TCP probe confirmed the client uses TCP. It connected from local port 60306 and sent 12 bytes: `c6 cf c5 bf da cb cb ce c2 de d5 56`. The server sent no reply, and the client kept the TCP connection open. These bytes are opaque and may be encrypted or obfuscated; one observation cannot distinguish a fixed handshake from dynamic data. Capture another launch, then map receive handling before implementing a reply. Wayback CDX lists two 404 captures for the advertised `clientdbg.zip` URL, so this dataset provides no debug binary.
+| Decoded message | On-wire hex | Client branch |
+| --- | --- | --- |
+| `91:1©` | `c6 ce c5 ce 56` | Accept version |
+| `91:0©` | `c6 ce c5 cf 56` | Version too old |
+| `91:2©` | `c6 ce c5 cd 56` | Server full |
+| `91:3©` | `c6 ce c5 cc 56` | Multiple clients |
 
-## Echo response experiment
+The reply values come from static analysis. The earlier loopback echo returned command `90` to the client. The “server found” title is set when the client sends its request, before it handles any version reply. The client sent no follow-up during that observation window.
 
-The loopback probe was extended with an opt-in `--reply-hex` option; capture-only remains the default. With the client configured for 16161, the server echoed the stable 12-byte request. CrossOver's Winsock trace shows a receive occurred, and both client and server sockets remained established. The client sent no second request during observation. Thus TCP transport and basic response delivery work, but the echoed payload does not complete the application handshake. The response grammar remains unknown.
+## Open questions
+
+- Confirm the version acceptance reply in a loopback session.
+- Determine the historical server's version policy and whether other builds follow the same token format.
+- Map reconnect behavior and the login, registration, chat, movement, and game-state messages.
+
+Wayback CDX lists two HTTP 404 captures for the advertised `clientdbg.zip` URL. No debug binary was recovered from those captures.
