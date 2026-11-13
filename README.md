@@ -6,6 +6,8 @@ Tools and research notes for understanding the historical Quest Online client an
 
 The repository currently focuses on recovering and analyzing archived Windows client releases. The opening TCP message for Quest Beta 4.4.1 has been decoded as a version check. The loopback server accepts Quest Beta 4.4.1, responds to race preview requests, and saves new characters in a local SQLite database. Login and gameplay are still under investigation.
 
+Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
+
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
 ## Contents

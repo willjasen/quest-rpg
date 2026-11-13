@@ -2,12 +2,12 @@
 
 ## Scope
 
-Static analysis of the Quest Beta 4.3.0 and 4.4.1 clients recovered from archived installers, plus observations of 4.4.1 traffic on a loopback TCP connection.
+Static analysis covers the recovered Quest Beta 4.3.0 client from the May 2006 full installer and the installed Beta 4.4.1 client. The installed client has been run in CrossOver for controlled loopback observations. Treat static-analysis conclusions as leads until confirmed from code or an authorized test server.
 
 ## Connection configuration
 
 - The client has a `\config.ini` path and reads `qms_server` and `qms_port` under the `Game Server` section through its bundled `IniFile` class.
-- The embedded value adjacent to `qms_port` in the VB6 string table is `161`. The loopback capture below confirms TCP for the 4.4.1 version check.
+- The embedded value adjacent to `qms_port` in the VB6 string table is `161`. This indicates the configured default port value; the exact call path is unconfirmed, while loopback runtime testing confirms the observed connection uses TCP.
 - Version history says the 4.3.0-era `qms_server` default is `homegrown.dhs.org`; this hostname is documented in the extracted version history, not independently confirmed as an embedded client default.
 - The client uses the `SocketWrenchCtrl.Socket` ActiveX control (`CSWSK32.OCX`, Catalyst SocketWrench 3.60.3640). The PE imports only `MSVBVM60.DLL`; network functions are therefore mediated by the VB runtime/ActiveX control rather than obvious direct Winsock imports.
 - The installed Beta 4.4.1 client embeds `depression.homeip.net` and port `161` in its VB6 string table; the bottle's `config.ini` has the same endpoint. The local probe used port `16161`.
@@ -20,7 +20,7 @@ Static analysis of the Quest Beta 4.3.0 and 4.4.1 clients recovered from archive
 
 ## Version check
 
-On two loopback TCP connections, Beta 4.4.1 sent `c6 cf c5 bf da cb cb ce c2 de d5 56` and waited for a reply. Inverting every byte produces `90:@%441=!*\xa9`. Command `90` carries the hardcoded release token `@%441=!*`, followed by the frame terminator `0xA9` (`©`). The same startup handler sends the request and then sets the window title to “server found. checking if your version is acceptable...”.
+On two loopback TCP connections, Beta 4.4.1 sent `c6 cf c5 bf da cb cb ce c2 de d5 56` and waited for a reply. Inverting every byte produces `90:@%441=!*` followed by frame terminator `0xA9`. Command `90` carries the hardcoded release token `@%441=!*`. The same startup handler sends the request and then sets the window title to “server found. checking if your version is acceptable...”.
 
 The corresponding 4.3.0 handler builds `90:430#)@\xa9`. Both tokens contain the installer release digits, even though the clients' Windows file metadata differs. The meaning of the punctuation is unknown. See the [version handshake runbook](../runbooks/2026-11-13-quest-version-handshake.md) for installer recovery, disassembly addresses, and the comparison.
 
@@ -49,3 +49,14 @@ The registration form sends `29:<nickname>:<email>:<gender>:<race>`. The loopbac
 - Map reconnect behavior, the remaining login and registration behavior, and the chat, movement, and game state messages.
 
 Wayback CDX lists two HTTP 404 captures for the advertised `clientdbg.zip` URL. No debug binary was recovered from those captures.
+
+## Installed client socket-event disassembly
+
+Read-only inspection of the installed Beta 4.4.1 client (`client.exe`, PE32 x86, SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`) and its installed `CSWSK32.OCX` (SHA-256 matches the archived control above) provides additional leads:
+
+- The zero-argument native callback at RVA `0xE1FB0` sets the UI text `Quest <server found. checking if your version is acceptable...`. Its signature and behavior are consistent with a SocketWrench connect event. It does not itself send the observed initial request.
+- The one-argument callback at RVA `0xE20D0` performs Variant/array conversions and iteration, and repeatedly calls a helper. It is a strong candidate for the data-arrival path, but the exact event name and parser path are not established.
+- The three-argument callback at RVA `0xE3A60` selects between `server is offline. please try again later.` and a `Lost connection to server` message based on an internal state value, then calls a method on a control object. Its signature and behavior are consistent with an error event; the method's meaning and precise state transition remain unresolved.
+- Strings in the matching SocketWrench control identify `Connect`, `RecvData`, `SendData`, `Disconnect`, `Connected`, `State`, and event fields including `Socket`, `ErrorCode`, `ErrorString`, and `DataLength`. These are control metadata, not proof that any specific method or event is used by the client.
+
+These are static-analysis leads from a stripped native VB6 binary, not a recovered response contract. They narrow the callback locations but do not explain why the echoed 12-byte payload leaves the client waiting. See [the socket-event trace runbook](../runbooks/2026-11-13-quest-socket-event-trace.md) for the read-only commands used.
