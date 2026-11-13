@@ -4,7 +4,7 @@ Tools and research notes for understanding the historical Quest Online client an
 
 ## Project status
 
-The repository focuses on recovering archived Windows clients and developing a compatible loopback server. Quest Beta 4.4.1 can pass the version check, register a character in SQLite, set a local password, and sign in. The local server relays in-game chat between concurrently signed-in clients using the observed `1:<message>` request. Server logs include UTC timestamps, label mapped requests, show validated encounter level/distance fields, and omit raw payloads. The [client command map](protocol/client-command-map.md) summarizes action-to-command evidence and unresolved messages. The running client renders Llirrem and the player sprite, allows movement, and can display a local level 1 Slime encounter with the original Monster Pack installed. Character stats and encounter behavior are placeholders; combat results and progression are still under investigation. Recent loopback analysis maps `39` to movement-driven position updates, `95` to encounter requests, and identifies the corpse command family; clan-list and exit-message details remain under investigation.
+The repository focuses on recovering archived Windows clients and developing a compatible loopback server. Quest Beta 4.4.1 can pass the version check, register a character in SQLite, set a local password, and sign in. The local server relays in-game chat between concurrently signed-in clients using the observed `1:<message>` request. Server logs include UTC timestamps, label mapped requests, show validated encounter level/distance fields, and omit raw payloads. The [client command map](protocol/client-command-map.md) summarizes action-to-command evidence and unresolved messages. The running client renders Llirrem and the player sprite, allows movement, and can display a local level 1 Slime encounter with the original Monster Pack installed. The client resolves combat locally. The server equips a starter Dagger with matching Stab mastery for regular Attack and saves the progression the client reports. Equipment changes are not persisted. Recent loopback analysis maps `39` to movement-driven position updates, `95` to encounter requests, and identifies the corpse command family; clan-list and exit-message details remain under investigation.
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
@@ -58,6 +58,8 @@ To set a password for an existing character and sign in, follow the [local login
 To install the monster portraits and try a local Slime encounter, follow the [world entry runbook](runbooks/2026-11-13-quest-world-entry.md).
 
 The local server saves reported HP, MP, gold, XP, battle counts, level-up attributes, and skill and spell mastery progress in the character database. The next sign-in loads the saved values. The prototype uses the same Slime encounter at the saved character level. See the [persistence runbook](runbooks/2026-11-13-quest-battle-saves.md) for coverage and limits.
+
+For repeated weapon-control misses or Berserk HP loss, see the [starter attack runbook](runbooks/2026-11-13-quest-starter-attack.md).
 
 If Quest movement feels slow in CrossOver, see the [movement troubleshooting runbook](runbooks/2026-11-13-quest-slow-movement.md).
 
