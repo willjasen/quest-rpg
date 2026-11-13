@@ -14,11 +14,13 @@ let worldMap = null;
 let mapImage = null;
 let sprites = null;
 let spriteNumber = 0;
-let spriteDirection = 2;
+let spriteDirection = 0;
 let spriteFrame = 1;
 let mapX = 0;
 let mapY = 0;
 const tileSize = 32;
+const playerColumn = 8;
+const playerRow = 7;
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
 
@@ -55,8 +57,8 @@ function addChat(name, message) {
 function drawMap() {
   const columns = canvas.width / tileSize;
   const rows = canvas.height / tileSize;
-  const left = mapX - Math.floor(columns / 2);
-  const top = mapY - Math.floor(rows / 2);
+  const left = mapX - playerColumn;
+  const top = mapY - playerRow;
   const sheetColumns = mapImage.width / tileSize;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.imageSmoothingEnabled = false;
@@ -72,8 +74,8 @@ function drawMap() {
         tileSize, tileSize, x * tileSize, y * tileSize, tileSize, tileSize);
     }
   }
-  const centerX = Math.floor(columns / 2) * tileSize;
-  const centerY = Math.floor(rows / 2) * tileSize;
+  const centerX = playerColumn * tileSize;
+  const centerY = playerRow * tileSize;
   if (sprites && spriteNumber >= 1 && spriteNumber <= sprites.width / 72) {
     context.drawImage(sprites, (spriteNumber - 1) * 72 + spriteFrame * 24, spriteDirection * 32,
       24, 32, centerX + 4, centerY, 24, 32);
@@ -144,7 +146,12 @@ async function loadMap() {
       throw new Error("The Quest map has an unsupported layout.");
     }
     const tiles = new Uint16Array(width * height);
-    for (let i = 0; i < tiles.length; i++) tiles[i] = view.getUint16(records + i * 3 + 1, true);
+    for (let i = 0; i < tiles.length; i++) {
+      const offset = records + i * 3;
+      if (bytes[offset + 2] !== 0) throw new Error("The Quest map contains an unsupported tile record.");
+      // The supplied town view matches a 255-step extension, not a 16-bit tile index.
+      tiles[i] = bytes[offset] * 255 + bytes[offset + 1];
+    }
     const image = new Image();
     image.src = "/game-assets/standard2.bmp";
     await image.decode();
@@ -154,8 +161,8 @@ async function loadMap() {
     }
     worldMap = { width, height, tiles };
     mapImage = image;
-    mapX = Math.floor(width / 2);
-    mapY = Math.floor(height / 2);
+    mapX = Math.min(98, width - 1);
+    mapY = Math.min(101, height - 1);
     canvas.hidden = false;
     document.querySelector("#map-controls").hidden = false;
     document.querySelector("#map-note").hidden = false;
@@ -170,7 +177,10 @@ document.querySelector("#map-controls").addEventListener("click", (event) => {
   const direction = event.target.closest("button")?.dataset.direction;
   if (directions[direction]) moveMap(...directions[direction]);
 });
-canvas.addEventListener("keydown", (event) => {
+document.addEventListener("keydown", (event) => {
+  if (!worldMap || event.altKey || event.ctrlKey || event.metaKey ||
+      (event.target instanceof Element &&
+       (event.target.closest("input, textarea, select") || event.target.isContentEditable))) return;
   const direction = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
   if (direction) {
     event.preventDefault();

@@ -1,6 +1,6 @@
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #141a1a; color: #e7e5d8; }
 body { margin: 0; }
-main { max-width: 860px; margin: auto; padding: 2rem 1rem; }
+main { max-width: 1120px; margin: auto; padding: 2rem 1rem; }
 h1, h2, h3 { font-family: Georgia, serif; }
 .eyebrow { color: #d3b86f; text-transform: uppercase; letter-spacing: .18em; }
 #status { color: #d3b86f; }
@@ -12,7 +12,7 @@ button { cursor: pointer; background: #d3b86f; color: #171a16; border: 0; font-w
 button:disabled { opacity: .5; cursor: not-allowed; }
 #chat { min-height: 8rem; max-height: 18rem; overflow-y: auto; background: #141a1a; padding: .6rem; }
 #chat p { margin: .4rem 0; overflow-wrap: anywhere; }
-#map { display: block; width: 100%; max-width: 576px; height: auto; image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
+#map { display: block; width: 100%; max-width: 1088px; height: auto; image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
 #map:focus { outline: 2px solid #d3b86f; }
 #map-controls { display: flex; gap: .4rem; margin-top: .5rem; }
 #map-controls button { width: 3rem; }

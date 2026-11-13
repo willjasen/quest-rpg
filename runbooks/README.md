@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Web town reference](2026-11-13-web-town-reference.md) — Align the Llirrem viewport with a supplied screenshot and correct observed extended tile indices.
 - [Web character and encounter](2026-11-13-web-character-encounter.md) — Render the installed generic character sprite and request the server's local Slime encounter.
 - [Web world entry](2026-11-13-web-world-entry.md) — Load the installed Llirrem map after browser sign-in and explore a provisional local-only view.
 - [Native web client prototype](2026-11-13-native-web-client.md) — Run the loopback browser client and gateway, and track the work remaining for a playable web port.
