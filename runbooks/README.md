@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Run Quest server with Docker Compose](2026-11-13-docker-compose-server.md) — Build and run the local Quest server with persistent SQLite storage and loopback-only host publication by default.
 - [Codex worktree and pull request workflow](2026-11-13-codex-worktree-pr-workflow.md) — Define Codex's isolated-branch, commit, push, and reviewable pull request workflow.
 - [Quest client reverse engineering](2026-11-13-quest-client-reverse-engineering.md) — Recover and analyze archived Quest Online client releases to inform a compatible server implementation.
 - [CrossOver Quest client OCX registration](2026-11-13-crossover-ocx-registration.md) — Diagnose and register the Quest client's bundled SocketWrench ActiveX control in a CrossOver bottle.
@@ -14,4 +15,5 @@
 - [Quest music and audio troubleshooting](2026-11-13-quest-music-audio-troubleshooting.md) — Check the installed MIDI tracks, game sound setting, and CrossOver audio path.
 - [Enable Quest music](2026-11-13-enable-quest-music.md) — Back up the client config and enable the game's sound setting.
 - [Quest world entry and first encounter](2026-11-13-quest-world-entry.md) — Load Llirrem and the player sprite after sign-in, install the archived Monster Pack, and verify a local Slime encounter.
-- [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and trace the unresolved `lc` startup request without guessing a protocol reply.
+- [Quest protocol playthrough](2026-11-13-quest-protocol-playthrough.md) — Correlate LoopHero's local Quest traffic with movement and static receive handlers; document command meanings and unresolved payload fields.
+- [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and follow the encounter-return refresh clue without guessing a protocol reply.

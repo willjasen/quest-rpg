@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from contextlib import closing
+from datetime import datetime, timezone
 from getpass import GetPassWarning, getpass
 import hashlib
 import hmac
@@ -24,12 +25,25 @@ INVERT = bytes.maketrans(bytes(range(256)), bytes(reversed(range(256))))
 MAX_FRAME = 1024
 MAX_CHAT_MESSAGE = 512
 PASSWORD_ITERATIONS = 600_000
-WORLD_REQUESTS = {"lbp", "otbag", "lc", "load_motd", "getweather", "spritenum"}
+WORLD_REQUESTS = {"lbp", "otbag", "load_motd", "getweather", "spritenum"}
+OBSERVED_UNIMPLEMENTED_REQUESTS = {
+    "lc": "probable clan-list request",
+    "corpselist": "corpse-list request (response schema unresolved)",
+    "quit": "observed exit message (effect unresolved)",
+}
 STARTER_SPRITE = "spritenum:1"
 # Local encounter values, not recovered from the original server.
 # 23 reads name, current HP, max HP, a second label, and the item variant.
 # Variant 0 leaves both optional monster item records empty.
 STARTER_ENCOUNTER = "23:Slime:5:5:Local encounter:0:"
+
+
+def log(message: str) -> None:
+    """Write one UTC-timestamped server log line."""
+    timestamp = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    print(f"{timestamp} {message}", flush=True)
+
+
 RACES = {
     "Torthan": ("Fire Mastery", "Bow Mastery"),
     "Galin": ("Water Mastery", "Lightning Mastery"),
@@ -156,8 +170,8 @@ class RegistrationServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, port: int, database: Path):
-        super().__init__((LOOPBACK, port), RegistrationHandler)
+    def __init__(self, host: str, port: int, database: Path):
+        super().__init__((host, port), RegistrationHandler)
         self.chat_clients: dict[socket.socket, threading.Lock] = {}
         self.chat_clients_lock = threading.Lock()
         try:
@@ -208,7 +222,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
                             return
                         self.request.sendall(encode("91:1"))
                         accepted = True
-                        print("Accepted Quest 4.4.1 version request.", flush=True)
+                        log("Accepted Quest 4.4.1 version request.")
                     else:
                         self.dispatch(frame.decode("cp1252", errors="replace"))
                 if len(pending) > MAX_FRAME:
@@ -222,7 +236,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         command, _, payload = frame.partition(":")
         if command == "125" and payload in RACES:
             self.request.sendall(encode(race_preview(payload)))
-            print("Replied to race preview request (125).", flush=True)
+            log("Replied to race preview request (125).")
         elif command == "29":
             self.register(payload)
         elif command == "88":
@@ -233,22 +247,29 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             self.world_reply(command)
         elif command == "95" and self.character is not None:
             level, separator, distance = payload.partition(":")
+            level_value = level.strip()
+            distance_value = distance.strip()
+            if not re.fullmatch(r"-?[0-9]{1,5}", level_value):
+                level_value = "<invalid>"
+            if not re.fullmatch(r"-?[0-9]{1,5}", distance_value):
+                distance_value = "<invalid>"
+            log(f"Received encounter request (95): level={level_value}, distance={distance_value}.")
             if level.strip() == "1" and separator and re.fullmatch(r"-?[0-9]{1,5}", distance.strip()):
                 self.request.sendall(encode(STARTER_ENCOUNTER))
-                print("Sent local level 1 encounter (23).", flush=True)
+                log("Sent local level 1 encounter response (23).")
             else:
-                print("Encounter request outside the local level 1 prototype.", flush=True)
+                log("Encounter request (95) outside local level 1 scope; no encounter reply sent.")
+        elif command == "39":
+            log("Received player position update (39; payload omitted).")
+        elif command in OBSERVED_UNIMPLEMENTED_REQUESTS:
+            log(f"Received {OBSERVED_UNIMPLEMENTED_REQUESTS[command]} ({command}; payload omitted; no reply implemented).")
         else:
-            print("Received an unsupported client message (payload omitted).", flush=True)
+            log(f"Received unsupported client message command {command!r} (payload omitted).")
 
     def world_reply(self, command: str) -> None:
         assert self.character is not None
         nickname, gender, race = self.character
-        print(f"Received world startup request ({command}).", flush=True)
-        if command == "lc":
-            # The client requests this immediately after sign-in. No response shape
-            # has been recovered, so log receipt without guessing a reply.
-            return
+        log(f"Received world startup request ({command}).")
         if command == "otbag":
             # Set the sprite index before the first map draw triggered by the MOTD.
             replies = (f"86:{race}:{gender}:0:", STARTER_SPRITE, starter_travelbag(nickname))
@@ -274,7 +295,7 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         else:
             self.server.remove_chat_client(self.request)
         self.request.sendall(encode("correct_login" if self.character else "incorrect_login"))
-        print("Local sign-in accepted." if accepted else "Local sign-in rejected.", flush=True)
+        log("Local sign-in accepted." if accepted else "Local sign-in rejected.")
 
     def chat(self, payload: str) -> None:
         assert self.character is not None
@@ -285,26 +306,26 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         message = message[:MAX_CHAT_MESSAGE]
         nickname = self.character[0]
         self.server.broadcast_chat(self.request, nickname, message)
-        print("Relayed a local chat message.", flush=True)
+        log("Relayed a local chat message.")
 
     def register(self, payload: str) -> None:
         fields = payload.split(":")
         if len(fields) != 4:
-            print("Rejected malformed registration (29).", flush=True)
+            log("Rejected malformed registration (29).")
             self.request.sendall(encode("93:2"))
             return
         nickname, _email, gender, race = fields
         if (not re.fullmatch(r"[A-Za-z0-9 _-]{3,20}", nickname)
                 or nickname != nickname.strip() or nickname.casefold() == "server"
                 or gender not in ("Female", "Male") or race not in RACES):
-            print("Rejected invalid nickname, gender, or race (29).", flush=True)
+            log("Rejected invalid nickname, gender, or race (29).")
             return
         if self.server.characters.create(nickname, gender, race):
             self.request.sendall(encode("newuser_success"))
-            print("Saved a local character and sent registration success.", flush=True)
+            log("Saved a local character and sent registration success.")
         else:
             self.request.sendall(encode("93:0"))
-            print("Rejected duplicate nickname.", flush=True)
+            log("Rejected duplicate nickname.")
 
 
 def set_local_password(database: Path, nickname: str) -> None:
@@ -327,12 +348,13 @@ def set_local_password(database: Path, nickname: str) -> None:
         store.set_password(nickname, password)
     finally:
         store.close()
-    print("Local password saved.")
+    log("Local password saved.")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=16161, help="loopback TCP port (default 16161)")
+    parser.add_argument("--host", default=LOOPBACK, help="TCP bind address (default 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=16161, help="TCP port (default 16161)")
     parser.add_argument("--database", type=Path, required=True, help="local SQLite character database")
     parser.add_argument("--set-password", metavar="NICKNAME", help="set a local password for an existing character")
     parser.add_argument("--apply", action="store_true", help="enable the listener or apply the password change")
@@ -345,7 +367,7 @@ def main() -> int:
         if not args.database.is_file():
             parser.error("--set-password requires an existing character database")
         if not args.apply:
-            print("Dry run. Add --apply to set the character's local password.")
+            log("Dry run. Add --apply to set the character's local password.")
             return 0
         try:
             set_local_password(args.database, args.set_password)
@@ -355,14 +377,14 @@ def main() -> int:
             return 130
         return 0
 
-    print(f"Quest registration and login on {LOOPBACK}:{args.port}, SQLite database {args.database}", flush=True)
+    log(f"Quest registration and login on {args.host}:{args.port}, SQLite database {args.database}")
     if not args.apply:
-        print("Dry run. Use --apply to open the listener and enable local registration.")
+        log("Dry run. Use --apply to open the listener and enable local registration.")
         return 0
 
     try:
-        with RegistrationServer(args.port, args.database) as server:
-            print("Listening for one local Quest client. Use a placeholder .invalid email.", flush=True)
+        with RegistrationServer(args.host, args.port, args.database) as server:
+            log("Listening for one local Quest client. Use a placeholder .invalid email.")
             try:
                 server.serve_forever()
             finally:
