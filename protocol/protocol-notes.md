@@ -51,6 +51,14 @@ The manual sign-in form sends `88:<nickname>:<password>:<computer name>`. Auto l
 
 After sign-in, the client requests `otbag`, `lc`, `lbp`, `load_motd`, and `getweather`. The local server uses `86:<race>:<gender>:0:`, `spritenum:1`, and the full `travelbag` record to set up a starter character, plus an empty `load_backpack` and clear weather. `load_motd:<message>` opens the main form, which loads the installed Llirrem map. The sprite is local; sending the index before the MOTD was verified to render it in CrossOver. The `86` placeholder does not contain the user's password.
 
+Static analysis of the 4.4.1 client shows that the login-time `lc` request is followed in the receive parser by a `clanlist` handler that populates the `lstClans` UI list. This strongly suggests `lc` asks the server to load clan names. The pairing is an inference from request order and matching UI/parser code; the original server's `clanlist` payload format has not been recovered, and the local prototype does not yet answer `lc`.
+
+The client also sends `corpselist` when loading a map. Its receive parser has a matching `corpselist` branch that processes a list and calls the corpse-rendering routine; separate `addcorpse` and `delcorpse` branches update corpse state. The client includes `corpse.bmp` and `corpsemask.bmp`. This establishes the corpse-list/update command family and its UI purpose, but not the original list payload schema or loot/removal exchange. The local prototype does not yet implement corpse replies.
+
+A loopback capture during a LoopHero session recorded `39:-2890:-2922:0:1` repeatedly at approximately 10.5-second intervals while stationary. During controlled southward keyboard movement, the client sent the same command about every 0.4–0.56 seconds; captured frames included `39:-2918:-3050:0:1`, then progressively smaller Y values through `-3214`, while X remained `-2918`. The visible distance-from-town value increased from 29 to 180. This directly maps movement to command `39` coordinate updates, with a slower stationary heartbeat. The meanings of the final `0:1` fields and how the original server uses the update are unknown. The local prototype recognizes command `39` and logs its name without interpreting the payload or replying.
+
+The server log and screenshot show the client sends `quit` on exit, after its periodic `39` updates. This is consistent with an exit notification, but its payload and original-server behavior remain unverified.
+
 A level 1 forest encounter sends `95:<level>:<distance>`. The prototype replies `23:Slime:5:5:Local encounter:0:`. The original client then draws the Slime from `graphics/monsters/level1/Slime.jpg` and the player from its built-in sheet. This exchange was verified in CrossOver. The values are local placeholders; the original server's encounter selection and the rest of the battle exchange are unresolved. See the [world entry runbook](../runbooks/2026-11-13-quest-world-entry.md).
 
 ## In-game chat
@@ -60,6 +68,7 @@ A loopback capture from the signed-in Beta 4.4.1 client recorded the outbound fr
 ## Open questions
 
 - Determine the historical server's version policy and whether other builds follow the same token format.
+- Recover the original-server payload formats and behavior for `lc`/`clanlist`, `corpselist`, command `39` and its trailing fields, and `quit`.
 - Map reconnect behavior, remaining character and registration data, chat receive framing and private messages, combat, and game state messages.
 
 Wayback CDX lists two HTTP 404 captures for the advertised `clientdbg.zip` URL. No debug binary was recovered from those captures.
