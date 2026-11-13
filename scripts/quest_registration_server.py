@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve Quest 4.4.1 registration and login over loopback."""
+"""Serve Quest 4.4.1 registration, login, and starter world data over loopback."""
 
 from __future__ import annotations
 
@@ -21,6 +21,12 @@ TERMINATOR = 0xA9 ^ 0xFF
 INVERT = bytes.maketrans(bytes(range(256)), bytes(reversed(range(256))))
 MAX_FRAME = 1024
 PASSWORD_ITERATIONS = 600_000
+WORLD_REQUESTS = {"lbp", "otbag", "load_motd", "getweather", "spritenum"}
+STARTER_SPRITE = "spritenum:1"
+# Local encounter values, not recovered from the original server.
+# 23 reads name, current HP, max HP, a second label, and the item variant.
+# Variant 0 leaves both optional monster item records empty.
+STARTER_ENCOUNTER = "23:Slime:5:5:Local encounter:0:"
 RACES = {
     "Torthan": ("Fire Mastery", "Bow Mastery"),
     "Galin": ("Water Mastery", "Lightning Mastery"),
@@ -50,6 +56,33 @@ def race_preview(race: str) -> str:
 
 def password_digest(password: str, salt: bytes, iterations: int) -> bytes:
     return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+
+
+def starter_travelbag(nickname: str) -> str:
+    """Build the full character record read by Quest 4.4.1 at 0x483BB0."""
+    # Equipment records contain a name, a number, two strings and seven numbers.
+    empty_equipment = ["", "0", "", "", *["0"] * 7]
+    fields = [
+        nickname,
+        "0",    # Deaths
+        "0",    # Experience
+        "23",   # Maximum HP
+        "23",   # Current HP
+        "0",    # Gold
+        *empty_equipment,  # Weapon
+        *empty_equipment,  # Armor
+        "1",    # Level
+        "0",    # Battles
+        "0",    # Wins
+        "0",    # Additional numeric character field
+        *empty_equipment,  # Flask
+        "3", "3", "3", "3",  # Defense, dexterity, strength, intelligence
+        "0",    # Player kills
+        "23", "23",  # Current and maximum MP
+        *["0", "0"] * 15,  # Skill values and counters
+        "0",    # Tournament status
+    ]
+    return ":".join(["travelbag", *fields, ""])
 
 
 class CharacterStore:
@@ -96,6 +129,11 @@ class CharacterStore:
         salt, iterations, digest = row
         return hmac.compare_digest(password_digest(password, salt, iterations), digest)
 
+    def character(self, nickname: str) -> tuple[str, str, str] | None:
+        return self.connection.execute(
+            "SELECT nickname, gender, race FROM characters WHERE nickname = ?", (nickname,)
+        ).fetchone()
+
     def create(self, nickname: str, gender: str, race: str) -> bool:
         with self.connection:
             result = self.connection.execute(
@@ -122,6 +160,7 @@ class RegistrationServer(socketserver.TCPServer):
 
 class RegistrationHandler(socketserver.BaseRequestHandler):
     server: RegistrationServer
+    character: tuple[str, str, str] | None = None
 
     def handle(self) -> None:
         pending = bytearray()
@@ -157,15 +196,43 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             self.register(payload)
         elif command == "88":
             self.login(payload)
+        elif command in WORLD_REQUESTS and self.character is not None:
+            self.world_reply(command)
+        elif command == "95" and self.character is not None:
+            level, separator, distance = payload.partition(":")
+            if level.strip() == "1" and separator and re.fullmatch(r"-?[0-9]{1,5}", distance.strip()):
+                self.request.sendall(encode(STARTER_ENCOUNTER))
+                print("Sent local level 1 encounter (23).", flush=True)
+            else:
+                print("Encounter request outside the local level 1 prototype.", flush=True)
         else:
             print("Received an unsupported client message (payload omitted).", flush=True)
+
+    def world_reply(self, command: str) -> None:
+        assert self.character is not None
+        nickname, gender, race = self.character
+        print(f"Received world startup request ({command}).", flush=True)
+        if command == "otbag":
+            # Set the sprite index before the first map draw triggered by the MOTD.
+            replies = (f"86:{race}:{gender}:0:", STARTER_SPRITE, starter_travelbag(nickname))
+        elif command == "lbp":
+            slot = ["", "0", "", "", *["0"] * 7]
+            replies = (":".join(["load_backpack", *slot * 5, ""]),)
+        elif command == "load_motd":
+            replies = ("load_motd:Welcome to local Quest.",)
+        elif command == "getweather":
+            replies = ("rain:0", "snow:0", "night:0")
+        else:
+            replies = (STARTER_SPRITE,)
+        self.request.sendall(b"".join(encode(reply) for reply in replies))
 
     def login(self, payload: str) -> None:
         nickname, separator, rest = payload.partition(":")
         password, _, _computer_name = rest.partition(":")
         accepted = bool(separator and 1 <= len(password) <= 12
                         and self.server.characters.authenticate(nickname, password))
-        self.request.sendall(encode("correct_login" if accepted else "incorrect_login"))
+        self.character = self.server.characters.character(nickname) if accepted else None
+        self.request.sendall(encode("correct_login" if self.character else "incorrect_login"))
         print("Local sign-in accepted." if accepted else "Local sign-in rejected.", flush=True)
 
     def register(self, payload: str) -> None:

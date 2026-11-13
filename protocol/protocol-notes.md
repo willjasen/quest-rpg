@@ -47,10 +47,16 @@ The registration form sends `29:<nickname>:<email>:<gender>:<race>`. The loopbac
 
 The manual sign-in form sends `88:<nickname>:<password>:<computer name>`. Auto login omits the computer name. The local server accepts both forms and replies with a standalone `correct_login` or `incorrect_login` frame. The success handler requests character and world data next. The replies have been verified with a synthetic loopback client. See the [local login runbook](../runbooks/2026-11-13-quest-local-login.md) for password setup and the remaining client checks.
 
+## World entry and encounters
+
+After sign-in, the client requests `otbag`, `lc`, `lbp`, `load_motd`, and `getweather`. The local server uses `86:<race>:<gender>:0:`, `spritenum:1`, and the full `travelbag` record to set up a starter character, plus an empty `load_backpack` and clear weather. `load_motd:<message>` opens the main form, which loads the installed Llirrem map. The sprite is local; sending the index before the MOTD was verified to render it in CrossOver. The `86` placeholder does not contain the user's password.
+
+A level 1 forest encounter sends `95:<level>:<distance>`. The prototype replies `23:Slime:5:5:Local encounter:0:`. The original client then draws the Slime from `graphics/monsters/level1/Slime.jpg` and the player from its built-in sheet. This exchange was verified in CrossOver. The values are local placeholders; the original server's encounter selection and the rest of the battle exchange are unresolved. See the [world entry runbook](../runbooks/2026-11-13-quest-world-entry.md).
+
 ## Open questions
 
 - Determine the historical server's version policy and whether other builds follow the same token format.
-- Map reconnect behavior, the post-login character data and remaining registration behavior, and the chat, movement, and game state messages.
+- Map reconnect behavior, remaining character and registration data, and the chat, combat, and game state messages.
 
 Wayback CDX lists two HTTP 404 captures for the advertised `clientdbg.zip` URL. No debug binary was recovered from those captures.
 
