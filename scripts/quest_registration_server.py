@@ -26,6 +26,10 @@ INVERT = bytes.maketrans(bytes(range(256)), bytes(reversed(range(256))))
 MAX_FRAME = 1024
 MAX_CHAT_MESSAGE = 512
 PASSWORD_ITERATIONS = 600_000
+# Local starter item: name, damage, item type, attack class, durability, six modifiers.
+STARTER_WEAPON = ("Dagger", "1", "weapon", "stab", "100", "0", "0", "0", "0", "0", "0")
+STAB_MASTERY_INDEX = 2
+STARTER_STAB_MASTERY = 1
 WORLD_REQUESTS = {"lbp", "otbag", "load_motd", "getweather", "spritenum"}
 OBSERVED_UNIMPLEMENTED_REQUESTS = {
     "lc": "probable clan-list request",
@@ -122,7 +126,12 @@ def starter_travelbag(nickname: str, progress: BattleProgress = BattleProgress()
     # Equipment records contain a name, a number, two strings and seven numbers.
     empty_equipment = ["", "0", "", "", *["0"] * 7]
     skills = skills or {}
-    skill_fields = [str(value) for index in range(15) for value in skills.get(index, (0, 0))]
+    skill_fields = []
+    for index in range(15):
+        rank, uses = skills.get(index, (0, 0))
+        if index == STAB_MASTERY_INDEX:
+            rank = round(rank + STARTER_STAB_MASTERY, 6)
+        skill_fields.extend((str(rank), str(uses)))
     fields = [
         nickname,
         str(progress.deaths),
@@ -130,7 +139,7 @@ def starter_travelbag(nickname: str, progress: BattleProgress = BattleProgress()
         str(progress.max_hp),
         str(progress.hp),
         str(progress.gold),
-        *empty_equipment,  # Weapon
+        *STARTER_WEAPON,
         *empty_equipment,  # Armor
         str(progress.level),
         str(progress.battles),
