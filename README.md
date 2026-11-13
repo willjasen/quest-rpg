@@ -19,12 +19,28 @@ The archived installer and extracted game binaries are kept outside the reposito
 - [`scripts/install_monster_pack.py`](scripts/install_monster_pack.py) — verifies and installs the separate archived Monster Pack.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
-## Getting started
-
 Use Python 3.10 or newer. To see the extractor's options:
 
 ```sh
 python3 scripts/extract_legacy_nsis.py --help
+```
+
+### Run the local server with Docker Compose
+
+With Docker Engine and the Compose plugin installed:
+
+```sh
+docker compose up --build -d
+docker compose logs -f quest-server
+```
+
+The server listens on TCP port `16161`. Compose publishes it only on host loopback (`127.0.0.1`) by default, and the SQLite character database persists in the `quest-data` volume. Configure the Quest client to use `127.0.0.1:16161` when the client runs on the same host. To allow clients on another machine, set `QUEST_BIND_ADDRESS=0.0.0.0` in a local `.env` file and restrict access with the host firewall. Set `QUEST_PORT` to change the host port. Stop the service with `docker compose down`; the database volume remains. `docker compose down -v` also deletes character data.
+
+The container runs as an unprivileged user. For local password setup, first create a character through the client, then run:
+
+```sh
+docker compose exec quest-server python /app/quest_registration_server.py \
+  --database /data/quest.sqlite3 --set-password NICKNAME --apply
 ```
 
 To see the local probe's options:

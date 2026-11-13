@@ -1,0 +1,12 @@
+services:
+  quest-server:
+    build: .
+    container_name: quest-server
+    restart: unless-stopped
+    ports:
+      - "${QUEST_BIND_ADDRESS:-127.0.0.1}:${QUEST_PORT:-16161}:16161/tcp"
+    volumes:
+      - quest-data:/data
+
+volumes:
+  quest-data:
