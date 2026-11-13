@@ -12,4 +12,4 @@ USER 10001:10001
 EXPOSE 16161
 VOLUME ["/data"]
 
-CMD ["python", "/app/quest_registration_server.py", "--host", "0.0.0.0", "--port", "16161", "--database", "/data/quest.sqlite3", "--apply"]
+CMD ["python", "/app/quest_registration_server.py", "--host", "0.0.0.0", "--port", "16161", "--database", "/data/characters.sqlite3", "--apply"]

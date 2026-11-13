@@ -23,13 +23,15 @@ Run the existing Quest 4.4.1 registration, login, and starter world server in a 
 - `docker compose config --quiet` succeeds and resolves the existing data directory bind mount, UID/GID `501:20`, and TCP `16161` publication on `127.0.0.1`.
 - `docker inspect` confirms the container is running and mounts `/Users/willjasen/Library/Application Support/Quest RPG Local` at `/data`.
 - Read-only SQLite `PRAGMA integrity_check` inside the container returned `ok`; existing `characters` and `character_passwords` tables are present.
+- Follow-up login troubleshooting found two SQLite files: `characters.sqlite3` contains `LoopHero` and its password record; `quest.sqlite3` is a separate empty database. The initial Compose command selected the empty file. Updated the image to open `/data/characters.sqlite3`.
+- Rebuilt and restarted Compose with the corrected database path. Read-only checks inside the running container returned SQLite integrity `ok`, found `LoopHero`, and confirmed a password record exists.
 - `docker compose ps` reports the service up and `lsof` confirms OrbStack owns the host listener on `127.0.0.1:16161`.
 - `python3 scripts/quest_registration_server.py --help` succeeds and shows the explicit bind host option.
 - `git diff --check` succeeds.
 
 ## Final state
 
-- Quest server is running in OrbStack Compose against the existing database. No character rows or passwords were changed during verification.
+- Quest server is running in OrbStack Compose against `/Users/willjasen/Library/Application Support/Quest RPG Local/characters.sqlite3`. The separate empty `quest.sqlite3` file was left untouched. No character rows or passwords were changed during verification.
 
 ## Recovery
 

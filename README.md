@@ -40,7 +40,7 @@ The container runs as an unprivileged user. For local password setup, first crea
 
 ```sh
 docker compose exec quest-server python /app/quest_registration_server.py \
-  --database /data/quest.sqlite3 --set-password NICKNAME --apply
+  --database /data/characters.sqlite3 --set-password NICKNAME --apply
 ```
 
 To see the local probe's options:
