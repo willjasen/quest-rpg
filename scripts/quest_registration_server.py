@@ -24,7 +24,7 @@ INVERT = bytes.maketrans(bytes(range(256)), bytes(reversed(range(256))))
 MAX_FRAME = 1024
 MAX_CHAT_MESSAGE = 512
 PASSWORD_ITERATIONS = 600_000
-WORLD_REQUESTS = {"lbp", "otbag", "load_motd", "getweather", "spritenum"}
+WORLD_REQUESTS = {"lbp", "otbag", "lc", "load_motd", "getweather", "spritenum"}
 STARTER_SPRITE = "spritenum:1"
 # Local encounter values, not recovered from the original server.
 # 23 reads name, current HP, max HP, a second label, and the item variant.
@@ -245,6 +245,10 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         assert self.character is not None
         nickname, gender, race = self.character
         print(f"Received world startup request ({command}).", flush=True)
+        if command == "lc":
+            # The client requests this immediately after sign-in. No response shape
+            # has been recovered, so log receipt without guessing a reply.
+            return
         if command == "otbag":
             # Set the sprite index before the first map draw triggered by the MOTD.
             replies = (f"86:{race}:{gender}:0:", STARTER_SPRITE, starter_travelbag(nickname))

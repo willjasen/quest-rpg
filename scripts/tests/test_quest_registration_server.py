@@ -75,6 +75,20 @@ class RegistrationTests(unittest.TestCase):
         )
         self.assertFalse(self.store.connection.execute("SELECT * FROM characters").fetchall())
 
+    def test_lc_request_is_recognized_without_a_guessed_reply(self):
+        server = SimpleNamespace(
+            characters=self.store,
+            add_chat_client=lambda client: None,
+            remove_chat_client=lambda client: None,
+        )
+        sock = FakeSocket([])
+        handler = RegistrationHandler(sock, ("127.0.0.1", 12345), server)
+        handler.character = ("LocalHero", "Male", "Elf")
+
+        handler.dispatch("lc")
+
+        self.assertEqual(sock.replies, [])
+
     def test_chat_is_only_relayed_for_signed_in_clients(self):
         messages = []
         server = SimpleNamespace(

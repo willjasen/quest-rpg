@@ -14,3 +14,4 @@
 - [Quest music and audio troubleshooting](2026-11-13-quest-music-audio-troubleshooting.md) — Check the installed MIDI tracks, game sound setting, and CrossOver audio path.
 - [Enable Quest music](2026-11-13-enable-quest-music.md) — Back up the client config and enable the game's sound setting.
 - [Quest world entry and first encounter](2026-11-13-quest-world-entry.md) — Load Llirrem and the player sprite after sign-in, install the archived Monster Pack, and verify a local Slime encounter.
+- [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and trace the unresolved `lc` startup request without guessing a protocol reply.
