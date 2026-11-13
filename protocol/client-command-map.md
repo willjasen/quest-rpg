@@ -2,6 +2,8 @@
 
 This map lists commands observed in the installed client or identified in its parser. It is a working map, not a complete protocol specification. “Observed” means seen on the loopback connection or in a controlled game session; static client strings and parser branches are identified separately. Unknown payload fields and original-server behavior remain unresolved.
 
+See the [static control trace](client-controls.md) for default battle keys, native call sites, and the distinction between actions and their resulting packets.
+
 ## Client to server
 
 | Client action or state | Command | Current mapping | Evidence and limits |
@@ -13,11 +15,14 @@ This map lists commands observed in the installed client or identified in its pa
 | Open world after login | `otbag`, `lbp`, `load_motd`, `getweather` | Requests character bag data, backpack data, the message of the day, and weather. | Observed in the post-login sequence. The local prototype replies with placeholder character/inventory/weather data. |
 | Open world after login | `lc` | Probable clan-list request. | Client sends `lc`; the parser has a `clanlist` response handler that fills the clan list. Pairing and payload format are not recovered. |
 | Load a map | `corpselist` | Corpse-list request. | Sent during map loading; a matching response handler renders corpses. List format and corpse interactions are unknown. |
-| Move or remain in the world | `39:<x>:<y>:<field>:<field>` | Player position update, sent more often during movement and periodically while stationary. | Controlled movement and loopback capture correlate changed coordinates with movement. Trailing fields and coordinate units are unresolved. The server omits the payload in logs. |
+| Move or remain in the world | `39:<x>:<y>:<activity-state>:<map-id>` | Player position update, sent more often during movement and periodically while stationary. | Controlled movement and loopback capture correlate changed coordinates with movement. Static code identifies the trailing state and map ID; the full state enumeration and coordinate units remain unresolved. The server omits the payload in logs. |
 | Enter an encounter | `95:<level>:<distance>` | Encounter request. | Observed during movement through grass; the local server parses level and distance. A recent request was outside the local level 1 scope, so it received no encounter response. The request's parsed values are timestamped in the local log; the full payload is not logged. |
-| Combat | `126`, `79`, `56`, `set_stats_run_battle` | Unknown combat-related messages. | Tokens appeared in unsupported-message logs during prior gameplay. Their meanings and relationship to specific battle actions have not yet been established. |
-| Exit the client | `quit` | Observed exit message; exact effect unknown. | Seen when the client exits. Its payload and server-side meaning are unresolved. |
-| Send in-game chat | `1:<message>` | Chat message. | Captured after sending chat; local prototype relays it between signed-in test clients. Private-message behavior is unknown. |
+| Resolve a forest battle turn | `126:hand`, `126:armor` | Hand and armor updates from shared turn routines. | Exact literals recovered statically; the server-side effect is unknown. |
+| Gain combat skill progress | `79:<delta>`, `56:<delta>` | Parry and dodge progress respectively. | Static skill update branches send the delta added to the local accumulator. |
+| Successfully flee forest battle | `set_stats_run_battle:<hp>:<flask-string>:<flask-value>` | Reports HP and flask state on successful escape. | Static trace; exact flask encoding and server response remain unknown. |
+| Send private chat | `2:<recipient>:<message>` | Outbound `/msg` path. | Static trace; original receive and routing behavior unverified. |
+| Exit the client | `quit` | Exit notification. | Seen when the client exits; the confirmation handler sends a bare token. Server-side handling remains unknown. |
+| Send in-game chat | `1:<message>` | Chat message. | Captured after sending chat; local prototype relays it between signed-in test clients. Private chat uses a separate command. |
 
 The request/reply pairings and remaining startup details are expanded in [protocol notes](protocol-notes.md). The dated [playthrough runbook](../runbooks/2026-11-13-quest-protocol-playthrough.md) records the controlled movement trace and deployment history.
 

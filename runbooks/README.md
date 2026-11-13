@@ -17,3 +17,4 @@
 - [Quest world entry and first encounter](2026-11-13-quest-world-entry.md) — Load Llirrem and the player sprite after sign-in, install the archived Monster Pack, and verify a local Slime encounter.
 - [Quest protocol playthrough](2026-11-13-quest-protocol-playthrough.md) — Correlate LoopHero's local Quest traffic with movement and static receive handlers; document command meanings and unresolved payload fields.
 - [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and follow the encounter-return refresh clue without guessing a protocol reply.
+- [Trace Quest client controls in the binary](2026-11-13-quest-static-controls.md) — Map battle hotkeys, movement state, private chat, and related packet builders from the 4.4.1 executable.
