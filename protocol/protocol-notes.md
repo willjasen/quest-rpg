@@ -10,6 +10,7 @@ Static analysis of the recovered Quest Beta 4.3.0 client from the May 2006 full 
 - The embedded value adjacent to `qms_port` in the VB6 string table is `161`. This indicates the configured default port value, but the exact call path and transport behavior have not yet been confirmed.
 - Version history says the 4.3.0-era `qms_server` default is `homegrown.dhs.org`; this hostname is documented in the extracted version history, not independently confirmed as an embedded client default.
 - The client uses the `SocketWrenchCtrl.Socket` ActiveX control (`CSWSK32.OCX`, Catalyst SocketWrench 3.60.3640). The PE imports only `MSVBVM60.DLL`; network functions are therefore mediated by the VB runtime/ActiveX control rather than obvious direct Winsock imports.
+- The installed Beta 4.4.1 client embeds `depression.homeip.net` and port `161` in its VB6 string table; the bottle's `config.ini` has the same endpoint. Port 161 is assigned to SNMP over UDP and TCP, with SNMP conventionally using UDP, but this does not establish Quest's transport or protocol. The local prototype uses port `16161` instead.
 
 ## Code clues
 
@@ -25,5 +26,6 @@ Static analysis of the recovered Quest Beta 4.3.0 client from the May 2006 full 
 - Packet boundaries, message identifiers, field encoding, character encoding, and checksums.
 - Encryption algorithm, key material, initialization, and whether encryption is applied before or after framing.
 - Login, registration, chat, movement, and game-state request/response schemas.
+- Actual transport and initial request bytes; capture them against the local loopback probe before implementing server replies.
 
 Next, map code references around the `modSocketParser` and `encryption` VB project metadata, then trace callers and SocketWrench event/property access in a disassembler suited to native VB6. Do not infer a server implementation contract from strings alone.
