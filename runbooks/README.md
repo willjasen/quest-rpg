@@ -7,4 +7,5 @@
 - [Quest version handshake](2026-11-13-quest-version-handshake.md) — Recover the 4.4.1 client payload, decode its opening version request, and trace the client's reply parser.
 - [Quest version check on loopback](2026-11-13-quest-version-loopback.md) — Verify that the running 4.4.1 client accepts the decoded version reply.
 - [Quest local character registration](2026-11-13-quest-local-registration.md) — Trace and verify local character creation with a loopback server and SQLite storage.
+- [Quest socket-event trace](2026-11-13-quest-socket-event-trace.md) — Statically inspect the installed client and SocketWrench control to narrow connection-state and receive-data callbacks.
 - [Quest local login](2026-11-13-quest-local-login.md) — Set a local password for an existing character and trace the Quest sign-in exchange.
