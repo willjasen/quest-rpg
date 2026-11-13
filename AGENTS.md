@@ -1,0 +1,27 @@
+# Project Instructions
+
+## Keep the README current
+
+Treat the root [`README.md`](README.md) as the concise, user-facing description of the project's current state. Keep it updated as the project is worked on and things change. When a task changes project status, capabilities, findings, supported workflows, scripts, or important limitations, update the README in the same task so it describes what is true now. Keep its contents and links accurate; do not leave completed or superseded work described as current. For changes that do not affect the project overview or getting-started guidance, a README edit is not required.
+
+Keep indexes current when their subjects change: update [`scripts/README.md`](scripts/README.md) when scripts are added or their behavior changes, and [`runbooks/README.md`](runbooks/README.md) when runbooks are added.
+
+## Research and implementation
+
+- Treat conclusions from static strings, archived files, and observed client traffic as evidence with stated limits. Mark hypotheses and unresolved protocol details clearly; do not present them as established behavior.
+- Keep archived installers, extracted game binaries, captures, credentials, and other sensitive or bulky research artifacts out of Git unless the user explicitly requests otherwise. Do not put secrets or access-bearing data in documentation, logs, commits, or chat.
+- Preserve loopback-only behavior in local client probes unless the task explicitly requires a different scope. Probes should not send responses or alter the client/server protocol unless that behavior is explicitly requested and documented.
+- Prefer small, reproducible tools and document their dependencies, inputs, outputs, and safe invocation in `scripts/README.md`.
+
+## Runbooks
+
+For substantive implementation, configuration, troubleshooting, administration, deployment, migration, or automation work, read the relevant existing runbooks first. Create a new dated Markdown runbook in `runbooks/` for each task, following the repository's established naming convention (`YYYY-MM-DD-short-title.md`), and add it to `runbooks/README.md`. Treat older runbooks as read-only; link to them from the new runbook when useful. Update the current task's runbook at meaningful milestones and before completion. Trivial requests and read-only investigations do not require a runbook unless they produce a useful procedure.
+
+Record the objective, relevant initial state, actions and useful commands, problems and resolutions, verification, final state, and remaining work. Keep runbooks concise and free of secrets.
+
+## Git and preservation
+
+- Before editing, inspect `git status --short --branch`. Preserve all pre-existing or concurrent changes and stage only paths owned by the current task.
+- Do not use blanket staging. Review the staged diff and exclude secrets before committing.
+- Commit task-owned changes at meaningful milestones. Push only when the branch has an upstream and every outgoing commit belongs to the current task. Never force-push, create a remote, merge branches, or rewrite shared history.
+- Do not add or run tests unless the user asks to test or verify implementation.
