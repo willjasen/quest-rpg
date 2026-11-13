@@ -18,9 +18,16 @@ let spriteDirection = 0;
 let spriteFrame = 1;
 let mapX = 0;
 let mapY = 0;
+let viewX = 0;
+let viewY = 0;
+let walking = null;
+let queuedDirection = null;
+const heldDirections = new Set();
 const tileSize = 32;
 const playerColumn = 8;
 const playerRow = 7;
+const stepDuration = 180;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
 
@@ -57,13 +64,15 @@ function addChat(name, message) {
 function drawMap() {
   const columns = canvas.width / tileSize;
   const rows = canvas.height / tileSize;
-  const left = mapX - playerColumn;
-  const top = mapY - playerRow;
+  const left = Math.floor(viewX) - playerColumn;
+  const top = Math.floor(viewY) - playerRow;
+  const offsetX = Math.round((viewX - Math.floor(viewX)) * tileSize);
+  const offsetY = Math.round((viewY - Math.floor(viewY)) * tileSize);
   const sheetColumns = mapImage.width / tileSize;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.imageSmoothingEnabled = false;
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < columns; x++) {
+  for (let y = 0; y <= rows; y++) {
+    for (let x = 0; x <= columns; x++) {
       const worldX = left + x;
       const worldY = top + y;
       if (worldX < 0 || worldY < 0 || worldX >= worldMap.width || worldY >= worldMap.height) continue;
@@ -71,7 +80,7 @@ function drawMap() {
       if (tile === 0) continue;
       const index = tile - 1;
       context.drawImage(mapImage, (index % sheetColumns) * tileSize, Math.floor(index / sheetColumns) * tileSize,
-        tileSize, tileSize, x * tileSize, y * tileSize, tileSize, tileSize);
+        tileSize, tileSize, x * tileSize - offsetX, y * tileSize - offsetY, tileSize, tileSize);
     }
   }
   const centerX = playerColumn * tileSize;
@@ -88,16 +97,56 @@ function drawMap() {
     context.fill();
     context.stroke();
   }
-  document.querySelector("#map-status").textContent = `Exploring Llirrem: ${mapX}, ${mapY}`;
+  const message = `Exploring Llirrem: ${mapX}, ${mapY}`;
+  const mapStatus = document.querySelector("#map-status");
+  if (mapStatus.textContent !== message) mapStatus.textContent = message;
 }
 
-function moveMap(dx, dy) {
-  if (!worldMap) return;
+function startStep(direction) {
+  const [dx, dy] = directions[direction];
   spriteDirection = dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
-  spriteFrame = spriteFrame === 0 ? 2 : 0;
-  mapX = Math.max(0, Math.min(worldMap.width - 1, mapX + dx));
-  mapY = Math.max(0, Math.min(worldMap.height - 1, mapY + dy));
-  drawMap();
+  const targetX = Math.max(0, Math.min(worldMap.width - 1, mapX + dx));
+  const targetY = Math.max(0, Math.min(worldMap.height - 1, mapY + dy));
+  if (targetX === mapX && targetY === mapY) {
+    spriteFrame = 1;
+    drawMap();
+    return;
+  }
+  walking = { fromX: mapX, fromY: mapY, targetX, targetY, started: null };
+  requestAnimationFrame(animateStep);
+}
+
+function animateStep(timestamp) {
+  if (walking.started === null) walking.started = timestamp;
+  const progress = Math.min((timestamp - walking.started) / stepDuration, 1);
+  const visualProgress = reducedMotion.matches && progress < 1 ? 0 : progress;
+  viewX = walking.fromX + (walking.targetX - walking.fromX) * visualProgress;
+  viewY = walking.fromY + (walking.targetY - walking.fromY) * visualProgress;
+  spriteFrame = reducedMotion.matches ? 1 : Math.min(Math.floor(progress * 3), 2);
+  if (progress === 1) {
+    mapX = walking.targetX;
+    mapY = walking.targetY;
+    walking = null;
+    spriteFrame = 1;
+    drawMap();
+    const next = [...heldDirections].at(-1) || queuedDirection;
+    queuedDirection = null;
+    if (next) startStep(next);
+  } else {
+    drawMap();
+    requestAnimationFrame(animateStep);
+  }
+}
+
+function requestStep(direction) {
+  if (!worldMap) return;
+  if (walking) queuedDirection = direction;
+  else startStep(direction);
+}
+
+function clearMovementInput() {
+  heldDirections.clear();
+  queuedDirection = null;
 }
 
 async function loadSprites() {
@@ -163,6 +212,8 @@ async function loadMap() {
     mapImage = image;
     mapX = Math.min(98, width - 1);
     mapY = Math.min(101, height - 1);
+    viewX = mapX;
+    viewY = mapY;
     canvas.hidden = false;
     document.querySelector("#map-controls").hidden = false;
     document.querySelector("#map-note").hidden = false;
@@ -175,17 +226,35 @@ async function loadMap() {
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelector("#map-controls").addEventListener("click", (event) => {
   const direction = event.target.closest("button")?.dataset.direction;
-  if (directions[direction]) moveMap(...directions[direction]);
+  if (directions[direction]) requestStep(direction);
 });
+const arrowDirections = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 document.addEventListener("keydown", (event) => {
   if (!worldMap || event.altKey || event.ctrlKey || event.metaKey ||
       (event.target instanceof Element &&
        (event.target.closest("input, textarea, select") || event.target.isContentEditable))) return;
-  const direction = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" }[event.key];
+  const direction = arrowDirections[event.key];
   if (direction) {
     event.preventDefault();
-    moveMap(...directions[direction]);
+    if (!heldDirections.has(direction)) {
+      heldDirections.add(direction);
+      requestStep(direction);
+    }
   }
+});
+document.addEventListener("keyup", (event) => {
+  const direction = arrowDirections[event.key];
+  if (direction) heldDirections.delete(direction);
+});
+document.addEventListener("focusin", (event) => {
+  if (event.target instanceof Element &&
+      (event.target.closest("input, textarea, select") || event.target.isContentEditable)) {
+    clearMovementInput();
+  }
+});
+window.addEventListener("blur", clearMovementInput);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearMovementInput();
 });
 
 const encounterStatus = document.querySelector("#encounter-status");
