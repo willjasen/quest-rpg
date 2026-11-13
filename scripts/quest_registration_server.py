@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve Quest 4.4.1 registration, login, and starter world data over loopback."""
+"""Serve Quest 4.4.1 registration, login, world data, and chat over loopback."""
 
 from __future__ import annotations
 
@@ -11,8 +11,10 @@ import hmac
 from pathlib import Path
 import re
 import secrets
+import socket
 import socketserver
 import sqlite3
+import threading
 import warnings
 
 LOOPBACK = "127.0.0.1"
@@ -20,6 +22,7 @@ VERSION = "90:@%441=!*"
 TERMINATOR = 0xA9 ^ 0xFF
 INVERT = bytes.maketrans(bytes(range(256)), bytes(reversed(range(256))))
 MAX_FRAME = 1024
+MAX_CHAT_MESSAGE = 512
 PASSWORD_ITERATIONS = 600_000
 WORLD_REQUESTS = {"lbp", "otbag", "load_motd", "getweather", "spritenum"}
 STARTER_SPRITE = "spritenum:1"
@@ -42,7 +45,7 @@ RACES = {
 
 
 def encode(message: str) -> bytes:
-    return message.encode("ascii").translate(INVERT) + bytes([TERMINATOR])
+    return message.encode("cp1252", errors="replace").translate(INVERT) + bytes([TERMINATOR])
 
 
 def race_preview(race: str) -> str:
@@ -87,7 +90,8 @@ def starter_travelbag(nickname: str) -> str:
 
 class CharacterStore:
     def __init__(self, path: Path):
-        self.connection = sqlite3.connect(path)
+        self.connection = sqlite3.connect(path, check_same_thread=False)
+        self.lock = threading.RLock()
         self.connection.execute("PRAGMA foreign_keys = ON")
         with self.connection:
             self.connection.execute("""
@@ -111,7 +115,7 @@ class CharacterStore:
     def set_password(self, nickname: str, password: str) -> None:
         salt = secrets.token_bytes(16)
         digest = password_digest(password, salt, PASSWORD_ITERATIONS)
-        with self.connection:
+        with self.lock, self.connection:
             self.connection.execute("""
                 INSERT INTO character_passwords VALUES (?, ?, ?, ?)
                 ON CONFLICT(nickname) DO UPDATE
@@ -119,23 +123,25 @@ class CharacterStore:
             """, (nickname, salt, PASSWORD_ITERATIONS, digest))
 
     def authenticate(self, nickname: str, password: str) -> bool:
-        row = self.connection.execute("""
-            SELECT p.salt, p.iterations, p.digest
-            FROM character_passwords p JOIN characters c USING (nickname)
-            WHERE p.nickname = ?
-        """, (nickname,)).fetchone()
+        with self.lock:
+            row = self.connection.execute("""
+                SELECT p.salt, p.iterations, p.digest
+                FROM character_passwords p JOIN characters c USING (nickname)
+                WHERE p.nickname = ?
+            """, (nickname,)).fetchone()
         if row is None:
             return False
         salt, iterations, digest = row
         return hmac.compare_digest(password_digest(password, salt, iterations), digest)
 
     def character(self, nickname: str) -> tuple[str, str, str] | None:
-        return self.connection.execute(
-            "SELECT nickname, gender, race FROM characters WHERE nickname = ?", (nickname,)
-        ).fetchone()
+        with self.lock:
+            return self.connection.execute(
+                "SELECT nickname, gender, race FROM characters WHERE nickname = ?", (nickname,)
+            ).fetchone()
 
     def create(self, nickname: str, gender: str, race: str) -> bool:
-        with self.connection:
+        with self.lock, self.connection:
             result = self.connection.execute(
                 "INSERT INTO characters VALUES (?, ?, ?) ON CONFLICT(nickname) DO NOTHING",
                 (nickname, gender, race),
@@ -146,16 +152,39 @@ class CharacterStore:
         self.connection.close()
 
 
-class RegistrationServer(socketserver.TCPServer):
+class RegistrationServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True
+    daemon_threads = True
 
     def __init__(self, port: int, database: Path):
         super().__init__((LOOPBACK, port), RegistrationHandler)
+        self.chat_clients: dict[socket.socket, threading.Lock] = {}
+        self.chat_clients_lock = threading.Lock()
         try:
             self.characters = CharacterStore(database)
         except BaseException:
             self.server_close()
             raise
+
+    def add_chat_client(self, client: socket.socket) -> None:
+        with self.chat_clients_lock:
+            self.chat_clients.setdefault(client, threading.Lock())
+
+    def remove_chat_client(self, client: socket.socket) -> None:
+        with self.chat_clients_lock:
+            self.chat_clients.pop(client, None)
+
+    def broadcast_chat(self, sender: socket.socket, nickname: str, message: str) -> None:
+        frame = encode(f"1:{nickname}:{message}")
+        with self.chat_clients_lock:
+            recipients = [(client, lock) for client, lock in self.chat_clients.items()
+                          if client is not sender]
+        for client, lock in recipients:
+            try:
+                with lock:
+                    client.sendall(frame)
+            except OSError:
+                self.remove_chat_client(client)
 
 
 class RegistrationHandler(socketserver.BaseRequestHandler):
@@ -186,6 +215,8 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
                     return
         except (ConnectionError, TimeoutError):
             return
+        finally:
+            self.server.remove_chat_client(self.request)
 
     def dispatch(self, frame: str) -> None:
         command, _, payload = frame.partition(":")
@@ -196,6 +227,8 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             self.register(payload)
         elif command == "88":
             self.login(payload)
+        elif command == "1" and self.character is not None:
+            self.chat(payload)
         elif command in WORLD_REQUESTS and self.character is not None:
             self.world_reply(command)
         elif command == "95" and self.character is not None:
@@ -232,8 +265,23 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
         accepted = bool(separator and 1 <= len(password) <= 12
                         and self.server.characters.authenticate(nickname, password))
         self.character = self.server.characters.character(nickname) if accepted else None
+        if self.character is not None:
+            self.server.add_chat_client(self.request)
+        else:
+            self.server.remove_chat_client(self.request)
         self.request.sendall(encode("correct_login" if self.character else "incorrect_login"))
         print("Local sign-in accepted." if accepted else "Local sign-in rejected.", flush=True)
+
+    def chat(self, payload: str) -> None:
+        assert self.character is not None
+        message = "".join(character for character in payload
+                          if character.isprintable() or character == "\t").strip()
+        if not message:
+            return
+        message = message[:MAX_CHAT_MESSAGE]
+        nickname = self.character[0]
+        self.server.broadcast_chat(self.request, nickname, message)
+        print("Relayed a local chat message.", flush=True)
 
     def register(self, payload: str) -> None:
         fields = payload.split(":")
