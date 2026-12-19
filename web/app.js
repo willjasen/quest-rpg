@@ -1,19 +1,15 @@
 "use strict";
 
 const status = document.querySelector("#status");
-const login = document.querySelector("#login");
-const register = document.querySelector("#register");
-const chatForm = document.querySelector("#chat-form");
-let socket = null;
 let playMode = null;
 let nickname = "";
-let pendingNickname = "";
-let failure = "";
-let accountPending = false;
 let encounterTimer = null;
 let battleTurnTimer = null;
 let encounterAvailable = true;
 let battlePhase = "idle";
+let battleScheduleGeneration = 0;
+let battleScheduledActor = null;
+let battleSchedulerSuspended = false;
 let playerHealth = null;
 let soloCharacter = null;
 let soloBattle = null;
@@ -77,14 +73,16 @@ const soloLocations = {
   barracks: { name: "Barracks", automatic: true,
     description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet.",
     destination: "Barracks clan log", destinationKind: "service" },
-  unresolved: { name: "Building entrance", automatic: false,
-    description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved.",
-    destination: "Unsupported destination", destinationKind: "unresolved" }
+  unresolved: { name: "Chest-related tile action", automatic: false,
+    description: "Native tiles 23 and 33 outside region 4 enable a chest panel and refresh its list and gold display. Chest storage is not implemented in solo play.",
+    destination: "Unresolved", destinationKind: "unresolved" }
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
   id: "character.solo-starter",
+  hp: 23,
   maxHp: 23,
-  maxMp: 0,
+  mp: 0,
+  maxMp: 23,
   level: 1,
   strength: 1,
   defense: 1,
@@ -104,7 +102,8 @@ const SUPPORTED_SOLO_ENEMIES = Object.freeze({
     fixtureSource: "solo-recovered-rules",
   }),
 });
-const enemyTurnDelay = 550;
+const enemyTurnPresentationDelay = 550;
+const combatGaugeThreshold = 1;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
@@ -136,7 +135,10 @@ function dexterityRatio() {
 
 function createSoloCharacter(nickname) {
   const record = SOLO_CHARACTER_RECORD;
-  if (!nickname || record.maxHp < 1) throw new Error("Unsupported solo character record.");
+  if (!nickname || record.hp < 1 || record.maxHp < record.hp ||
+      record.mp < 0 || record.maxMp < record.mp) {
+    throw new Error("Unsupported solo character record.");
+  }
   return {
     id: record.id,
     level: record.level,
@@ -146,7 +148,7 @@ function createSoloCharacter(nickname) {
     defense: record.defense,
     dexterity: record.dexterity,
     intelligence: record.intelligence,
-    mana: { max: record.maxMp, current: record.maxMp },
+    mana: { max: record.maxMp, current: record.mp },
     unarmed: record.unarmed,
     dodge: record.dodge,
     parry: record.parry,
@@ -197,38 +199,8 @@ function soloEnemyDamage() {
   return damage;
 }
 
-function setAccountEnabled(enabled) {
-  for (const button of document.querySelectorAll("#account button")) button.disabled = !enabled;
-}
-
-function send(frame) {
-  if (socket?.readyState !== WebSocket.OPEN) {
-    status.textContent = "Disconnected. Reload the page to reconnect.";
-    return false;
-  }
-  socket.send(frame);
-  return true;
-}
-
 function encountersReady() {
-  return playMode === "solo" || socket?.readyState === WebSocket.OPEN;
-}
-
-function validChat(message) {
-  const extra = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
-  return [...message].every((character) => {
-    const code = character.codePointAt(0);
-    return (code >= 32 && code <= 126) ||
-      (code >= 160 && code <= 255 && code !== 169) || extra.includes(character);
-  });
-}
-
-function addChat(name, message) {
-  const line = document.createElement("p");
-  line.textContent = `<${name}> ${message}`;
-  const chat = document.querySelector("#chat");
-  chat.append(line);
-  chat.scrollTop = chat.scrollHeight;
+  return playMode === "solo";
 }
 
 function drawCharacter(target, x, y, scale = 1, direction = spriteDirection, frame = spriteFrame) {
@@ -246,7 +218,6 @@ function drawCharacter(target, x, y, scale = 1, direction = spriteDirection, fra
     target.stroke();
   }
 }
-
 function drawBattleCharacter() {
   const portrait = document.querySelector("#battle-player-sprite");
   const target = portrait.getContext("2d");
@@ -441,26 +412,23 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   }
   playMode = "solo";
   form.querySelector("button").disabled = true;
-  document.querySelector("#connect-online").disabled = true;
   status.textContent = "Loading the web app's assets...";
   if (!await loadMap()) {
     status.textContent = document.querySelector("#map-status").textContent;
     playMode = null;
     form.querySelector("button").disabled = false;
-    document.querySelector("#connect-online").disabled = false;
     return;
   }
   nickname = name;
   spriteNumber = 1;
   await loadSprites();
-  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.maxHp };
+  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.hp };
   soloCharacter = createSoloCharacter(name);
   updateHealth();
   document.querySelector("#character").textContent = nickname;
   document.querySelector("#motd").textContent = "Solo play: explore, fight Slimes, earn XP and gold, and allocate level-up points. Progress lasts until reload; no server or saved character data is used.";
   document.querySelector("#play-modes").hidden = true;
   document.querySelector("#world").hidden = false;
-  document.querySelector("#chat-area").hidden = true;
   encounterStatus.textContent = "Walk in grass for a chance of a Slime encounter.";
   status.textContent = "Playing solo. Everything runs locally in this browser; progress is unsaved.";
   updateEncounterButton();
@@ -622,10 +590,12 @@ function openSoloLocation() {
   document.querySelector("#location-name").textContent = location.name;
   document.querySelector("#location-description").textContent = location.description;
   document.querySelector("#location-position").textContent =
-    `Destination: ${location.destination}. Browser return position: ${mapX}, ${mapY}.`;
+    location.destinationKind === "unresolved"
+      ? `Tile action: ${location.destination}. Browser position: ${mapX}, ${mapY}.`
+      : `Destination: ${location.destination}. Browser return position: ${mapX}, ${mapY}.`;
   document.querySelector("#location-transition").textContent =
     location.destinationKind === "unresolved"
-      ? "Transition unavailable: destination unresolved."
+      ? "Native action unavailable: behavior unresolved."
       : "Transition open: movement and encounters are paused.";
   locationDialog.showModal();
   soloLocationTransition = "open";
@@ -670,6 +640,7 @@ function updateEncounterButton() {
 }
 
 function showEncounterError(message) {
+  cancelBattleScheduler();
   clearTimeout(encounterTimer);
   encounterTimer = null;
   clearTimeout(battleTurnTimer);
@@ -690,6 +661,7 @@ function requestEncounter() {
   if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
       locationDialog.open || !encountersReady() ||
       (playMode === "solo" && !soloEncounterTerrainReady())) return;
+  cancelBattleScheduler();
   clearMovementInput();
   battlePhase = "requesting";
   monsterHealth = null;
@@ -720,22 +692,23 @@ function requestEncounter() {
     document.querySelector("#monster-name").textContent = enemy.name;
     soloCharacter.allocations.fill(0);
     soloCharacter.points = 5;
-    soloBattle = { enemy, power: enemy.power, fleeAttempts: 0, completed: false };
+    soloBattle = {
+      enemy,
+      power: enemy.power,
+      fleeAttempts: 0,
+      completed: false,
+      playerGauge: 0,
+      enemyGauge: 0,
+    };
     beginEnemyBattle({ current: enemy.hp, max: enemy.hp });
     return;
   }
-  if (!send("95:1:0")) {
-    showEncounterError("Could not request an encounter.");
-    return;
-  }
-  encounterTimer = setTimeout(() => {
-    showEncounterError("The Quest server did not respond to the encounter request.");
-  }, 10000);
 }
 
 findEncounter.addEventListener("click", requestEncounter);
 
 function finishBattle(outcome) {
+  cancelBattleScheduler();
   if (soloBattle && playMode === "solo") {
     if (soloBattle.completed) return;
     soloBattle.completed = true;
@@ -800,15 +773,60 @@ attack.addEventListener("click", () => {
   startEnemyTurn();
 });
 
+function cancelBattleScheduler() {
+  battleScheduleGeneration += 1;
+  battleScheduledActor = null;
+  battleSchedulerSuspended = false;
+  clearTimeout(battleTurnTimer);
+  battleTurnTimer = null;
+}
+
+function resolveReadyBattleActor() {
+  if (!soloBattle) return null;
+  const enemyReady = soloBattle.enemyGauge >= combatGaugeThreshold;
+  const playerReady = soloBattle.playerGauge >= combatGaugeThreshold;
+  // Recovered native precedence gives enemy readiness priority on a tie.
+  if (enemyReady) return "enemy";
+  if (playerReady) return "player";
+  return null;
+}
+
+function initializeBattleScheduler(initialActor) {
+  soloBattle.playerGauge = initialActor === "player" ? combatGaugeThreshold : 0;
+  soloBattle.enemyGauge = initialActor === "enemy" ? combatGaugeThreshold : 0;
+  battleScheduledActor = resolveReadyBattleActor();
+}
+
+function startPlayerTurn() {
+  battlePhase = "active";
+  battleScheduledActor = "player";
+  battleMessage.textContent = "Your turn. Attack or flee.";
+  attack.disabled = false;
+  flee.disabled = false;
+  attack.focus();
+}
+
 function startEnemyTurn() {
+  if (battlePhase === "idle" || battlePhase === "defeat" ||
+      battlePhase === "victory" || battlePhase === "allocating") return;
   battlePhase = "enemy-turn";
+  battleScheduledActor = "enemy";
+  if (soloBattle) {
+    soloBattle.playerGauge = 0;
+    soloBattle.enemyGauge = combatGaugeThreshold;
+  }
   attack.disabled = true;
   flee.disabled = true;
   const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
   battleMessage.textContent = `The ${enemyName} is taking its turn...`;
+  clearTimeout(battleTurnTimer);
+  const scheduleGeneration = ++battleScheduleGeneration;
   battleTurnTimer = setTimeout(() => {
     battleTurnTimer = null;
-    if (battlePhase !== "enemy-turn") return;
+    if (battlePhase !== "enemy-turn" ||
+        battleScheduleGeneration !== scheduleGeneration ||
+        battleSchedulerSuspended) return;
+    battleScheduledActor = null;
     const damage = playMode === "solo" ? soloEnemyDamage() : 1;
     const inflicted = Math.min(damage, playerHealth.current);
     playerHealth.current = Math.max(0, playerHealth.current - damage);
@@ -816,15 +834,21 @@ function startEnemyTurn() {
     if (damage > 0) showBattleHit("#battle-player");
     updateHealth();
     if (playerHealth.current === 0) {
+      cancelBattleScheduler();
       finishBattle("defeat");
     } else {
-      battlePhase = "active";
-      battleMessage.textContent = "Your turn. Attack or flee.";
-      attack.disabled = false;
-      flee.disabled = false;
-      attack.focus();
+      if (soloBattle) {
+        soloBattle.enemyGauge = 0;
+        soloBattle.playerGauge = combatGaugeThreshold;
+      }
+      const nextActor = resolveReadyBattleActor();
+      if (nextActor === "enemy") {
+        startEnemyTurn();
+      } else {
+        startPlayerTurn();
+      }
     }
-  }, enemyTurnDelay);
+  }, enemyTurnPresentationDelay);
 }
 
 function attemptFlee() {
@@ -842,13 +866,20 @@ function attemptFlee() {
 }
 
 function closeEncounter() {
-  if (battlePhase === "requesting" || battlePhase === "enemy-turn" || battlePhase === "allocating") return;
+  if (battlePhase === "requesting" || battlePhase === "allocating") return;
   if (playMode === "solo" && battlePhase === "active") {
     attemptFlee();
     return;
   }
-  clearTimeout(battleTurnTimer);
-  battleTurnTimer = null;
+  let dismissedEnemyTurn = false;
+  if (battlePhase === "enemy-turn") {
+    cancelBattleScheduler();
+    battlePhase = "fled";
+    encounterStatus.textContent = "Battle dismissed. Pending enemy turn canceled.";
+    dismissedEnemyTurn = true;
+  } else {
+    cancelBattleScheduler();
+  }
   if (battlePhase === "defeat") {
     playerHealth.current = playerHealth.max;
     if (soloCharacter) soloCharacter.mana.current = soloCharacter.mana.max;
@@ -861,7 +892,7 @@ function closeEncounter() {
     encounterStatus.textContent = soloCharacter ?
       "Recovered at the provisional starting view; HP and MP restored." :
       "Recovered at the starting view; local HP restored.";
-  } else if (battlePhase === "active" || battlePhase === "fled") {
+  } else if (!dismissedEnemyTurn && (battlePhase === "active" || battlePhase === "fled")) {
     encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
   } else if (battlePhase === "victory") {
     encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local and unsaved.`;
@@ -880,18 +911,18 @@ battleDialog.addEventListener("cancel", (event) => {
   closeEncounter();
 });
 
-document.querySelector("#connect-online").addEventListener("click", () => {
-  if (playMode !== null) return;
-  if (location.protocol !== "http:" && location.protocol !== "https:") {
-    status.textContent = "Open the app through HTTP. Connected play needs the local gateway; solo play needs only static hosting.";
-    return;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (battlePhase === "enemy-turn" && battleTurnTimer !== null) {
+      clearTimeout(battleTurnTimer);
+      battleTurnTimer = null;
+      battleScheduleGeneration += 1;
+      battleSchedulerSuspended = true;
+    }
+  } else if (battleSchedulerSuspended && battlePhase === "enemy-turn") {
+    battleSchedulerSuspended = false;
+    startEnemyTurn();
   }
-  playMode = "connected";
-  socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
-  document.querySelector("#play-modes").hidden = true;
-  document.querySelector("#account").hidden = false;
-  status.textContent = "Connecting to the local server...";
-  attachSocketEvents();
 });
 
 function beginEnemyBattle(health) {
@@ -907,11 +938,12 @@ function beginEnemyBattle(health) {
   addBattleLog(`A ${enemyName} appeared!`);
   battleMessage.textContent = "Your turn. Attack or flee.";
   encounterStatus.textContent = `${enemyName} battle in progress.`;
-  attack.disabled = false;
-  flee.disabled = false;
-  attack.focus();
+  if (playMode === "solo") {
+    initializeBattleScheduler("player");
+  }
+  startPlayerTurn();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.maxHp}/MP ${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);
@@ -923,155 +955,3 @@ function beginEnemyBattle(health) {
     }
   }
 }
-
-function attachSocketEvents() {
-  socket.addEventListener("open", () => send("90:@%441=!*"));
-  socket.addEventListener("close", () => {
-    setAccountEnabled(false);
-    chatForm.querySelector("button").disabled = true;
-    encounterAvailable = false;
-    if (battlePhase === "requesting") showEncounterError("Disconnected while requesting an encounter.");
-    updateEncounterButton();
-    status.textContent = failure || "Disconnected. Reload the page to reconnect.";
-  });
-  socket.addEventListener("error", () => { status.textContent = "Could not connect to the web gateway."; });
-  socket.addEventListener("message", handleServerMessage);
-}
-
-function handleServerMessage(event) {
-  const data = JSON.parse(event.data);
-  if (data.error) {
-    failure = data.error;
-    status.textContent = data.error;
-    if (battlePhase === "requesting") showEncounterError("The gateway could not complete the encounter request.");
-    if (accountPending) {
-      accountPending = false;
-      setAccountEnabled(true);
-    }
-    return;
-  }
-  const frame = data.frame;
-  if (frame === "91:1") {
-    status.textContent = "Connected to the local Quest server.";
-    setAccountEnabled(true);
-  } else if (frame.startsWith("91:")) {
-    status.textContent = "The Quest server rejected this client version.";
-  } else if (frame === "newuser_success") {
-    accountPending = false;
-    setAccountEnabled(true);
-    status.textContent = "Character created. Set its password locally before signing in.";
-  } else if (frame === "93:0") {
-    accountPending = false;
-    setAccountEnabled(true);
-    status.textContent = "That character name is already in use.";
-  } else if (frame.startsWith("93:")) {
-    accountPending = false;
-    setAccountEnabled(true);
-    status.textContent = "Character creation was rejected.";
-  } else if (frame === "incorrect_login") {
-    accountPending = false;
-    setAccountEnabled(true);
-    status.textContent = "Sign-in failed. Check your character name and local password.";
-  } else if (frame === "correct_login") {
-    accountPending = false;
-    nickname = pendingNickname;
-    document.querySelector("#character").textContent = nickname;
-    document.querySelector("#account").hidden = true;
-    document.querySelector("#world").hidden = false;
-    status.textContent = "Signed in. World data is provisional.";
-    for (const command of ["otbag", "lbp", "load_motd", "getweather"]) send(command);
-    loadMap();
-    loadSprites();
-  } else if (frame.startsWith("load_motd:")) {
-    document.querySelector("#motd").textContent = frame.slice("load_motd:".length);
-  } else if (frame.startsWith("travelbag:")) {
-    const fields = frame.split(":");
-    if (fields.length > 5 && /^\d+$/.test(fields[4]) && /^\d+$/.test(fields[5]) &&
-        Number.isSafeInteger(Number(fields[4])) && Number.isSafeInteger(Number(fields[5])) &&
-        Number(fields[4]) > 0 && Number(fields[5]) > 0 && Number(fields[5]) <= Number(fields[4])) {
-      if (!playerHealth) {
-        playerHealth = { max: Number(fields[4]), current: Number(fields[5]) };
-        updateHealth();
-        encounterStatus.textContent = "Walk in grass for a chance of a Slime encounter.";
-        updateEncounterButton();
-      }
-    } else {
-      encounterStatus.textContent = "Valid character HP was not received; encounters are unavailable.";
-    }
-  } else if (frame.startsWith("spritenum:")) {
-    const number = Number(frame.slice("spritenum:".length));
-    if (Number.isInteger(number) && number >= 1 && number <= 44) {
-      spriteNumber = number;
-      if (sprites) document.querySelector("#sprite-status").textContent = "";
-      if (worldMap) drawMap();
-    } else {
-      spriteNumber = 0;
-      document.querySelector("#sprite-status").textContent = "The server returned an unsupported sprite index; using a dot.";
-      if (worldMap) drawMap();
-    }
-    drawBattleCharacter();
-  } else if (frame.startsWith("23:")) {
-    if (battlePhase !== "requesting") {
-      console.warn("Ignoring an unexpected encounter response.");
-      return;
-    }
-    clearTimeout(encounterTimer);
-    encounterTimer = null;
-    const fields = frame.split(":");
-    const supportedEnemy = SUPPORTED_SOLO_ENEMIES.slime;
-    if (fields.length < 6 || fields[1] !== supportedEnemy.name || !/^\d+$/.test(fields[2]) ||
-        !/^\d+$/.test(fields[3]) || !Number.isSafeInteger(Number(fields[2])) ||
-        !Number.isSafeInteger(Number(fields[3])) || Number(fields[2]) <= 0 ||
-        Number(fields[2]) > Number(fields[3]) || fields[5] !== "0") {
-      showEncounterError("The server returned an unsupported encounter.");
-      return;
-    }
-    beginEnemyBattle({ current: Number(fields[2]), max: Number(fields[3]) });
-  } else if (frame.startsWith("1:")) {
-    const separator = frame.indexOf(":", 2);
-    if (separator !== -1) addChat(frame.slice(2, separator), frame.slice(separator + 1));
-  }
-}
-
-login.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = login.elements.nickname.value.trim();
-  const password = login.elements.password.value;
-  if (!/^[A-Za-z0-9 _-]{3,20}$/.test(name) || !/^[A-Za-z0-9]{1,12}$/.test(password)) {
-    status.textContent = "Enter a valid character name and password (letters and digits only).";
-    return;
-  }
-  pendingNickname = name;
-  if (send(`88:${name}:${password}`)) {
-    accountPending = true;
-    setAccountEnabled(false);
-  }
-  login.elements.password.value = "";
-});
-
-register.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = register.elements.nickname.value;
-  if (name !== name.trim() || name.toLowerCase() === "server") {
-    status.textContent = "Choose a name without leading or trailing spaces; Server is reserved.";
-    return;
-  }
-  if (send(`29:${name}:a@b.invalid:${register.elements.gender.value}:${register.elements.race.value}`)) {
-    accountPending = true;
-    setAccountEnabled(false);
-  }
-});
-
-chatForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const message = chatForm.elements.message.value.trim();
-  if (!message) return;
-  if (!validChat(message)) {
-    status.textContent = "Chat supports Windows-1252 text, without control characters or ©.";
-    return;
-  }
-  if (send(`1:${message}`)) {
-    addChat(nickname, message);
-    chatForm.reset();
-  }
-});

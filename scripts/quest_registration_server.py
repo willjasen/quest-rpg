@@ -377,9 +377,20 @@ class CharacterStore:
                     INSERT INTO battle_progress (
                         nickname, hp, max_hp, mp, max_mp, level,
                         defense, dexterity, strength, intelligence
-                    ) VALUES (?, 23, 23, 0, 23, 1, 1, 1, 1, 1)
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
-                    (nickname,),
+                    (
+                        nickname,
+                        STARTER_CHARACTER.hp,
+                        STARTER_CHARACTER.max_hp,
+                        STARTER_CHARACTER.mp,
+                        STARTER_CHARACTER.max_mp,
+                        STARTER_CHARACTER.level,
+                        STARTER_CHARACTER.defense,
+                        STARTER_CHARACTER.dexterity,
+                        STARTER_CHARACTER.strength,
+                        STARTER_CHARACTER.intelligence,
+                    ),
                 )
         return result.rowcount == 1
 
