@@ -25,7 +25,8 @@ Record the objective, relevant initial state, actions and useful commands, probl
 - Before editing, inspect `git status --short --branch`. Preserve all pre-existing or concurrent changes and stage only paths owned by the current task.
 - Do not use blanket staging. Review the staged diff and exclude secrets before committing.
 - Commit task-owned changes at meaningful milestones. Push only to an existing configured remote when every outgoing commit belongs to the current task. Never force-push, create a remote, merge branches, or rewrite shared history.
-- Do not add or run tests unless the user asks to test or verify implementation.
+- For features developed for the web version, add and run Playwright tests that verify the expected behavior.
+- Do not add or run other tests unless the user asks to test or verify implementation.
 
 ## Codex worktree and pull request workflow
 
