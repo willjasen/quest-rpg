@@ -1,0 +1,21 @@
+# Autosave branch main sync
+
+## Objective and initial state
+
+Merge the latest `origin/main` into the autosave branch for PR #132. The
+worktree was clean, the feature branch matched its remote at `40d7d85`, and
+the fetched base was `0972c67`.
+
+## Actions
+
+- Previewed with `git merge-tree --write-tree HEAD origin/main` and merged
+  with `git merge --no-commit --no-ff origin/main`.
+- Kept the base's empty landing-page status and the autosave status element.
+  Preserved the base's `Quester` default, removed heading and centered layout.
+- Clear the test save before measuring the landing page, since autosave otherwise
+  resumes the game on reload.
+
+## Verification and final state
+
+- The merged solo Playwright suite passed all 21 cases after the first merge.
+- The base advanced during validation; a second merge incorporates its new commits.

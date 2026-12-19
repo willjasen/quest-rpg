@@ -155,11 +155,24 @@ class SoloMovementTests(unittest.TestCase):
     def test_homepage_is_solo_only(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
+        expect(self.page.locator("body")).not_to_contain_text("Local web prototype")
+        expect(self.page.locator("body")).not_to_contain_text("Ready to play solo.")
         expect(self.page.locator("#play-modes")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_contain_text("Solo play")
+        expect(self.page.locator('input[name="nickname"]')).to_have_value("Quester")
         expect(self.page.locator("#play-modes")).not_to_contain_text("Connected play")
         expect(self.page.locator("#connect-online")).to_have_count(0)
         expect(self.page.locator("#account")).to_have_count(0)
+
+    def test_homepage_content_is_vertically_centered(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        bounds = self.page.locator("main").bounding_box()
+        viewport = self.page.viewport_size
+        self.assertIsNotNone(bounds)
+        self.assertIsNotNone(viewport)
+        main_center = bounds["y"] + bounds["height"] / 2
+        self.assertAlmostEqual(main_center, viewport["height"] / 2, delta=1)
 
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()

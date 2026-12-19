@@ -1,6 +1,15 @@
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #141a1a; color: #e7e5d8; }
 body { margin: 0; }
-main { max-width: 1120px; margin: auto; padding: 2rem 1rem; }
+main {
+  box-sizing: border-box;
+  min-height: 100vh;
+  max-width: 1120px;
+  margin: auto;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
 h1, h2, h3 { font-family: Georgia, serif; }
 .eyebrow { color: #d3b86f; text-transform: uppercase; letter-spacing: .18em; }
 #status { color: #d3b86f; }
