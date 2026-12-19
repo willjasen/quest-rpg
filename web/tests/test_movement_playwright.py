@@ -667,10 +667,10 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#startup-status")).to_be_hidden()
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
 
-    def test_explicit_save_and_load_restore_the_saved_position(self):
+    def test_automatic_save_and_load_restore_the_saved_position(self):
+        expect(self.page.get_by_role("button", name="Save now")).to_have_count(0)
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
-        self.page.get_by_role("button", name="Save now").click()
         saved = self.page.evaluate("""() => {
             const snapshot = JSON.parse(localStorage.getItem('quest-solo-save-v1'));
             return { raw: localStorage.getItem('quest-solo-save-v1'), position: snapshot.position };
