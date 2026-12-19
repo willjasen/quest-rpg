@@ -5,6 +5,7 @@
 - [Homepage attribution popup](2026-12-19-attribution-popup.md) — Add floating original-author credits and a rights disclaimer beside Forum Archive.
 - [Ghidra 12.2 Intel verified installation](2026-12-19-ghidra-intel-verified-install.md) — Record the Intel Homebrew dependency failure, official release checksum, existing x86_64 JDK, and correct macOS `buildNatives` invocation.
 - [Issue #109 inventory recovery](2026-12-19-issue-109-inventory-recovery.md) — Cross-check the archived client's five-record backpack loader in Ghidra and RetDec, and document why item identity, quantity semantics and atomic operations remain blocked.
+- [Issue #144 equipment record fields](2026-12-19-issue-144-equipment-record-fields.md) — Preserve the exact-client evidence boundary for remaining equipment field semantics and stat formulas.
 - [F06 equipment recovery](2026-12-19-issue-110-equipment-recovery.md) — Record Beta 4.4.1 client-side equipment request gates, unequip HP/MP ordering and stat aggregates; separate static findings from inactive-server uncertainties.
 - [Map error branch main sync](2026-12-19-map-error-main-sync.md) — Merge main while preserving autosave protections and the map-error dialog.
 - [Map error pop-up](2026-12-19-map-error-popup.md) — Show solo map-loading failures in a dismissible dialog.
