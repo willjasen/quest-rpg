@@ -102,6 +102,7 @@
 - [Quest restart and allocation lifecycle recovery](2026-12-19-quest-restart-recovery.md) — Trace client-local defeat-exit HP/MP restoration, the Leave Area choice and allocation descriptor erasure.
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
+- [F14 status-effect trace](2026-12-19-f14-status-effect-trace.md) — Review known counter reads and document missing native evidence before implementing named effects.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
 - [F11 skill progression](2026-12-19-f11-skill-progression.md) — Cross-check cumulative skill counters and fractional increases with RetDec/native instructions, then implement recovered solo defensive awards and save/display progress.
 - [Quest ranged-attack recovery](2026-12-19-quest-ranged-recovery.md) — Trace the ranged handler's Throw/Bowshot checks, HP-scaled damage and unresolved intermediate-zero overwrite against native instructions.
