@@ -84,48 +84,39 @@ java -version
 /usr/bin/java -version
 ```
 
-On Intel macOS, an x86_64 result is expected. A missing Ghidra formula, Java 25, or Java 26 is an environment blocker, not a reason to proceed with objdump, Cutter, Radare2, a previous Ghidra project, or runbook pseudocode.
+On Intel macOS, an x86_64 result is expected. If no compatible Ghidra distribution and JDK are available, stop and resolve the environment using the verified installation route below; do not substitute another decompiler, a previous Ghidra project, or runbook pseudocode. A missing Homebrew formula alone is not a blocker when the authorized official release is installed and verified.
 
-Homebrew 12.2 is a formula, not a cask. The repository host can verify availability with `brew info ghidra`; it does not require Homebrew and can instead use a separately downloaded official release. Do not install arbitrary third-party packages or execute downloaded installers without the user's authorization and normal checksum/trust checks.
+Homebrew provides Ghidra as a formula, but `brew info ghidra` only reports formula metadata; it neither proves the formula is installed nor that its dependencies are architecture-compatible. In the verified Intel environment, `brew install ghidra` failed because the formula required an arm64-only OpenJDK 25 dependency. Do not repeatedly retry an incompatible formula or assume `brew --prefix` establishes a successful install.
 
-For the current Intel Mac Homebrew environment, the checked package options are:
+The verified fallback for this host was the official Ghidra 12.2 PUBLIC release archive, whose published SHA-256 is `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`, plus the already installed x86_64 Homebrew OpenJDK 26.0.2.1. The release page and exact procedure are recorded in the [Intel verified-install runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md). Use an official distribution only with the user's authorization and verify its published checksum; never substitute arbitrary third-party packages.
 
-```sh
-brew install ghidra
-```
-
-The Homebrew `ghidra` formula at the checked revision installs Ghidra 12.2 and declares OpenJDK 25 as a required dependency. It is therefore sufficient to install `ghidra` alone for the dependency; `brew install openjdk@25` is optional only when explicitly managing a separate JDK. On this Intel host, the formula result should remain x86_64; verify with `file`.
-
-OpenJDK formulae are commonly keg-only. Do not rely on `java -version` alone after installation; select the exact JDK directory:
+OpenJDK formulae are commonly keg-only. Do not rely on `java -version` alone; select an installed compatible JDK explicitly:
 
 ```sh
-JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
+JAVA_HOME="$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home"
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 "$JAVA_HOME/bin/java" -version
 ```
 
-If a newer JDK is intentionally selected for the target Ghidra release, set `JAVA_HOME` to that installed JDK and verify its major version. For example, this host has x86_64 OpenJDK 26 available at the Homebrew `openjdk` prefix; use it only if the chosen Ghidra release explicitly supports it.
+If another JDK formula is intentionally selected for the target Ghidra release, set `JAVA_HOME` to that installed JDK and verify its major version and architecture. On the verified host, `brew --prefix openjdk` selected x86_64 OpenJDK 26.0.2.1, which satisfied Ghidra 12.2's JDK 25+ requirement. Verify `file "$JAVA_HOME/bin/java"` before use.
 
-Locate the installed headless entry instead of guessing a versioned directory:
+Point `GHIDRA_HOME` at the checksum-verified Ghidra distribution and use its headless entry instead of assuming Homebrew's prefix or guessing a versioned directory:
 
 ```sh
-GHIDRA_HEADLESS="$(
-  find "$(brew --prefix ghidra)" -type f \
-    -name analyzeHeadless -perm -111 -print -quit
-)"
-test -n "$GHIDRA_HEADLESS" || {
+GHIDRA_HEADLESS="$GHIDRA_HOME/support/analyzeHeadless"
+test -x "$GHIDRA_HEADLESS" || {
   echo "Ghidra analyzeHeadless was not found" >&2
   exit 1
 }
-test -x "$GHIDRA_HEADLESS"
 "$JAVA_HOME/bin/java" -version
-"$GHIDRA_HEADLESS" -help >/dev/null
 ```
 
 The preflight must also verify the Ghidra distribution's architecture and JDK pairing where supplied. Intel macOS requires x86_64 Ghidra/JDK components; do not use an ARM-only Ghidra, JDK or native decompiler binary even if a generic project file can open. A Java 25 or 26 binary from `/usr/local/opt` must be checked with `file "$JAVA_HOME/bin/java"` before use.
 
-Stop and ask for a tool/source decision if Ghidra is absent, Java is 8/21 or otherwise below the release's minimum, `analyzeHeadless` cannot start, native decompiler components are missing, or only ARM binaries are available. Do not substitute a different decompiler, existing pseudocode, or a runbook address as evidence for the requested Ghidra trace.
+On the verified Ghidra 12.2 installation, `analyzeHeadless -help` printed its usage text but returned exit status 1. Do not use that command as a zero-exit health check; verify that the launcher exists and use a successful authorized import/export as the operational check.
+
+Stop and ask for a tool/source decision if Ghidra is absent, Java is 8/21 or otherwise below the release's minimum, `analyzeHeadless` cannot start, native decompiler components are missing, or only ARM binaries are available. If Homebrew dependencies are incompatible, use the authorized official-release/native-build procedure in the [verified Intel runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md); do not substitute a different decompiler, existing pseudocode, or a runbook address as evidence for the requested Ghidra trace.
 
 The historical environment was Ghidra **12.2 PUBLIC** with OpenJDK 26; that release required JDK 25 or newer. Check the release-specific [Ghidra installation instructions](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/InstallationGuide.md) and [repository releases](https://github.com/NationalSecurityAgency/ghidra/releases), since supported JDKs and command-line flags change. Verify the trusted distribution and its published checksums using your organization's process. Do not automatically download or execute arbitrary installers. Set these illustrative paths to existing local installations and an approved private workspace:
 
@@ -141,14 +132,14 @@ test -x "$GHIDRA_HOME/support/analyzeHeadless"
 test -f "$CLIENT"
 ```
 
-On macOS the historical distribution lacked native decompiler tools. If needed, consult that release's official native-build instructions and prerequisites, then, **only with separate authorization**, build inside the trusted Ghidra installation:
+On macOS the verified Ghidra 12.2 distribution lacked native x86_64 decompiler tools. If needed, consult that release's official native-build instructions and prerequisites, then, **only with separate authorization**, build inside the trusted Ghidra installation. The wrapper must run from its Gradle project directory; running it from the Ghidra root fails:
 
 ```sh
-cd "$GHIDRA_HOME"
-support/gradle/gradlew --no-daemon buildNatives
+cd "$GHIDRA_HOME/support/gradle"
+./gradlew --no-daemon buildNatives
 ```
 
-Return to the repository root before using `$PWD` in later examples. A native build may need a compatible toolchain, Gradle dependencies and network access; check the release instructions first. Do not claim a version or command was verified in the present task.
+The verified build produced `Ghidra/Features/Decompiler/build/os/mac_x86_64/decompile` and `sleigh`. Return to the repository root before using `$PWD` in later examples. A native build may need a compatible toolchain, Gradle dependencies and network access; check the release instructions first. For the observed setup, tool versions, checksum and failure/resolution details, see the [Intel verified-install runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md).
 
 Suggested private layout (examples only):
 
@@ -364,11 +355,12 @@ As another lifecycle check, the [restart record](../runbooks/2026-12-19-quest-re
 
 | Symptom | Bounded response |
 | --- | --- |
-| `java -version` prints 1.8 or Java 8 | Java 8 is a legacy system JVM and not sufficient for Ghidra 12.2. Install/select JDK 25+ with a Homebrew formula or the release's supported JDK, set `JAVA_HOME` and `PATH` explicitly, and re-run the preflight. Do not set a Java 8 `JAVA_HOME` and call the decompiler. |
-| Ghidra not found in `brew info`, PATH or Applications | Ghidra has not been installed or the task is using the wrong host/prefix. Do not substitute another decompiler or existing runbook pseudocode. Install only an authorized, checksum-verified distribution or stop for the user's tool decision. |
-| Homebrew says no `ghidra` cask | Use the Ghidra formula where available: `brew info ghidra`, then `brew install ghidra`, or use the official release. Do not invent or use an arbitrary cask/package. |
+| `java -version` prints 1.8 or Java 8 | Java 8 is a legacy system JVM and not sufficient for Ghidra 12.2. Select a verified x86_64 JDK 25+ with `JAVA_HOME` and `PATH` explicitly; the observed host used its existing Homebrew OpenJDK 26. Do not set a Java 8 `JAVA_HOME` and call the decompiler. |
+| `GHIDRA_HOME` unset or `support/analyzeHeadless` missing | Verify the authorized installation path and architecture; do not infer installation from `brew info`. On the observed Intel host, use the authorized checksum-verified release/native-build route or stop for the user's tool decision. |
+| Homebrew's Ghidra formula has an incompatible dependency | `brew info` is not proof that the formula can install on this architecture. The observed Intel host's formula required arm64 OpenJDK 25; use the checksum-verified official release/native-build route in the [Intel setup runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md) if authorized. |
+| `analyzeHeadless -help` prints usage but exits 1 | This is the observed Ghidra 12.2 behavior; do not treat the help command's exit status as an installation failure. Verify the executable path and architecture, then use a successful authorized import/export. |
 | JDK rejected | Check the selected release's required JDK, `JAVA_HOME` and `java -version`; do not assume historical JDK 26 is required by every release. Verify an x86_64 JDK on Intel macOS. |
-| macOS decompiler native executable missing | Check the release installation guide and native-build prerequisites; only then consider the separately authorized `buildNatives` procedure above. |
+| macOS decompiler native executable missing | Check the release installation guide and native-build prerequisites; only then consider the separately authorized `buildNatives` procedure above, from `$GHIDRA_HOME/support/gradle/`. |
 | Project path rejected due to hidden ancestor | Use a new project under the ignored non-hidden project parent described above; preserve the old project and private evidence. |
 | Program/project not found or locked | Verify the `.gpr`/`.rep` pair, project parent, case, internal program name and active Ghidra process. Close the other legitimate owner; do not delete lock files or overwrite a live project. |
 | Missing function or incorrect boundary | Confirm the exact address and source hash, inspect surrounding instructions and references, and check analysis completed. A missing exact entry differs from a containing function. Do not blindly create or force boundaries. |
