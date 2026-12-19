@@ -14,6 +14,7 @@ h1, h2, h3 { font-family: Georgia, serif; }
 .eyebrow { color: #d3b86f; text-transform: uppercase; letter-spacing: .18em; }
 #status { color: #d3b86f; }
 .panel { background: #232e2d; border: 1px solid #536054; padding: 1.25rem; border-radius: .4rem; }
+#play-modes { box-sizing: border-box; width: 720px; max-width: 100%; }
 label { display: block; margin: .8rem 0; }
 input, select, button { box-sizing: border-box; display: block; width: 100%; padding: .6rem; margin-top: .3rem; font: inherit; }
 button { cursor: pointer; background: #d3b86f; color: #171a16; border: 0; font-weight: bold; }
