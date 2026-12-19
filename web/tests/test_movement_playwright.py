@@ -654,8 +654,12 @@ class SoloMovementTests(unittest.TestCase):
             function sample() {
                 const home = document.querySelector("#play-modes");
                 const world = document.querySelector("#world");
-                if (home && world && world.hidden) {
-                    window.startupFrames.push(home.getClientRects().length > 0);
+                const controls = document.querySelector(".forum-link");
+                if (home && controls && world && world.hidden) {
+                    window.startupFrames.push({
+                        home: home.getClientRects().length > 0,
+                        controls: controls.getClientRects().length > 0
+                    });
                 }
                 if (!world || world.hidden) requestAnimationFrame(sample);
             }
@@ -677,8 +681,9 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#world")).to_be_visible()
         frames = self.page.evaluate("window.startupFrames")
         self.assertGreater(len(frames), 2)
-        self.assertNotIn(True, frames)
+        self.assertTrue(all(not frame["home"] and not frame["controls"] for frame in frames), frames)
         expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.locator(".forum-link")).to_be_visible()
 
     def test_failed_saved_game_restore_returns_to_homepage(self):
         self.page.route("**/game-assets/llirrem.qmp",
@@ -687,6 +692,7 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.get_by_role("dialog", name="Unable to start solo play")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_be_visible()
         expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.locator(".forum-link")).to_be_visible()
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
 
     def test_map_controls_are_centered_below_map_and_blue(self):
