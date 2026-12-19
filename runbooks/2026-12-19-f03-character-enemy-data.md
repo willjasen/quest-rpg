@@ -15,10 +15,11 @@ Issue #25 identifies provisional solo starter stats and the Slime encounter. The
 - Kept combat rewards tied to the selected enemy record instead of a separate implicit Slime value.
 - Added stable race IDs and supported enemy records to the loopback server.
 - Added validated encounter selection and preserved the existing level/distance request boundary.
+- Aligned the browser starter record with the documented fixture's separate current/max MP values: 0 / 23. Character construction validates both current and maximum vital values; Slime values remain unchanged fixtures.
 
 ## Verification
 
-Existing repository instructions prohibit adding or running tests for this task unless the user asks. Use repository diffs and Python syntax/import checks only where needed.
+`python3 -m unittest scripts.tests.test_quest_registration_server` passed all 12 server tests. Targeted Playwright tests for the starter fixture, selected-enemy rewards and unsupported-enemy feedback passed all 3 cases. `git diff --check` passed.
 
 ## Final state
 

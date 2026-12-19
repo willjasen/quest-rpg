@@ -19,7 +19,7 @@ Ported the normal-value subset of the [attack](2026-12-19-quest-attack-recovery.
 
 Added session stat display and an allocation form. Solo uses a separate browser-only character and opens no WebSocket. Connected mode retains fixed 2/1 damage, its existing flee/recovery behavior and no reward synchronization.
 
-Provisional fixtures are HP 23/MP 0, attributes 1, Unarmed 1, Dodge/Parry 0 and Slime HP 5/power 1. JavaScript `Math.random`, double arithmetic and selected nearest/even/single-precision conversions are not a complete VB6 RNG/x87 implementation. Skill progression, critical weapon techniques, spells, named statuses and equipment are excluded rather than guessed.
+Provisional fixtures are HP 23/23, MP 0/23, attributes 1, Unarmed 1, Dodge/Parry 0 and Slime HP 5/power 1. JavaScript `Math.random`, double arithmetic and selected nearest/even/single-precision conversions are not a complete VB6 RNG/x87 implementation. Skill progression, critical weapon techniques, spells, named statuses and equipment are excluded rather than guessed.
 
 ## Verification and final state
 

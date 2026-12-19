@@ -79,8 +79,10 @@ const soloLocations = {
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
   id: "character.solo-starter",
+  hp: 23,
   maxHp: 23,
-  maxMp: 0,
+  mp: 0,
+  maxMp: 23,
   level: 1,
   strength: 1,
   defense: 1,
@@ -133,7 +135,10 @@ function dexterityRatio() {
 
 function createSoloCharacter(nickname) {
   const record = SOLO_CHARACTER_RECORD;
-  if (!nickname || record.maxHp < 1) throw new Error("Unsupported solo character record.");
+  if (!nickname || record.hp < 1 || record.maxHp < record.hp ||
+      record.mp < 0 || record.maxMp < record.mp) {
+    throw new Error("Unsupported solo character record.");
+  }
   return {
     id: record.id,
     level: record.level,
@@ -143,7 +148,7 @@ function createSoloCharacter(nickname) {
     defense: record.defense,
     dexterity: record.dexterity,
     intelligence: record.intelligence,
-    mana: { max: record.maxMp, current: record.maxMp },
+    mana: { max: record.maxMp, current: record.mp },
     unarmed: record.unarmed,
     dodge: record.dodge,
     parry: record.parry,
@@ -417,7 +422,7 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   nickname = name;
   spriteNumber = 1;
   await loadSprites();
-  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.maxHp };
+  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.hp };
   soloCharacter = createSoloCharacter(name);
   updateHealth();
   document.querySelector("#character").textContent = nickname;
@@ -936,7 +941,7 @@ function beginEnemyBattle(health) {
   }
   startPlayerTurn();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.maxHp}/MP ${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);
