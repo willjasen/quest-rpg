@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Netlify game assets](2026-12-19-netlify-game-assets.md) — Package the approved browser artwork and map for the Netlify static publish directory.
 - [About branch main sync](2026-12-19-about-main-sync.md) — Merge explicit save controls into the About popup branch while preserving both features.
 - [Homepage About popup](2026-12-19-about-popup.md) — Add a teal About control left of Forum Archive with shared floating-panel behavior.
 - [F16 explicit solo save controls](2026-12-19-f16-explicit-save-controls.md) — Add explicit save-now, load-saved-game and confirmed-reset controls for the browser-local solo slot.
