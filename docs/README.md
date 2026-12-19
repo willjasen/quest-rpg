@@ -1,5 +1,7 @@
 # Remaining features and implementation roadmap
 
+For Quest-behavior research, use the [Quest decompilation guide](quest-decompilation-guide.md) alongside the relevant feature evidence. It documents the bounded static-analysis workflow and its provenance and fidelity limitations; it does not authorize client execution.
+
 Planning baseline: 2026-12-19, source revision `b3af563`. These are plans, not implemented capabilities or recovered buildable native source.
 
 ## Goal and current state
