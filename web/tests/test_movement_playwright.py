@@ -580,12 +580,70 @@ class SoloMovementTests(unittest.TestCase):
         self.assertAlmostEqual(header["width"], world["width"], delta=1)
 
     def test_character_stats_groups_use_available_width_compactly(self):
-        for width, expected_columns in ((1280, 3), (768, 2), (375, 1)):
+        values = (
+            "#stat-level", "#stat-hp-value", "#stat-mp-value", "#stat-xp",
+            "#stat-gold", "#stat-strength", "#stat-defense", "#stat-dexterity",
+            "#stat-intelligence", "#skill-unarmed-value", "#skill-unarmed-progress",
+            "#skill-dodge-value", "#skill-dodge-progress", "#skill-parry-value",
+            "#skill-parry-progress",
+        )
+        for width in (1280, 1024, 960, 959, 768, 375, 320):
             with self.subTest(width=width):
                 self.page.set_viewport_size({"width": width, "height": 900})
-                columns = self.page.locator("#stats").evaluate(
-                    "(element) => getComputedStyle(element).gridTemplateColumns.split(' ').length")
-                self.assertEqual(columns, expected_columns)
+                for selector in values:
+                    value = self.page.locator(selector)
+                    expect(value).to_be_visible()
+                    self.assertTrue(value.inner_text().strip(), selector)
+                bars = self.page.locator("#stats progress")
+                self.assertEqual(bars.count(), 5)
+                for bar in bars.all():
+                    expect(bar).to_be_visible()
+
+                layout = self.page.locator("#stats").evaluate("""stats => {
+                    const rect = element => element.getBoundingClientRect();
+                    const groups = [...stats.querySelectorAll(".stat-group")];
+                    return {
+                        height: rect(stats).height,
+                        overflow: document.documentElement.scrollWidth > innerWidth,
+                        groups: groups.map(group => ({
+                            top: rect(group).top,
+                            cards: [...group.querySelectorAll(".stat-card")].map(card => {
+                                const bounds = rect(card);
+                                const children = [...card.querySelectorAll("dt, dd, span, progress")];
+                                return {
+                                    top: bounds.top,
+                                    labelLines: (() => {
+                                        const range = document.createRange();
+                                        range.selectNodeContents(card.querySelector("dt"));
+                                        return range.getClientRects().length;
+                                    })(),
+                                    fits: bounds.left >= 0 && bounds.right <= innerWidth &&
+                                        card.scrollWidth <= card.clientWidth + 1 &&
+                                        card.scrollHeight <= card.clientHeight + 1 &&
+                                        children.every(child => {
+                                            const item = rect(child);
+                                            return item.width > 0 && item.height > 0 &&
+                                                item.left >= bounds.left - 1 &&
+                                                item.right <= bounds.right + 1 &&
+                                                item.top >= bounds.top - 1 &&
+                                                item.bottom <= bounds.bottom + 1;
+                                        })
+                                };
+                            })
+                        }))
+                    };
+                }""")
+                self.assertFalse(layout["overflow"], layout)
+                self.assertEqual([len(group["cards"]) for group in layout["groups"]], [5, 4, 3])
+                self.assertTrue(all(card["fits"] for group in layout["groups"]
+                                    for card in group["cards"]), layout)
+                if width >= 1024:
+                    self.assertEqual(len({group["top"] for group in layout["groups"]}), 1, layout)
+                    for group in layout["groups"]:
+                        self.assertEqual(len({card["top"] for card in group["cards"]}), 1, layout)
+                        self.assertTrue(all(card["labelLines"] == 1 for card in group["cards"]), layout)
+                if width == 1280:
+                    self.assertLessEqual(layout["height"], 207.39, layout)
 
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()

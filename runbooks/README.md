@@ -1,6 +1,8 @@
 # Runbooks
 
+- [Seamless reload main sync](2026-12-19-seamless-reload-main-sync.md) — Merge compact status layout changes into the seamless reload branch.
 - [Seamless saved-game reload](2026-12-19-seamless-game-reload.md) — Hide the startup header and status during saved-game restoration while retaining recovery.
+- [Compact solo stats vertically](2026-12-19-compact-stats-vertical.md) — Reduce status-card height above the map while keeping all values visible and layouts responsive.
 - [Reload controls main sync](2026-12-19-reload-controls-main-sync.md) — Merge compact stats and reset-control layout into the reload visibility branch.
 - [Saved-game reload controls flash](2026-12-19-reload-controls-flash.md) — Hide homepage controls until startup resolves without changing their normal placement.
 - [Condensed game header main sync](2026-12-19-condense-header-main-sync.md) — Merge the saved-game loading update into the compact character-stats branch and retain the animation wait in its Playwright test.
