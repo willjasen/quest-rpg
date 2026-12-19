@@ -10,12 +10,12 @@ Read the [native panel recovery](2026-12-19-f07-native-armory-panel.md), [transa
 
 - SHA-256 of `archive/quest/quest-beta-4.4.1-full-installer.exe`: `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`.
 - Ran `python3 scripts/extract_legacy_nsis.py archive/quest/quest-beta-4.4.1-full-installer.exe --apply --output-dir NEW_PRIVATE_DIRECTORY --json`, with output outside Git. The manifest identifies NSIS 2.0b3 and Quest Beta 4.4.1; stored and calculated CRC32 both equal `ca308eef`.
-- Extraction returned status 1: `client.exe` failed DEFLATE decoding with `invalid stored block lengths`. Successfully decoded documentation and other payloads do not establish the executable's identity. No installer or client code was executed.
+- The extraction attempt at that milestone returned status 1: `client.exe` failed standard DEFLATE decoding with `invalid stored block lengths`. That result was format-specific, not evidence of archive truncation; the issue was resolved in [issue #100](2026-12-19-issue-100-nsis-client-extraction.md). Successfully decoded documentation and neighboring payloads did not establish executable identity before the corrected decoder and hash check.
 - `7z l archive/quest/quest-beta-4.4.1-full-installer.exe` using 7-Zip 26.06 also failed to open it as NSIS. Neither failure proves the archive is truncated.
 - Ran the saved `QuestArmoryDispatch.java` exporter with selector `stock` against the existing analyzed installed client, using Ghidra 12.2, `-process client.exe -noanalysis -readOnly`, and a new private output directory. The executable guard requires SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`.
 - Both decompilations completed without reported errors: Armory entry `0x4AC0F0` (1,084 bytes) and stock loader `0x4AE6E0` (4,982 bytes). Inspected literal references confirm `open_store`, colon delimiters, and all ten existing category keys. This supports the current category subset, not a local catalog, price calculation, or completed transaction.
 
-Use the [documented bounded invocation](../scripts/README.md#bounded-armory-recovery-exporters). Keep generated pseudocode, assembly, extraction reports, and binaries private. The installed-client decompilation is not a decompilation of a successfully extracted archived payload; their equivalence remains unverified.
+Use the [documented bounded invocation](../scripts/README.md#bounded-armory-recovery-exporters). Keep generated pseudocode, assembly, extraction reports, and binaries private. The installed client is now byte-verified against `client.exe` extracted from the archived Beta 4.4.1 installer: both are SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. The primary development host is an Intel MacBook Pro (`x86_64` macOS); use Intel-compatible Ghidra/JDK binaries and macOS `shasum -a 256`.
 
 ## Final state and remaining work
 

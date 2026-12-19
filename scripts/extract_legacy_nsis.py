@@ -21,6 +21,86 @@ PAGE_SIZE = 28
 ENTRY_SIZE = 28
 EW_EXTRACTFILE = 20
 
+LENGTH_BASES = (
+    3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31,
+    35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258,
+)
+LENGTH_EXTRAS = (
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2,
+    3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0,
+)
+DISTANCE_BASES = (
+    1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193,
+    257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193,
+    12289, 16385, 24577,
+)
+DISTANCE_EXTRAS = (
+    0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6,
+    7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13,
+)
+CODE_LENGTH_ORDER = (16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15)
+
+
+class BitReader:
+    def __init__(self, data: bytes):
+        self.data = data
+        self.bit_position = 0
+
+    def read(self, count: int) -> int:
+        if count < 0 or self.bit_position + count > len(self.data) * 8:
+            raise FormatError("compressed payload ended within a DEFLATE field")
+        value = 0
+        for index in range(count):
+            byte = self.data[self.bit_position >> 3]
+            value |= ((byte >> (self.bit_position & 7)) & 1) << index
+            self.bit_position += 1
+        return value
+
+    def align_to_byte(self) -> None:
+        self.bit_position = (self.bit_position + 7) & ~7
+
+
+def reverse_bits(value: int, width: int) -> int:
+    result = 0
+    for _ in range(width):
+        result = (result << 1) | (value & 1)
+        value >>= 1
+    return result
+
+
+def canonical_huffman(lengths: list[int]) -> dict[tuple[int, int], tuple[int, int]]:
+    if not lengths:
+        raise FormatError("missing DEFLATE Huffman code lengths")
+    counts = [0] * (max(lengths) + 1)
+    for length in lengths:
+        if length:
+            counts[length] += 1
+    code = 0
+    next_code = [0] * (max(lengths) + 1)
+    for width in range(1, len(counts)):
+        code = (code + counts[width - 1]) << 1
+        next_code[width] = code
+    table = {}
+    for symbol, width in enumerate(lengths):
+        if width:
+            canonical = next_code[width]
+            next_code[width] += 1
+            if canonical >= (1 << width):
+                raise FormatError("invalid DEFLATE Huffman code")
+            table[(reverse_bits(canonical, width), width)] = (symbol, width)
+    return table
+
+
+def huffman_symbol(reader: BitReader, table: dict[tuple[int, int], tuple[int, int]]) -> int:
+    code = 0
+    for width in range(1, 16):
+        code |= reader.read(1) << (width - 1)
+        entry = table.get((code, width))
+        if entry is not None:
+            symbol, _ = entry
+            return symbol
+    raise FormatError("invalid or unterminated DEFLATE Huffman code")
+
 
 class FormatError(Exception):
     pass
@@ -163,6 +243,133 @@ def find_string(header: bytes, prefix: bytes) -> str | None:
     return header[position:end].decode("cp1252", errors="replace")
 
 
+def fixed_huffman_tables() -> tuple[dict[int, tuple[int, int]], dict[int, tuple[int, int]]]:
+    literal_lengths = []
+    literal_lengths.extend([8] * 144)
+    literal_lengths.extend([9] * 112)
+    literal_lengths.extend([7] * 24)
+    literal_lengths.extend([8] * 8)
+    return canonical_huffman(literal_lengths), canonical_huffman([5] * 30)
+
+
+def read_dynamic_tables(reader: BitReader) -> tuple[dict[int, tuple[int, int]], dict[int, tuple[int, int]]]:
+    hlit = reader.read(5) + 257
+    hdist = reader.read(5) + 1
+    hclen = reader.read(4) + 4
+    if hlit > 286 or hdist > 32:
+        raise FormatError("invalid DEFLATE dynamic Huffman table size")
+
+    code_lengths = [0] * 19
+    for index in range(hclen):
+        code_lengths[CODE_LENGTH_ORDER[index]] = reader.read(3)
+    code_table = canonical_huffman(code_lengths)
+
+    lengths = []
+    while len(lengths) < hlit + hdist:
+        symbol = huffman_symbol(reader, code_table)
+        if symbol <= 15:
+            lengths.append(symbol)
+        elif symbol == 16:
+            if not lengths:
+                raise FormatError("DEFLATE repeat distance without a preceding code")
+            count = reader.read(2) + 3
+            lengths.extend([lengths[-1]] * count)
+        elif symbol == 17:
+            lengths.extend([0] * (reader.read(3) + 3))
+        elif symbol == 18:
+            lengths.extend([0] * (reader.read(7) + 11))
+        else:
+            raise FormatError("invalid DEFLATE code-length symbol")
+    if len(lengths) != hlit + hdist:
+        raise FormatError("DEFLATE dynamic Huffman table size mismatch")
+    literal_lengths = lengths[:hlit]
+    distance_lengths = lengths[hlit:]
+    if 256 not in range(hlit) or literal_lengths[256] == 0:
+        raise FormatError("DEFLATE dynamic table has no end-of-block code")
+    if any(length >= 16 for length in distance_lengths):
+        raise FormatError("invalid DEFLATE distance code length")
+    if all(length == 0 for length in distance_lengths):
+        distance_table = canonical_huffman([1])
+    else:
+        distance_table = canonical_huffman(distance_lengths)
+    return canonical_huffman(literal_lengths), distance_table
+
+
+def decode_nsis_deflate(stored: bytes) -> bytes:
+    reader = BitReader(stored)
+    output = bytearray()
+    fixed_literal, fixed_distance = fixed_huffman_tables()
+
+    while True:
+        if reader.bit_position >= len(stored) * 8:
+            raise FormatError("compressed payload ended before a DEFLATE block")
+        final = reader.read(1)
+        block_type = reader.read(2)
+
+        if block_type == 0:
+            reader.align_to_byte()
+            length = reader.read(16)
+            if length > MAX_FILE_SIZE - len(output):
+                raise FormatError("decompressed payload exceeds the size limit")
+            nlen_position = reader.bit_position >> 3
+            if nlen_position + 2 <= len(stored):
+                nlen = stored[nlen_position] | (stored[nlen_position + 1] << 8)
+                if nlen == (length ^ 0xFFFF):
+                    reader.bit_position += 16
+            start = reader.bit_position >> 3
+            end = start + length
+            if end > len(stored):
+                raise FormatError("DEFLATE stored block extends beyond payload")
+            if reader.bit_position & 7:
+                raise FormatError("invalid DEFLATE stored block alignment")
+            output.extend(stored[start:end])
+            reader.bit_position = end * 8
+        elif block_type in (1, 2):
+            if block_type == 1:
+                literal_table, distance_table = fixed_literal, fixed_distance
+            else:
+                literal_table, distance_table = read_dynamic_tables(reader)
+
+            while True:
+                symbol = huffman_symbol(reader, literal_table)
+                if symbol < 256:
+                    if len(output) >= MAX_FILE_SIZE:
+                        raise FormatError("decompressed payload exceeds the size limit")
+                    output.append(symbol)
+                elif symbol == 256:
+                    break
+                else:
+                    if symbol < 257 or symbol > 285:
+                        raise FormatError("invalid DEFLATE length symbol")
+                    length_index = symbol - 257
+                    length = LENGTH_BASES[length_index] + (
+                        reader.read(LENGTH_EXTRAS[length_index])
+                        if LENGTH_EXTRAS[length_index]
+                        else 0
+                    )
+                    distance_symbol = huffman_symbol(reader, distance_table)
+                    if distance_symbol >= len(DISTANCE_BASES):
+                        raise FormatError("invalid DEFLATE distance symbol")
+                    distance = DISTANCE_BASES[distance_symbol] + (
+                        reader.read(DISTANCE_EXTRAS[distance_symbol])
+                        if DISTANCE_EXTRAS[distance_symbol]
+                        else 0
+                    )
+                    if distance > len(output):
+                        raise FormatError("DEFLATE distance exceeds available output")
+                    if length > MAX_FILE_SIZE - len(output):
+                        raise FormatError("decompressed payload exceeds the size limit")
+                    for _ in range(length):
+                        output.append(output[-distance])
+        else:
+            raise FormatError("unsupported DEFLATE block type")
+
+        if final:
+            if len(output) > MAX_FILE_SIZE:
+                raise FormatError("decompressed payload exceeds the size limit")
+            return bytes(output)
+
+
 def read_payload(data: bytes, data_start: int, data_end: int, offset: int) -> bytes:
     if offset < 0 or data_start + offset + 4 > data_end:
         raise FormatError("payload offset lies outside the NSIS data block")
@@ -177,19 +384,24 @@ def read_payload(data: bytes, data_start: int, data_end: int, offset: int) -> by
         if len(stored) > MAX_FILE_SIZE:
             raise FormatError("uncompressed payload exceeds the size limit")
         return stored
-    decoder = zlib.decompressobj(-15)
     try:
-        raw = decoder.decompress(stored, MAX_FILE_SIZE + 1)
-        if len(raw) > MAX_FILE_SIZE or decoder.unconsumed_tail:
+        return decode_nsis_deflate(stored)
+    except FormatError as nsis_exc:
+        decoder = zlib.decompressobj(-15)
+        try:
+            raw = decoder.decompress(stored, MAX_FILE_SIZE + 1)
+            if len(raw) > MAX_FILE_SIZE or decoder.unconsumed_tail:
+                raise FormatError("decompressed payload exceeds the size limit")
+            raw += decoder.flush(MAX_FILE_SIZE + 1 - len(raw))
+        except zlib.error as exc:
+            raise FormatError(
+                f"could not decompress payload: {nsis_exc}; standard DEFLATE: {exc}"
+            ) from exc
+        if len(raw) > MAX_FILE_SIZE:
             raise FormatError("decompressed payload exceeds the size limit")
-        raw += decoder.flush(MAX_FILE_SIZE + 1 - len(raw))
-    except zlib.error as exc:
-        raise FormatError(f"could not decompress payload: {exc}") from exc
-    if len(raw) > MAX_FILE_SIZE:
-        raise FormatError("decompressed payload exceeds the size limit")
-    if not decoder.eof:
-        raise FormatError("compressed payload ended before the DEFLATE stream completed")
-    return raw
+        if not decoder.eof:
+            raise FormatError("compressed payload ended before the DEFLATE stream completed")
+        return raw
 
 
 def safe_relative_path(name: str) -> PurePosixPath:
