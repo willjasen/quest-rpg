@@ -399,6 +399,10 @@ async function loadMap() {
   }
 }
 
+document.querySelector("#map-error").addEventListener("close", () => {
+  document.querySelector("#solo-play button").focus();
+});
+
 document.querySelector("#solo-play").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (playMode !== null) return;
@@ -416,9 +420,11 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   form.querySelector("button").disabled = true;
   status.textContent = "Loading the web app's assets...";
   if (!await loadMap()) {
-    status.textContent = document.querySelector("#map-status").textContent;
+    status.textContent = "";
     playMode = null;
     form.querySelector("button").disabled = false;
+    document.querySelector("#map-error-message").textContent = document.querySelector("#map-status").textContent;
+    document.querySelector("#map-error").showModal();
     return;
   }
   nickname = name;

@@ -117,6 +117,34 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#map-status")).to_have_text(
             f"Exploring Llirrem: {position} - {terrain}")
 
+    def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
+        self.page.reload()
+        map_url = "**/game-assets/llirrem.qmp"
+        self.page.route(map_url, lambda route: route.fulfill(status=404, body=""))
+        play = self.page.get_by_role("button", name="Play solo")
+        play.click()
+
+        popup = self.page.get_by_role("dialog", name="Unable to start solo play")
+        expect(popup).to_be_visible()
+        expect(popup.locator("#map-error-message")).to_have_text(
+            "Could not load Llirrem: Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.")
+        expect(self.page.locator("#status")).to_be_empty()
+        close = popup.get_by_role("button", name="Close")
+        expect(close).to_be_focused()
+        close.click()
+        expect(popup).to_be_hidden()
+        expect(play).to_be_focused()
+
+        play.click()
+        expect(popup).to_be_visible()
+        self.page.keyboard.press("Escape")
+        expect(popup).to_be_hidden()
+
+        self.page.unroute(map_url)
+        play.click()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("98, 101", "safe terrain")
+
     def test_homepage_links_to_forum_archive(self):
         self.page.reload()
         button = self.page.get_by_role("button", name="Forum Archive", exact=True)
