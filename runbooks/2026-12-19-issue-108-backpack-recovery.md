@@ -20,8 +20,16 @@ The client was extracted without executing it. Ghidra was not installed or confi
 ## Actions and findings
 
 - `0x485BB0` loads five record indices with a `0x24` (36-byte) stride.
-- It converts three string values and eight 16-bit values per record.
+- The exact loader argument layout contains three BSTR fields and eight Int16 fields per record:
+  - record `+0x00`: item/display name BSTR
+  - record `+0x04`: Int16 field
+  - record `+0x08`: second BSTR
+  - record `+0x0C`: third BSTR
+  - record `+0x10` through `+0x1A`: six Int16 fields
+- The record layout therefore has seven Int16 locations in the bounded loader plus the field at `+0x04`, matching eight Int16 values total.
 - `0x4863E0` is a backpack-picture/slot renderer; it updates UI controls but is not an add/remove or transaction handler.
+- The renderer loops through five slots and recognizes a record by the name field. Static evidence distinguishes an empty name BSTR (`0x414968`) and the `"0"`/zero sentinel (`0x415DA0`); it does not demonstrate that every empty slot uses the same server representation.
+- A separate item-payload routine at `0x4962C0` reads the name, the `+0x04` field, both remaining BSTR fields, and the six remaining Int16 fields before constructing a colon-delimited request-like string. This corroborates payload layout but does not name or prove the meaning of any field.
 - The bounded `0x4E3C20` receive path and existing `travelbag` evidence do not establish stable item IDs or a server-owned catalog.
 - No empty/full capacity invariant, quantity or stacking rule, stable item identity, or field meaning was recovered in the bounded pass.
 - A five-slot snapshot is client-layout evidence, not proof of a universal backpack capacity.
@@ -41,4 +49,6 @@ The original server is inactive; server-owned catalog and mutation semantics rem
 
 ## Final state and remaining work
 
-Issue #108 remains open. Its current blocker is the lack of authoritative field semantics and item identity; issue #109 remains blocked from actionable inventory operations. Continue with #144 for client-side field/formula semantics and #143 for authoritative transaction outcomes when suitable evidence is available. Do not infer quantity semantics or capacity from slot count alone.
+Issue #108 remains open. Its current blockers are the lack of stable item identity, numeric field meanings, quantity/stacking semantics and universal capacity; issue #109 remains blocked from actionable inventory operations.
+
+Adjacent existing issues cover the relevant unresolved dependencies: server-owned catalog provenance #84, chest storage #97, Armory reconciliation #85, authoritative equip/unequip outcomes #143 and client equipment stat fields #144. No duplicate issue was created for an already-covered dependency. Continue #108 only with archive evidence that names or identifies these fields; do not infer quantity semantics or capacity from slot count alone.
