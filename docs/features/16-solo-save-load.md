@@ -1,6 +1,6 @@
 # F16: Versioned solo save/load
 
-**Status:** Browser-local autosave, automatic resume, explicit save/load and confirmed reset are implemented for the current solo state; multiple slots and schema migrations remain open. [Roadmap](../README.md).
+**Status:** Browser-local autosave, automatic resume and confirmed reset are implemented for the current solo state; multiple slots and schema migrations remain open. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
@@ -8,7 +8,7 @@
 
 ## Objective and scope
 
-Persist supported solo progress locally, with explicit save/load/new-game behavior and safe handling of corrupt or older records.
+Persist supported solo progress locally, resume it automatically on startup, and provide safe reset behavior for corrupt or older records.
 
 ## Dependencies and unresolved decisions
 
@@ -20,12 +20,13 @@ Persist supported solo progress locally, with explicit save/load/new-game behavi
 
 1. Specify a versioned schema for supported identity, location, stats, XP/gold, allocation and optional inventory/skills/appearance/RNG fields.
 2. Add validation and explicit migrations; reject unsupported or corrupt records with a visible error, preserving the original data.
-3. Implement atomic saves at the chosen stable boundary and deliberate load/reset controls. Never store credentials or import a live Quest character database implicitly.
+3. Implement atomic saves at the chosen stable boundary, automatic startup restoration and deliberate reset controls. Never store credentials or import a live Quest character database implicitly.
 4. Handle storage denial/quota errors and multiple-tab conflicts; distinguish unsaved changes from committed progress. Make any export/import optional and explicit.
 
 ## Acceptance criteria
 
-- Reload/load restores the documented supported state without requiring a game backend.
+- Reloading the page automatically restores the saved state; no manual load control is exposed.
+- Reload restores the documented supported state without requiring a game backend.
 - Save failure is visible and never destroys the last valid save.
 - Corrupt/newer schemas do not silently load as a new successful character.
 - Loading cannot replay rewards, transactions or actions; reset requires a deliberate user action.
