@@ -1,5 +1,6 @@
 # Runbooks
 
+- [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the movement callback's `Timer3` event and document its unresolved timer interval and state gates.
 - [F01 native movement decompilation](2026-12-19-f01-native-movement-decompilation.md) — Trace the native movement loop, probe indexing and RNG order, noting the eligible-only draw conflict.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.

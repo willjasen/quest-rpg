@@ -4,7 +4,7 @@
 
 The implementation boundary is recorded in [F01 world movement and town-safety recovery](../../runbooks/2026-12-19-f01-world-movement-recovery.md).
 
-Fresh [native movement decompilation](../../runbooks/2026-12-19-f01-native-movement-decompilation.md) identifies 32-unit tile dimensions, a four-iteration movement count at location-exit initialization, and the probe's row-major index calculation. Native code draws on every unblocked probe before checking encounter eligibility, while the browser draws only on eligible tiles. The user chose native ordering as the target once probe cadence is recovered. Callback timing, control values and browser coordinate conversion remain unresolved.
+Fresh [native movement decompilation](../../runbooks/2026-12-19-f01-native-movement-decompilation.md) identifies 32-unit tile dimensions, a four-iteration movement count at location-exit initialization, and the probe's row-major index calculation. Native code draws on every unblocked probe before checking encounter eligibility, while the browser draws only on eligible tiles. The user chose native ordering as the target once probe cadence is recovered. The movement caller is a [`Timer3` event](../../runbooks/2026-12-19-f01-timer-callback.md), but its interval, actual delivery timing, control values and browser coordinate conversion remain unresolved.
 
 ## Existing behavior and evidence
 
@@ -29,6 +29,6 @@ Replace provisional raw-to-tile conversion and movement/encounter cadence with d
 ## Acceptance criteria
 
 - Blocked input never changes position or starts an encounter; keyboard and buttons agree.
-- Encounter draws occur only at the documented eligible, unblocked probe boundary.
+- Encounters occur only on eligible, unblocked probes; random draws follow the recovered native order once probe cadence is established.
 - Town safety claims match recovered rules, not artwork or an arbitrary coordinate box.
 - Map edges, coordinates and movement cadence have an evidence-backed specification usable by F02 and F17.
