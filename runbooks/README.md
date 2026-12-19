@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Forum on the web gateway](2026-12-19-forum-on-web-gateway.md) — Serve the saved archive at `/forum/` and open it from the web homepage in a new tab.
+
 - [Forum Archive homepage link](2026-12-19-forum-archive-home-link.md) — Link the web homepage to the dated public forum capture and verify its destination.
 
 - [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.

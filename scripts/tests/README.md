@@ -1,6 +1,8 @@
 # Script tests
 
 - [Forum search](../../web/tests/test_forum_search.py) uses the Playwright environment below plus DocFind 0.5.1 on PATH. Run `.venv/bin/python -m unittest web.tests.test_forum_search` for search form navigation, WASM loading, reply links, topic numbers and empty results.
+- [Gateway forum](../../web/tests/test_gateway_forum_playwright.py) uses the Playwright environment, web dependencies and DocFind on PATH. Run `.venv/bin/python -m unittest web.tests.test_gateway_forum_playwright` to verify the homepage opens `/forum/` in a new tab and that search and reply pages work through the same gateway.
+  The test replaces the literal-result fallback with an empty response, so its search assertion depends on DocFind and the WASM index.
 - `test_quest_registration_server.py` covers Quest framing across TCP reads, version acceptance and rejection, race previews, starter fixture initialization, encounter selection validation, battle outcomes, attribute and skill persistence across database reopen and sign-in, duplicate nicknames, recognized no-response `lc` handling, authenticated chat dispatch, and a two-client loopback chat relay with a temporary SQLite database.
 
 Run from the project root with `python3 -m unittest discover -s scripts/tests`.
@@ -15,6 +17,7 @@ the project root, using Python 3.13:
 ```sh
 python3.13 -m venv .venv
 .venv/bin/python -m pip install -r requirements-playwright.txt
+.venv/bin/python -m pip install -r requirements-web.txt
 .venv/bin/python -m playwright install --only-shell chromium
 .venv/bin/python -m unittest discover -s web/tests -v
 ```
