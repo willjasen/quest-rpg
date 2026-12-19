@@ -2,7 +2,7 @@
 
 ## Objective and initial state
 
-Recover the Beta 4.4.1 client's equipment request gates, record fields used by combat stats, and unequip update order for [issue #110](https://github.com/willjasen/quest-rpg/issues/110). The task branch was synced with `main` at `c158930`. The archived installer's extracted `client.exe` was checked against SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`; the private Ghidra project was analyzed with Ghidra 12.2 and JDK 26. Executables, analysis databases, and pseudocode remain outside Git.
+Recover the Beta 4.4.1 client's equipment request gates, record fields used by combat stats, and unequip update order for [issue #110](https://github.com/willjasen/quest-rpg/issues/110). The task branch began at `c158930` and was synced with `origin/main` at `1e4e66d` in merge commit `bcd3b02`; the runbook-index conflict was resolved by retaining both main's new entries and this task's entry. The archived installer's extracted `client.exe` was checked against SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`; the private Ghidra project was analyzed with Ghidra 12.2 and JDK 26. Executables, analysis databases, and pseudocode remain outside Git.
 
 Existing adjacent issues cover chest storage (#97), Armory transaction reconciliation (#85), and the later solo inventory contract (#109). A targeted open-issue search found no separate issue for general equip/unequip authoritative outcomes.
 
@@ -17,7 +17,7 @@ Existing adjacent issues cover chest storage (#97), Armory transaction reconcili
 
 ## Verification
 
-The Ghidra export completed and its summary records 102 successful candidate decompilations and the single timeout above. The bounded PE read verified `boots` at `0x41ABE8`. The existing exporter was exercised on the verified private analysis project; no web gameplay behavior or automated test was added because the recovered contract is incomplete and server outcomes are unavailable.
+The Ghidra export completed using the [documented headless invocation](2026-12-19-quest-combat-decompilation.md); its summary records 102 successful candidate decompilations and the single timeout above. The bounded PE read verified `boots` at `0x41ABE8`. `git diff --check` passed after the main sync. No web gameplay behavior or automated test was added because the recovered contract is incomplete and server outcomes are unavailable.
 
 ## Outcome and remaining work
 
