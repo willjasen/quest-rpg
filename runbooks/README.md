@@ -1,6 +1,11 @@
 # Runbooks
 
+- [Map error branch main sync](2026-12-19-map-error-main-sync.md) — Merge main while preserving autosave protections and the map-error dialog.
 - [Map error pop-up](2026-12-19-map-error-popup.md) — Show solo map-loading failures in a dismissible dialog.
+- [Autosave branch main sync](2026-12-19-autosave-main-sync.md) — Merge current main while retaining landing-page updates and browser autosave.
+
+- [Browser solo autosave](2026-12-19-browser-autosave.md) — Preserve supported solo progress across reloads in browser-local storage.
+
 - [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Explain why Java 8 or an absent Ghidra installation blocks a Ghidra trace, and document Intel macOS Homebrew/preflight steps.
 
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.

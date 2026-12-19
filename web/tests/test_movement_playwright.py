@@ -118,6 +118,7 @@ class SoloMovementTests(unittest.TestCase):
             f"Exploring Llirrem: {position} - {terrain}")
 
     def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         map_url = "**/game-assets/llirrem.qmp"
         self.page.route(map_url, lambda route: route.fulfill(status=404, body=""))
@@ -146,10 +147,12 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("98, 101", "safe terrain")
 
     def test_homepage_links_to_forum_archive(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         button = self.page.get_by_role("button", name="Forum Archive", exact=True)
         expect(button).to_be_visible()
         panel = self.page.locator("#play-modes")
+        expect(panel).to_be_visible()
         position = self.page.evaluate("""() => {
           const panel = document.querySelector("#play-modes").getBoundingClientRect();
           const button = document.querySelector("#forum-archive").getBoundingClientRect();
@@ -158,8 +161,13 @@ class SoloMovementTests(unittest.TestCase):
             centered: Math.abs((button.left + button.width / 2) - (window.innerWidth / 2)) < 2
           };
         }""")
+        colors = self.page.evaluate("""() => ({
+          forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
+          play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor
+        })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
+        self.assertNotEqual(colors["forum"], colors["play"])
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
@@ -190,6 +198,7 @@ class SoloMovementTests(unittest.TestCase):
             sitemap)
 
     def test_homepage_is_solo_only(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         expect(self.page.locator("body")).not_to_contain_text("Local web prototype")
         expect(self.page.locator("body")).not_to_contain_text("Ready to play solo.")
@@ -201,6 +210,7 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#account")).to_have_count(0)
 
     def test_homepage_content_is_vertically_centered(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         bounds = self.page.locator("main").bounding_box()
         viewport = self.page.viewport_size
@@ -210,6 +220,7 @@ class SoloMovementTests(unittest.TestCase):
         self.assertAlmostEqual(main_center, viewport["height"] / 2, delta=1)
 
     def test_homepage_solo_section_is_narrower(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         bounds = self.page.locator("#play-modes").bounding_box()
         viewport = self.page.viewport_size
@@ -220,6 +231,7 @@ class SoloMovementTests(unittest.TestCase):
         self.assertAlmostEqual(section_center, viewport["width"] / 2, delta=1)
 
     def test_homepage_header_aligns_with_solo_section(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         for width in (1280, 375):
             with self.subTest(width=width):
@@ -254,6 +266,7 @@ class SoloMovementTests(unittest.TestCase):
             route.fulfill(response=response, body=body)
 
         self.page.route("**/app.js", transform)
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         self.page.get_by_role("button", name="Play solo").click()
         expect(self.page.locator("#world")).to_be_visible()
@@ -263,6 +276,88 @@ class SoloMovementTests(unittest.TestCase):
         self.page.evaluate("window.testRandomValue = 0.99")
         self.page.get_by_role("button", name="Move right").click()
         self.assert_position("99, 101", "encounter terrain")
+
+    def test_reload_restores_battle_rewards_and_partial_allocation(self):
+        self.move_to_encounter_terrain()
+        self.page.evaluate("soloCharacter.experience = 28; saveSolo()")
+        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.get_by_role("button", name="Attack").click()
+        expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+        before = self.page.locator("#monster-hp").inner_text()
+        self.page.reload()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        self.assert_position("99, 101", "encounter terrain")
+        expect(self.page.locator("#monster-hp")).to_have_text(before)
+        self.page.get_by_role("button", name="Attack").click()
+        expect(self.page.locator("#stat-allocation")).to_be_visible()
+        self.page.get_by_role("button", name="Add STR point").click()
+        stats = self.page.locator("#stats").inner_text()
+        self.page.reload()
+        expect(self.page.locator("#stat-allocation")).to_be_visible()
+        expect(self.page.locator("#allocation-points")).to_contain_text("4 points remaining")
+        expect(self.page.locator("#stats")).to_have_text(stats)
+        for _ in range(2):
+            self.page.get_by_role("button", name="Add STR point").click()
+            self.page.get_by_role("button", name="Add DEF point").click()
+        self.page.get_by_role("button", name="Apply five points").click()
+        stats = self.page.locator("#stats").inner_text()
+        self.page.reload()
+        expect(self.page.locator("#stats")).to_have_text(stats)
+        expect(self.page.locator("#stat-allocation")).to_be_hidden()
+        self.page.get_by_role("button", name="Leave Area").click()
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#stats")).to_have_text(stats)
+
+    def test_corrupt_save_is_preserved_and_cannot_start_new_game(self):
+        self.page.evaluate("localStorage.setItem('quest-solo-save-v1', '{broken')")
+        self.page.reload()
+        expect(self.page.locator("#save-status")).to_contain_text("not been replaced")
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), "{broken")
+
+    def test_other_tab_change_stops_stale_saves(self):
+        other = self.context.new_page()
+        other.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        expect(other.locator("#world")).to_be_visible()
+        self.move_to_encounter_terrain()
+        expect(other.locator("#save-status")).to_contain_text("changed in another tab")
+        other.get_by_role("button", name="Move left").click()
+        self.page.reload()
+        self.assert_position("99, 101", "encounter terrain")
+        other.close()
+
+    def test_storage_write_failure_is_visible(self):
+        self.page.evaluate("""() => {
+            Storage.prototype.setItem = () => { throw new Error("quota"); };
+        }""")
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        expect(self.page.locator("#save-status")).to_contain_text("Could not save")
+
+    def test_reload_during_enemy_turn_resumes_it_once(self):
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("document.querySelector('#attack').click(); location.reload()")
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+        expect(self.page.locator("#battle-log")).to_contain_text("The Slime hits you")
+        self.page.wait_for_timeout(650)
+        self.assertEqual(self.page.locator("#battle-log").inner_text().count("The Slime hits you"), 1)
+
+    def test_failed_map_load_does_not_replace_existing_save(self):
+        saved = self.page.evaluate("localStorage.getItem('quest-solo-save-v1')")
+        self.page.route("**/game-assets/llirrem.qmp", lambda route: route.abort())
+        self.page.reload()
+        popup = self.page.get_by_role("dialog", name="Unable to start solo play")
+        expect(popup).to_be_visible()
+        expect(popup.locator("#map-error-message")).to_contain_text("Could not load Llirrem")
+        expect(self.page.locator("#status")).to_be_empty()
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), saved)
+        popup.get_by_role("button", name="Close").click()
+        expect(self.page.get_by_role("textbox", name="Character name")).to_be_focused()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), saved)
 
     def test_blocked_keyboard_and_button_do_not_move_or_draw(self):
         self.page.evaluate("window.testRandomValue = 0")

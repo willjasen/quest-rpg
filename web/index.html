@@ -23,11 +23,12 @@
       <p class="eyebrow">Quest RPG</p>
       <p>Browser-native solo Quest prototype.</p>
       <div id="status" role="status"></div>
+      <p id="save-status" role="status"></p>
     </header>
     <section id="play-modes" class="panel">
       <h2>Solo play</h2>
       <p>No Quest server, account, or password required. The web app loads its bundled assets
-        automatically. Combat, XP, gold and level-up allocations are session-only and reset on reload.</p>
+        automatically. Solo progress is saved in this browser when storage is available.</p>
       <form id="solo-play">
         <label>Character name <input name="nickname" maxlength="20" value="Quester" required></label>
         <button type="submit">Play solo</button>
@@ -55,7 +56,7 @@
         <button type="button" data-direction="down" aria-label="Move down">↓</button>
         <button type="button" data-direction="right" aria-label="Move right">→</button>
       </div>
-      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, and movement is local and unsaved.</p>
+      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic and movement is local.</p>
       <div id="location-entry" hidden>
         <h3>Location or tile action</h3>
         <button id="enter-location" type="button">Open location</button>
@@ -128,6 +129,7 @@
         </div>
       </div>
       <p id="battle-message" role="status"></p>
+      <p id="battle-save-status" role="status"></p>
       <div id="battle-log" role="log" aria-label="Battle history"></div>
       <form id="stat-allocation" hidden>
         <h3>Level-up allocation</h3>
