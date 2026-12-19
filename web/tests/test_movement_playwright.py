@@ -78,10 +78,12 @@ class SoloMovementTests(unittest.TestCase):
         self.addCleanup(self.context.close)
         self.context.add_init_script("""
             window.testRandomValue = 0.99;
+            window.testRandomValues = [];
             window.testRandomCalls = 0;
             Math.random = () => {
                 window.testRandomCalls++;
-                return window.testRandomValue;
+                return window.testRandomValues.length ?
+                    window.testRandomValues.shift() : window.testRandomValue;
             };
         """)
 
@@ -500,7 +502,8 @@ class SoloMovementTests(unittest.TestCase):
         expect(location).to_be_visible()
         expect(self.page.locator("#location-name")).to_have_text("Mining")
         expect(self.page.locator("#location-position")).to_have_text(
-            "Destination: The Mines. Browser return position: 100, 101.")
+            "Destination: The Mines. Native exit: The Mines (-426, -1447). "
+            "Browser return mapping unresolved; placeholder: 100, 101.")
         expect(self.page.locator("#location-transition")).to_have_text(
             "Transition open: movement and encounters are paused.")
         expect(self.page.locator("#find-encounter")).to_be_disabled()
@@ -530,6 +533,9 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move left").click()
         expect(self.page.locator("#solo-location")).to_be_visible()
         expect(self.page.locator("#location-name")).to_have_text("Armory")
+        expect(self.page.locator("#location-position")).to_have_text(
+            "Destination: Armory service view. Native exit target unresolved. "
+            "Browser return position: 96, 101.")
         expect(self.page.locator("#armory")).to_be_visible()
         category = self.page.get_by_label("Stock category")
         self.assertEqual(category.locator("option").evaluate_all(
@@ -595,6 +601,66 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move right").click()
         self.page.get_by_role("button", name="Move down").click()
         self.assert_position("97, 101", "safe terrain")
+
+    def test_defensive_skill_progress_increases_in_action_order_and_persists(self):
+        self.move_to_encounter_terrain()
+        zero_roll = self.page.evaluate("""() => {
+          const roundEven = (value) => {
+            const lower = Math.floor(value);
+            const fraction = value - lower;
+            if (fraction === 0.5) return lower % 2 === 0 ? lower : lower + 1;
+            return fraction < 0.5 ? lower : lower + 1;
+          };
+          const value = ((1 + 1) / (1 * 0.85)) ** 0.6;
+          const ratio = Math.fround(roundEven(value * 1000) / 1000);
+          const minimum = roundEven(-ratio * 10);
+          const maximum = roundEven(Math.abs(2.5 - ratio) * 1000);
+          return (0.25 - minimum) / (maximum - minimum + 1);
+        }""")
+        event = [0.99, 0, zero_roll, 0]
+        self.page.evaluate(
+            "(values) => window.testRandomValues.push(...values)",
+            [0.99, 0.99, *event, *event, 0.99, 0.99, *event, *event])
+
+        for encounter in range(2):
+            self.page.get_by_role("button", name="Find encounter").click()
+            expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+            for attempt in range(2):
+                self.page.get_by_role("button", name="Flee").click()
+                expect(self.page.locator("#battle-message")).to_contain_text(
+                    "Your turn", timeout=5000)
+            if encounter == 0:
+                self.page.get_by_role("button", name="Flee").click()
+                expect(self.page.locator("#encounter")).not_to_be_visible()
+
+        expect(self.page.locator("#skill-progress")).to_contain_text(
+            "Dodge 0.4 (26/27.7)")
+        expect(self.page.locator("#skill-progress")).to_contain_text(
+            "Parry 0.2 (20/22.5)")
+        log = self.page.locator("#battle-log").inner_text()
+        self.assertLess(log.index("Dodge skill increased to 0.2"),
+                        log.index("You dodge the Slime's attack."))
+        self.assertIn("Dodge skill increased to 0.4", log)
+
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#skill-progress")).to_contain_text(
+            "Dodge 0.4 (26/27.7)")
+        expect(self.page.locator("#skill-progress")).to_contain_text(
+            "Parry 0.2 (20/22.5)")
+
+    def test_legacy_solo_save_defaults_missing_skill_counters(self):
+        saved = self.page.evaluate("""() => {
+          const key = "quest-solo-save-v1";
+          const value = JSON.parse(localStorage.getItem(key));
+          delete value.character.skillProgress;
+          localStorage.setItem(key, JSON.stringify(value));
+        }""")
+        self.assertIsNone(saved)
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#skill-progress")).to_have_text(
+            "Skills: Unarmed 1.0 (0/48.0) | Dodge 0.0 (0/18.0) | Parry 0.0 (0/18.0)")
 
 
 if __name__ == "__main__":

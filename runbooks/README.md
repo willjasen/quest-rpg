@@ -55,6 +55,7 @@
 - [F02 map transition recovery](2026-12-19-f02-map-transition-recovery.md) — Trace the 23/33 tile callback to skill-menu state, document map-load branches and avoid naming an unconfirmed building.
 - [F02 chest control recovery](2026-12-19-f02-chest-control-recovery.md) — Map the 23/33 tile controls to a chest panel, list and gold display; retain storage and transition limitations.
 - [F02 native viewport recovery](2026-12-19-f02-native-viewport-recovery.md) — Trace main-form viewport dimensions against F01's probe formula without applying unverified coordinate conversion.
+- [F02 native return contract](2026-12-19-f02-native-return-contract.md) — Preserve verified native exit targets separately from browser placeholders and keep RestartNearTown distinct.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
@@ -67,6 +68,7 @@
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
+- [F11 skill progression](2026-12-19-f11-skill-progression.md) — Cross-check cumulative skill counters and fractional increases with RetDec/native instructions, then implement recovered solo defensive awards and save/display progress.
 - [Quest ranged-attack recovery](2026-12-19-quest-ranged-recovery.md) — Trace the ranged handler's Throw/Bowshot checks, HP-scaled damage and unresolved intermediate-zero overwrite against native instructions.
 - [Identify ranged-action control and property](2026-12-19-identify-ranged-action-control.md) — Map main-form getters `0x5EC` and `0x5F0` to verified trade-control names; retain the unresolved `0x8C` property and side effects.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
