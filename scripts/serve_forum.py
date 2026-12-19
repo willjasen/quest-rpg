@@ -1,5 +1,7 @@
 """Index the saved Quest forum. Pass --apply to serve on loopback."""
 import argparse
+import base64
+import hashlib
 import json
 from functools import lru_cache
 import subprocess
@@ -17,7 +19,30 @@ SUBJECT = re.compile(r'id="subject_(\d+)"[^>]*>\s*<a [^>]*href="[^"]*?topic[,=](
 PAGE = re.compile(r'Pages:.*?\[<(?:b|strong)>(\d+)</', re.I)
 ROUTE = re.compile(r'/forum/index\.php[/?](topic|board)[,=](\d+)\.(msg\d+|\d+)(?:\.html)?')
 LINK = re.compile(r'(<a\b[^>]*?\bhref=")(/forum/index\.php[/?](?:topic|board)[,=]\d+\.(?:msg)?\d+(?:\.html)?)(#[^"]*)?("[^>]*>)(.*?)</a>', re.I | re.S)
-NAV = '<nav style="padding:12px;background:#fff;color:#222;font:16px sans-serif"><a href="/">Forum home</a> · <a href="/topics">Browse saved topics</a></nav>'
+NAV = '<nav aria-label="Archive navigation"><a href="/">Forum home</a> · <a href="/topics">Browse saved topics</a> · <button type="button" id="theme-toggle">Theme: System</button></nav>'
+THEME_SCRIPT = '''(() => {
+  const modes = ['system', 'light', 'dark'];
+  let mode = localStorage.getItem('forum-theme');
+  if (!modes.includes(mode)) mode = 'system';
+  const apply = () => {
+    document.documentElement.dataset.theme = mode;
+    const button = document.getElementById('theme-toggle');
+    if (button) button.textContent = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+  };
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      localStorage.setItem('forum-theme', mode);
+      apply();
+    });
+  });
+})();'''
+THEME_HASH = base64.b64encode(hashlib.sha256(THEME_SCRIPT.encode()).digest()).decode()
+THEME_TAG = f'<script>{THEME_SCRIPT}</script>'
+IMAGE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"[^>]*?/?>', re.I)
+IMAGE_LINK = re.compile(r'<a\b[^>]*>\s*(<img\b[^>]*\bsrc="[^"]+"[^>]*?/?>)\s*</a>', re.I)
 
 
 SEARCH_FORM = re.compile(r'<form\b[^>]*action="[^"]*action=search2[^"]*"[^>]*>.*?</form>', re.I | re.S)
@@ -83,8 +108,10 @@ def build_search(archive):
 
 def document(title, content):
     return (f'<!doctype html><meta charset="utf-8"><title>{title}</title>'
+            f'{THEME_TAG}'
             '<style>body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:17px/1.6 system-ui}'
             'a{color:#174b87} input,button{font:inherit} input{width:min(65%,30rem)} ol li{margin-bottom:1rem;overflow-wrap:anywhere}</style>'
+            '<link rel="stylesheet" href="/forum-preview.css">'
             f'{NAV}<h1>{title}</h1>{content}')
 
 
@@ -203,6 +230,8 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         route = unquote(request.path)
         archive = self.server.archive
+        if route == '/forum-preview.css':
+            return self.reply(Path(__file__).with_name('forum_preview.css').read_bytes(), 'text/css', 200)
         if route in self.server.assets:
             return self.reply(*self.server.assets[route], 200)
         if route == '/forum/index.php' and 'action=search' in request.query:
@@ -228,6 +257,17 @@ class Handler(BaseHTTPRequestHandler):
             return self.html(archive.missing(route), 404)
         if 'index.php' in path.parts or path.name.startswith('index.php?') or path.suffix == '.html':
             page = LINK.sub(archive.annotate, read_page(path))
+            def missing_image(match):
+                image = IMAGE.search(match[0])
+                if not image:
+                    return match[0]
+                url = urlsplit(image[1])
+                return match[0] if url.path and archive.resolve(unquote(url.path)) else ''
+
+            page = IMAGE_LINK.sub(missing_image, page)
+            page = IMAGE.sub(missing_image, page)
+            page = re.sub(r'</head>', THEME_TAG + '<link rel="stylesheet" href="/forum-preview.css"></head>',
+                          page, count=1, flags=re.I)
             page = SEARCH_FORM.sub('<archive-search></archive-search>', page)
             page = re.sub(r'<(input|button|select|textarea)\b', r'<\1 disabled', page, flags=re.I)
             page = page.replace('<archive-search></archive-search>', search_form())
@@ -248,7 +288,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
-        scripts = "'self' 'wasm-unsafe-eval'" if urlsplit(self.path).path == '/topics' else "'none'"
+        scripts = ("'self' 'wasm-unsafe-eval' " if urlsplit(self.path).path == '/topics' else '') + f"'sha256-{THEME_HASH}'"
         self.send_header('Content-Security-Policy',
                          "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                          f"script-src {scripts}; form-action 'self'; base-uri 'none'")

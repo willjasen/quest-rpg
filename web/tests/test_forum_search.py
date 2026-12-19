@@ -1,5 +1,6 @@
 """Run with the project's Playwright environment and docfind on PATH."""
 import tempfile
+import base64
 import threading
 import unittest
 from pathlib import Path
@@ -16,11 +17,17 @@ class ForumSearch(unittest.TestCase):
             root = Path(directory).resolve()
             forum = root / 'latest/www.questrpg.org/forum'
             forum.mkdir(parents=True)
+            images = forum / 'Themes/default/images'
+            images.mkdir(parents=True)
+            (images / 'present.gif').write_bytes(base64.b64decode(
+                'R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='))
             (forum / 'index.html').write_text(
-                '<body><form action="/forum/index.php?action=search2" method="post">'
-                '<input name="search"></form><a href="/forum/index.php?action=search">Search menu</a></body>')
+                '<head></head><body><form action="/forum/index.php?action=search2" method="post">'
+                '<input name="search"></form><a href="/forum/index.php?action=search">Search menu</a>'
+                '<a href="/forum/index.php/board,4.0.html"><img src="/forum/Themes/default/images/missing.gif" alt="No New Posts"></a>'
+                '<img src="/forum/Themes/default/images/present.gif" alt="Present"></body>')
             (forum / 'index.php?topic=42.0').write_text(
-                '<title>Travel advice</title><body>Pages: [<b>1</b>]'
+                '<head><title>Travel advice</title></head><body>Pages: [<b>1</b>]'
                 '<div id="subject_99"><a href="/forum/index.php/topic,42.msg99.html">Advice</a></div>'
                 '<div class="post"><div>Try meditation between encounters.</div></div></body>')
             with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright() as pw:
@@ -35,6 +42,21 @@ class ForumSearch(unittest.TestCase):
                     page.on('response', lambda response: wasm.append(response.status)
                             if response.url.endswith('.wasm') else None)
                     page.goto(url)
+                    expect(page.locator('img')).to_have_count(1)
+                    expect(page.get_by_role('img', name='Present')).to_be_visible()
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(244, 246, 250)')
+                    page.emulate_media(color_scheme='dark')
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(21, 27, 37)')
+                    page.get_by_role('button', name='Theme: System').click()
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(244, 246, 250)')
+                    page.get_by_role('button', name='Theme: Light').click()
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(21, 27, 37)')
+                    page.get_by_role('button', name='Theme: Dark').click()
+                    page.emulate_media(color_scheme='light')
                     page.get_by_role('searchbox').fill('meditation')
                     page.get_by_role('button', name='Search').click()
                     expect(page.locator('#results')).to_contain_text('Try meditation')
@@ -43,6 +65,9 @@ class ForumSearch(unittest.TestCase):
                     page.locator('#results a').first.click()
                     self.assertTrue(page.url.endswith('#subject_99'))
                     expect(page.locator('.post')).to_contain_text('meditation')
+                    expect(page.get_by_role('button', name='Theme: System')).to_be_visible()
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(244, 246, 250)')
                     page.goto(url)
                     page.get_by_text('Search menu').click()
                     page.get_by_role('searchbox').fill('42')
