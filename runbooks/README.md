@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
 - [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.
 - [Quest installer archive](2026-12-19-quest-installer-archive.md) — Preserve the original Beta 4.4.1 installer, record provenance and inspect it without execution.
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.

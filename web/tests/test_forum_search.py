@@ -17,10 +17,10 @@ class ForumSearch(unittest.TestCase):
             forum = root / 'latest/www.questrpg.org/forum'
             forum.mkdir(parents=True)
             (forum / 'index.html').write_text(
-                '<body><form action="/forum/index.php?action=search2" method="post">'
+                '<head></head><body><form action="/forum/index.php?action=search2" method="post">'
                 '<input name="search"></form><a href="/forum/index.php?action=search">Search menu</a></body>')
             (forum / 'index.php?topic=42.0').write_text(
-                '<title>Travel advice</title><body>Pages: [<b>1</b>]'
+                '<head><title>Travel advice</title></head><body>Pages: [<b>1</b>]'
                 '<div id="subject_99"><a href="/forum/index.php/topic,42.msg99.html">Advice</a></div>'
                 '<div class="post"><div>Try meditation between encounters.</div></div></body>')
             with ThreadingHTTPServer(('127.0.0.1', 0), Handler) as server, sync_playwright() as pw:
@@ -35,6 +35,8 @@ class ForumSearch(unittest.TestCase):
                     page.on('response', lambda response: wasm.append(response.status)
                             if response.url.endswith('.wasm') else None)
                     page.goto(url)
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(244, 246, 250)')
                     page.get_by_role('searchbox').fill('meditation')
                     page.get_by_role('button', name='Search').click()
                     expect(page.locator('#results')).to_contain_text('Try meditation')
@@ -43,6 +45,8 @@ class ForumSearch(unittest.TestCase):
                     page.locator('#results a').first.click()
                     self.assertTrue(page.url.endswith('#subject_99'))
                     expect(page.locator('.post')).to_contain_text('meditation')
+                    self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
+                                     'rgb(244, 246, 250)')
                     page.goto(url)
                     page.get_by_text('Search menu').click()
                     page.get_by_role('searchbox').fill('42')

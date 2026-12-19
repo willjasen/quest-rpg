@@ -17,7 +17,7 @@ SUBJECT = re.compile(r'id="subject_(\d+)"[^>]*>\s*<a [^>]*href="[^"]*?topic[,=](
 PAGE = re.compile(r'Pages:.*?\[<(?:b|strong)>(\d+)</', re.I)
 ROUTE = re.compile(r'/forum/index\.php[/?](topic|board)[,=](\d+)\.(msg\d+|\d+)(?:\.html)?')
 LINK = re.compile(r'(<a\b[^>]*?\bhref=")(/forum/index\.php[/?](?:topic|board)[,=]\d+\.(?:msg)?\d+(?:\.html)?)(#[^"]*)?("[^>]*>)(.*?)</a>', re.I | re.S)
-NAV = '<nav style="padding:12px;background:#fff;color:#222;font:16px sans-serif"><a href="/">Forum home</a> · <a href="/topics">Browse saved topics</a></nav>'
+NAV = '<nav aria-label="Archive navigation" style="padding:12px;background:#fff;color:#222;font:16px sans-serif"><a href="/">Forum home</a> · <a href="/topics">Browse saved topics</a></nav>'
 
 
 SEARCH_FORM = re.compile(r'<form\b[^>]*action="[^"]*action=search2[^"]*"[^>]*>.*?</form>', re.I | re.S)
@@ -83,6 +83,7 @@ def build_search(archive):
 
 def document(title, content):
     return (f'<!doctype html><meta charset="utf-8"><title>{title}</title>'
+            '<link rel="stylesheet" href="/forum-preview.css">'
             '<style>body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:17px/1.6 system-ui}'
             'a{color:#174b87} input,button{font:inherit} input{width:min(65%,30rem)} ol li{margin-bottom:1rem;overflow-wrap:anywhere}</style>'
             f'{NAV}<h1>{title}</h1>{content}')
@@ -203,6 +204,8 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         route = unquote(request.path)
         archive = self.server.archive
+        if route == '/forum-preview.css':
+            return self.reply(Path(__file__).with_name('forum_preview.css').read_bytes(), 'text/css', 200)
         if route in self.server.assets:
             return self.reply(*self.server.assets[route], 200)
         if route == '/forum/index.php' and 'action=search' in request.query:
@@ -228,6 +231,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.html(archive.missing(route), 404)
         if 'index.php' in path.parts or path.name.startswith('index.php?') or path.suffix == '.html':
             page = LINK.sub(archive.annotate, read_page(path))
+            page = re.sub(r'</head>', '<link rel="stylesheet" href="/forum-preview.css"></head>',
+                          page, count=1, flags=re.I)
             page = SEARCH_FORM.sub('<archive-search></archive-search>', page)
             page = re.sub(r'<(input|button|select|textarea)\b', r'<\1 disabled', page, flags=re.I)
             page = page.replace('<archive-search></archive-search>', search_form())

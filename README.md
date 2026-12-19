@@ -24,7 +24,7 @@ Solo entrances now open named panels for the recovered Armory, Barracks, Witch a
 
 ## Contents
 
-- [Browse saved forum topics](http://127.0.0.1:8080/topics) — search post text, titles and topic numbers with the [local DocFind preview](runbooks/2026-12-19-forum-docfind.md). Board links marked [missing] lack a matching local page.
+- [Browse saved forum topics](http://127.0.0.1:8080/topics) — search post text, titles and topic numbers with the [local DocFind preview](runbooks/2026-12-19-forum-docfind.md). A small local stylesheet improves readability on archived pages. Board links marked [missing] lack a matching local page.
 - [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 issue-linked implementation plans, dependencies, recovery gates and acceptance criteria.
 - [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
 - [Quest Beta 4.4.1 full installer](archive/quest/quest-beta-4.4.1-full-installer.exe) — original NSIS 2.0b3 package, 3,407,566 bytes, from the [March 15, 2007 Internet Archive capture](https://web.archive.org/web/20070315194123id_/http://questrpg.org/download/questfullrt.exe). SHA-256: `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`.
