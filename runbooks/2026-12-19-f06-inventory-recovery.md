@@ -17,7 +17,7 @@ The historical Ghidra 12.2/OpenJDK 26 import used `QuestDecompile.java`; all 84 
 - On the hash-verified archived executable, prior analysis of `0x485BB0` reads five 36-byte backpack records, including three strings and eight 16-bit values; `0x4863E0` renders five positions. The renderer and loader do not establish a universal inventory capacity, stacking semantics, or the names of individual fields.
 - Prior analysis of `0x45F180` shows the chest equip event checks selected-item presence and existing weapon, armor or potion state before a request. It does not establish a complete local equip transaction. `0x45EEB0` checks for a free backpack entry before a chest-take request; server outcomes remain unknown.
 - Prior analysis of `0x480380` and `0x480360` shows equipment values combined, but individual meanings, conversions and overflow behavior are not established by these aggregates. No item catalog, price, stable ID or effect was inferred.
-- Added an informational browser view with five unavailable positions. It explicitly states these are observations from the installed client, not verified archived-installer behavior or a capacity claim. It provides no item actions, snapshot contract or equipped stats; Unarmed behavior is unchanged.
+- Added an informational browser view with five unavailable positions. It cites observations from the client now byte-verified against the archived installer, without asserting a universal capacity or native item behavior. It provides no item actions, snapshot contract or equipped stats; Unarmed behavior is unchanged.
 
 ## Verification and remaining work
 
