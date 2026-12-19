@@ -2,9 +2,9 @@
 
 ## Objective and initial state
 
-Revisit issue #95 from the current `main` baseline and independently follow the repository requirement to use Ghidra before claiming Quest client behavior. The branch was synchronized with current `origin/main`. The archived installer is still not extractable, but a previously installed Beta 4.4.1 client was found in the documented CrossOver bottle and its SHA-256 matches the executable used by the existing Ghidra address annotations. Its byte-for-byte equivalence to the archived payload remains unverified.
+Continue issue #95 from current `main` and follow the repository requirement to use Ghidra before claiming Quest client behavior. At the start of this follow-up, `origin/main` was `b6683ba` and was merged into the task branch at `5ad55afe`. The upstream extraction fix now recovers the archived installer payload. The extracted client's SHA-256 matches the executable used by the existing Ghidra address annotations, establishing byte-for-byte identity with the archived payload.
 
-The archived game binary in the worktree is `archive/quest/quest-beta-4.4.1-full-installer.exe`, an NSIS 2.0b3 self-extracting installer. No Quest app was launched.
+The source is `archive/quest/quest-beta-4.4.1-full-installer.exe`, an NSIS 2.0b3 self-extracting installer (3,407,566 bytes; SHA-256 `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`). No Quest app was launched.
 
 ## Ghidra setup and commands
 
@@ -24,7 +24,7 @@ dist/ghidra/ghidra_11.4.3_PUBLIC/support/analyzeHeadless \
 
 The first attempt failed because the project directory did not exist; creating the directory resolved that setup error. Ghidra then recognized a 32-bit x86 PE, analyzed it, and saved the installer-stub project. This is not a decompilation of the embedded Quest client and does not verify the ranged handler.
 
-The installed client was imported separately into `dist/quest-ranged-projects/QuestRangedIdentity`. After that initial import, the exporter was run again against the existing program using `-process client.exe -noanalysis -readOnly` and a new output directory. The read-only run completed and is the output used for the findings below; the first import/export pass is retained only as local ignored analysis history. The read-only pass ran at repository revision `276b5bb7e17ebdc816431ec277b3ec99677e7fca` with `scripts/ghidra/QuestDecompile.java` SHA-256 `f0014878f37cc5f08486b56a3664254d74572d0a2c0f03e9831595f31e616f29`, Ghidra 11.4.3 and OpenJDK 21.0.12.1.
+The client was imported into `dist/quest-ranged-projects/QuestRangedIdentity`. The exporter was then run against the existing program using `-process client.exe -noanalysis -readOnly` and a new output directory. The read-only run completed and is the output used for the findings below; the first import/export pass is retained only as local ignored analysis history. That run was at repository revision `276b5bb7e17ebdc816431ec277b3ec99677e7fca` with `scripts/ghidra/QuestDecompile.java` SHA-256 `f0014878f37cc5f08486b56a3664254d74572d0a2c0f03e9831595f31e616f29`, Ghidra 11.4.3 and OpenJDK 21.0.12.1. This follow-up did not repeat the broad export: the newly extracted archived payload is byte-identical by SHA-256 to the program already analyzed, so the existing Ghidra output applies to the archived client.
 
 With the existing `QuestRangedIdentity` project and `client.exe` program:
 
@@ -48,21 +48,22 @@ The checked-in exporter requires the exact installed-client SHA-256 recorded bel
 
 ## Installer extraction investigation
 
-The repository's `scripts/extract_legacy_nsis.py` recognizes the NSIS header and reports a valid archive CRC. It lists 70 `EW_EXTRACTFILE` entries and decodes most files, but decoding `client.exe` fails with `invalid stored block lengths`. The framed payload begins with `0x8009eede` (650,974 stored bytes); the first compressed bytes are `ecbd0d9c...`. A scan of the first 32 candidate offsets and raw-DEFLATE window sizes found no complete stream.
+Before the upstream fix, `scripts/extract_legacy_nsis.py` listed 70 entries but failed to decode `client.exe` with `invalid stored block lengths`; several standard readers also failed. The updated decoder in [the issue #100 extraction work](2026-12-19-issue-100-nsis-client-extraction.md) now supports this NSIS 2.0b3 stored-block variant. The installer CRC is valid (`ca308eef`), and the read-only listing reports the expected `client.exe` size and SHA-256.
 
-Additional attempts did not recover the client:
+An initial attempt to write to `/private/quest-4.4.1` failed because this user could not create a directory directly under `/private`. A mode-700 temporary directory was created under `/tmp` instead, and the extractor successfully wrote all 48 listed payloads there:
 
-- The preinstalled `7z` was p7zip 17.05 and could not open the NSIS archive.
-- Homebrew `sevenzip` 26.06 also reports that it cannot open this file as an NSIS archive.
-- Unarchiver 1.10.8 recognizes the NSIS container but lists no payload files.
-- The Rust `nsis` 0.6.4 example reports NSIS V2/Deflate non-solid but misreads this 2003 header (`Entries: 0` and impossible section sizes), so it is not a usable extractor for this artifact.
-- The inspected Python `NSISExtractor` project explicitly leaves NSIS 2.x ANSI recognition as future work; it was not run against the installer.
+```sh
+python3 scripts/extract_legacy_nsis.py \
+  archive/quest/quest-beta-4.4.1-full-installer.exe \
+  --apply --output-dir /tmp/quest-4.4.1.emWPM2
+shasum -a 256 /tmp/quest-4.4.1.emWPM2/client.exe
+```
 
-The Ghidra setup issue was resolved by using the checksum-verified 11.4.3 release with JDK 21 and creating the headless project directory before importing. The embedded-client extraction problem itself remains unresolved and is tracked in [#100](https://github.com/willjasen/quest-rpg/issues/100). This workaround enabled analysis of the separate installed client; it does not prove that the installed file is identical to the archived payload. No installer or client code was executed.
+`client.exe` is 4,521,984 bytes with SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. This establishes byte identity between the embedded client and the historically analyzed client and resolves extraction/provenance issue #100. The extracted files remain outside Git. No installer or client code was executed.
 
 ## Installed-client decompilation and native cross-check
 
-The installed PE32 client's SHA-256 is `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. A fresh read-only Ghidra 11.4.3 processing pass ran `scripts/ghidra/QuestDecompile.java`; all 86 candidate routines completed. The final output is in ignored `dist/quest-ranged-readonly-export/`, including `ranged_attack_candidate.c`, `enable_battle_actions.c`, `main_method_slots.tsv`, and `summary.tsv`. The earlier import/export output remains separate at `dist/quest-ranged-export/`.
+The archived client's SHA-256 is `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`, matching the Ghidra program byte-for-byte. The existing read-only Ghidra 11.4.3 pass of `scripts/ghidra/QuestDecompile.java` completed all 86 candidates. Its private output includes `ranged_attack_candidate.c`, `enable_battle_actions.c`, `main_method_slots.tsv`, and `summary.tsv`; the archive hash verification now ties those findings to the committed installer payload.
 
 - Ghidra decompilation of `0x4DB100` shows the Throw (`0x42C190`) and Bowshot (`0x42C184`) branches compare level against three times the corresponding skill. The random-control failure stores zero in the damage local at `0x4DB2F6`.
 - Native instructions confirm the handler obtains a control through main-form vtable offset `0x5EC` at `0x4DB319`, invokes its setter at `0x8C` with false at `0x4DB331`, and checks the setter HRESULT. The control name and property name are not established by this export.
@@ -85,11 +86,11 @@ The client copy and all analysis output remain local; no client was launched and
 
 ## Issue 95 findings and follow-ups
 
-- [#100](https://github.com/willjasen/quest-rpg/issues/100): make extraction from the archived installer safe and reproducible; also relates to F07 provenance issue #26. The installed copy permits analysis but does not resolve archive extraction or prove payload equivalence.
+- [#100](https://github.com/willjasen/quest-rpg/issues/100): extraction and hash verification are complete on current `main`; the issue is closed. This also resolves the installer/client provenance gap relevant to F07 issue #26.
 - [#102](https://github.com/willjasen/quest-rpg/issues/102): native ranged miss/message cross-check completed from the hash-matched installed client.
 - [#103](https://github.com/willjasen/quest-rpg/issues/103): identify the `0x5EC`/`0x5F0` controls and `0x8C` property.
 - [#104](https://github.com/willjasen/quest-rpg/issues/104): observe control-miss outcomes in an isolated runtime if safely reproducible.
 
 ## Verification and final state
 
-Ghidra headless import and read-only decompilation of the installed client succeeded with 86/86 candidate routines complete; native disassembly cross-checks the control-miss overwrite and message branch. The archived installer CRC is valid, but extraction attempts still did not produce its embedded `client.exe`. No game runtime, protocol probe or tests were run. Ghidra projects, exports and logs are under ignored `dist/`; the source tree contains only documentation updates.
+The archived installer CRC is valid; the updated extractor decoded all 48 listed payloads, and the extracted `client.exe` hash matches the existing Ghidra program. The prior read-only Ghidra export completed 86/86 candidates, and native disassembly cross-checks the control-miss overwrite and message branch. Control/property identity remains open in #103, and runtime verification remains open in #104. No game runtime, protocol probe or tests were run. Extracted files are in a mode-700 temporary directory outside Git; Ghidra projects and exports remain in ignored `dist/`.
