@@ -16,7 +16,7 @@ The browser now has the verified Standard2 map behavior from the world-collision
 
 Native evidence also recovers raw restart coordinates `-2890, -3036`, but it does not establish a verified conversion to browser tile coordinates or a native spawn contract. The browser therefore retains its visually aligned provisional `(98, 101)` view and labels defeated-exit recovery explicitly provisional.
 
-The 180 ms browser step, alternating 550 ms combat pacing and JavaScript random branch remain browser adaptations. Native packet cadence measures network updates, not movement distance or frame cadence. It does not prove native movement-count or probe-frequency semantics.
+The 180 ms browser step, 550 ms combat presentation delay and JavaScript random branch remain browser adaptations. Native packet cadence measures network updates, not movement distance or frame cadence. It does not prove native movement-count or probe-frequency semantics.
 
 No bolas item state or normal/bolas encounter divisor has been implemented in the browser. Static evidence supports native divisors of 90 and 45, but the browser has no recovered bolas inventory or activation contract.
 

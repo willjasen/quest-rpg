@@ -10,7 +10,7 @@ Ported the normal-value subset of the [attack](2026-12-19-quest-attack-recovery.
 
 - Unarmed power `2.25 * DEX + 1.75 * STR`, scaled by capped current/max HP and floored. The Unarmed multiplier is one; equipment contributes zero. Preserve zero-to-one before the level/skill control check; compare its roll against three times the fixed skill.
 - Enemy HP scaling, DEF/3 mitigation capped at 95%, nearest/even conversion and minimum before sequential miss/Dodge/Parry checks. No second minimum after quarter-damage Parry. Defensive skills stay fixed: incomplete training callbacks are not simulated.
-- Original first-actor initiative condition, followed by the existing provisional alternating 550ms turn pacing. Native gauges and status-counter scheduling are not emulated.
+- Original first-actor initiative condition, followed by a cancelable logical gauge scheduler. Native gauge thresholds and status-counter scheduling are not emulated; the 550ms enemy-presentation delay remains provisional.
 - Conditional escape using the rounded single-precision DEX ratio and the cycling three-attempt counter. Failed escape gives the enemy a turn; Escape-key dismissal uses the same attempt and cannot bypass a pending enemy turn.
 - XP/gold formulas and one-time victory credit. Preserve the second reward use in the level comparison, a single level increment, unchanged cumulative XP, and assignment of five points.
 - Six allocation slots map to maximum HP, STR, DEF, DEX, INT and maximum MP. Add/remove controls enforce three per slot, refunds and a total of five. Movement, Escape and leaving are blocked until application; repeat submissions cannot apply stats again. Increasing maxima does not restore current HP/MP.
