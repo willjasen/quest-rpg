@@ -54,10 +54,32 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #asset-status li { margin: .25rem 0; }
 #asset-status [data-state="missing"] { color: #e5a49c; }
 #asset-status [data-state="ready"] { color: #b7d49f; }
-#map-controls { display: flex; gap: .4rem; width: fit-content; margin: .5rem auto 0; }
-#map-controls button { width: 3rem; background: #4a90e2; color: #fff; }
-#save-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin: .5rem 0; }
-#save-controls button { width: auto; }
+#game-controls {
+  position: relative;
+  min-height: 3rem;
+  margin-top: .5rem;
+}
+#map-controls {
+  display: flex;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  gap: .4rem;
+  width: fit-content;
+  transform: translate(-50%, -50%);
+}
+#map-controls button { width: 3rem; margin-top: 0; background: #4a90e2; color: #fff; }
+#save-controls {
+  display: flex;
+  position: absolute;
+  top: 50%;
+  right: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .5rem;
+  transform: translateY(-50%);
+}
+#save-controls button { width: auto; margin-top: 0; }
 #reset-save-home { width: auto; margin-top: .75rem; }
 .dialog-actions { display: flex; gap: .5rem; }
 .dialog-actions button { width: auto; }
