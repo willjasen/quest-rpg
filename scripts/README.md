@@ -13,3 +13,37 @@ The Quest server can also run in Docker Compose from the repository root. Compos
 
 See the [test index](tests/README.md) for automated checks, including the separate
 Playwright browser tests and their dependencies.
+
+## Bounded Armory recovery exporters
+
+These Ghidra Java scripts preserve the reusable tools from the [F07 recovery](../runbooks/2026-12-19-f07-armory-decompilation.md). They require a compatible Ghidra/JDK installation and an existing analyzed Beta 4.4.1 `client.exe` program with executable SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. Other programs and existing output directories are rejected. Use `-noanalysis -readOnly`; none of these scripts executes the client, changes its bytes or starts a network probe.
+
+| Script | Arguments after script name | Bounded scope and outputs |
+| --- | --- | --- |
+| [QuestArmoryFollowup.java](ghidra/QuestArmoryFollowup.java) | New private output directory | Six fixed item-detail, quantity and store-control functions; completed pseudocode plus summary, incoming/outgoing/global and indirect-call TSVs |
+| [QuestArmoryDispatch.java](ghidra/QuestArmoryDispatch.java) | New private output directory **and explicit selector** | Selected small functions; completed pseudocode, existing-instruction assembly, literal and reference TSVs |
+| [QuestSaleLiteralRefs.java](ghidra/QuestSaleLiteralRefs.java) | New private output directory | Six exact sale-command BSTRs (`31`, `31:`, `36`, `36:`, `37`, `37:`) within `0x414000` through `0x42FFFF`; literal-reference TSV and bounded assembly context at each instruction reference |
+
+Dispatch selectors:
+
+| Selector | Targets |
+| --- | --- |
+| `core` | Six purchase, neighboring and travelbag/player-store functions; **excludes** the large dispatcher and main event |
+| `edges` | Receive caller, travelbag/backpack loaders and offer-name helper |
+| `sales` | Three weapon/armor/flask sale-quote initiators |
+| `sale-ui` | Backpack picture renderer |
+| `completion` | UpdateScreenStats and startup stats |
+| `completion-items` | Two small callbacks; `0x486B70` has neutral label `numeric_progress_ui_486b70`, not an established equipment-refresh meaning |
+
+There is no default selector or whole-dispatch option. Missing/unknown selectors are rejected before creating output. Followup and Dispatch require exact existing function entries, enforce an 8,192-byte body limit, and allow at most 120 seconds per decompilation without retries. Followup records missing functions in `summary.tsv`; Dispatch stops on a missing function. Completion/error reports must be inspected even if the headless process exits normally.
+
+Example invocation from the repository root, using an existing private Ghidra project and a **new** directory outside Git:
+
+```sh
+/path/to/ghidra/support/analyzeHeadless /private/project-parent project-name \
+  -process client.exe -noanalysis -readOnly \
+  -scriptPath "$PWD/scripts/ghidra" \
+  -postScript QuestArmoryDispatch.java /private/new-armory-sales sales
+```
+
+For the six-target pass, replace the last line with `-postScript QuestArmoryFollowup.java /private/new-armory-followup`; for literal discovery use `-postScript QuestSaleLiteralRefs.java /private/new-sale-literals`. Choose a fresh output directory for every run. Keep generated C/assembly/TSV reports, original assets and client programs private and outside Git. Successful decompilation does not prove full VB6/COM semantics or authoritative transaction completion; cross-check assembly and retain unresolved findings.

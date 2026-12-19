@@ -63,6 +63,14 @@ All three issues link to parent [#26](https://github.com/willjasen/quest-rpg/iss
 
 Keep the browser Armory informational and trading unsupported until a provenance-backed stock/price source and the remaining transaction semantics are recovered, or the user explicitly approves an offline adaptation. Do not infer sale proceeds, server success from UI helpers, or exactly-once behavior from the outbound purchase request.
 
+## Preserving reusable recovery tools
+
+Saved the supporting session's reusable Java exporters on the dedicated F07 branch as `scripts/ghidra/QuestArmoryFollowup.java`, `QuestArmoryDispatch.java` and `QuestSaleLiteralRefs.java`. Generated decompilation/assembly reports, installed assets, configuration and paused Rust/WASM work were not copied.
+
+Dispatch now requires an explicit `core`, `edges`, `sales`, `sale-ui`, `completion` or `completion-items` selector; missing/unknown selectors fail before output creation. The old full dispatcher/main-event default is removed because those large decompilations timed out. Both function exporters retain exact-SHA and new-output-directory checks and now apply an 8,192-byte body cap to every target. The `0x486B70` label is corrected to neutral `numeric_progress_ui_486b70`.
+
+Dependencies, inputs, output formats, selectors and safe headless invocations are documented in [scripts/README.md](../scripts/README.md#bounded-armory-recovery-exporters). Always process the already-analyzed client with `-noanalysis -readOnly`, direct exports to a new private directory outside Git, and inspect completion/error summaries. Validation of the preserved scripts is pending in the supporting Ghidra session; do not equate earlier exporter results with validation of these saved revisions.
+
 ## Final state and remaining work
 
 The native client's purchase request, inbound stock/detail dispatch, general state replacement, sale-quote initiation and sale-acceptance packets are better understood, but Issue #26 is not implemented. Remaining priority is locating a provenance-backed catalog and establishing purchase/sale completion or control re-enabling. Authoritative prices, inventory-field meanings, complete sale outcomes, quantity/capacity policies, rollback and numeric edge cases remain unresolved. No client or repository source was modified during the reported decompilation passes.
