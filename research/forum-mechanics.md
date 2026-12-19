@@ -45,11 +45,41 @@ The local archive includes a June 2015 crawl and captures of earlier posts. A ca
 | --- | --- | --- |
 | Drop levels | One player reported more than 40 samples with drop item levels around 74.1–75% of monster level. Their samples did not show different drop levels from the same monster level. | Treat item level, equip requirement, rarity, and drop chance as separate fields. A level curve can support predictable progression while leaving rarity and stats variable. [Observed Formulas][obs] |
 | Mining and equipment upgrades | The release FAQ describes mining rocky tiles and taking rare gear to a blacksmith for jewel siphoning. Later players reported that upgrades could beat naturally dropped Super gear. A developer described rare level as a budget for exchanging stat bonuses, with item power accounted for separately. | Give both crafted upgrades and rare drops a role. Track the power from upgrades separately so their expected value can be balanced against finding new equipment. [5.0 FAQ][faq], [Make Supers Super Again][supers] |
-| Durability and recovery supplies | An early discussion says breaking equipment removed its HP and MP bonuses, which could make current resources appear full against their reduced maximum. Players also reported multi-use potion reserves and a bug that could empty equipped flasks on relog. | Define how current resources adjust when maximums change, surface equipment breaks clearly, and persist remaining potion capacity. [Item breaking][breaking], [Potion bug][potion] |
+| Durability and recovery supplies | The original reporter challenged the proposed HP cap explanation because the broken gear only boosted STR. The cause of the heal remains unresolved (posts 25782–25790). A separate player saw a potion retain 197 of 200 units after relogging, while others reported unexpected depletion after longer absences (28324–28339). | Define how current resources adjust when maximums change, surface equipment breaks clearly, and persist remaining potion capacity. [Item breaking][breaking], [Potion bug][potion] |
 | Boss rewards | Players described bosses dropping specific equipment, sometimes with both bonuses and penalties. First-kill XP and gold were suggested later. An earlier thread says a boss feature had been coded and tested and discusses binding, but its final binding rules are unclear. | Give bosses distinct rewards. Decide explicitly how a first clear differs from repeat clears and how boss gear compares with ordinary drops available at the same stage. [Bosses][bosses], [Boss drops][bossdrops] |
 | Respecs | The 2010 discussion describes an all-points skill reset and a separate stat reallocation service whose price declined weekly. Reported prices are examples from individual players. | Let players revise a build, with clear costs and predictable rules. Consider separately how frequently a player should be able to switch between combat and gathering roles. [Skill Reset Price][respec] |
 | PvP and corpses | Players discussed challenge auto-decline, tournaments, and the ability to recover one's own corpse while decline was enabled. Their discussion mixes descriptions of existing behavior with changes they wanted. | Define consent, safe areas, and corpse ownership before building incentives around PvP. [PK System][pvp] |
 | Group rewards | A proposed two-player party model split XP and gold according to level share and considered need/greed loot rolls. The discussion leaves proximity and final behavior open. | Prototype co-op reward sharing separately from solo progression. Check how the split feels when players have very different levels. [Grouping][group] |
+
+## What the follow-up posts clarify
+
+Post numbers below identify the specific replies within each linked page. Some links use the forum’s next or previous topic navigation because that is how the archive captured the page.
+
+### Encounters and recovery
+
+- **Critical hits.** In October 2008 a player reported taking 1, 1, 89, then 1 damage. Dlorak identified unintended monster critical hits and announced a fix. This makes that sequence poor evidence for normal damage variance. Another player compared fights at distances 8,500 and 10,000, suggesting that distance helped players gauge danger. The discussion supplies no distance formula. [Damage update, posts 30394, 30396 and 30423][crit]
+- **Meditation.** In October 2005 a new mage and an experienced player both described meditating after roughly four or five fights. The 2006 guide describes switching to cheaper spells to extend a trip. The fight count depends on the character and targets. It gives a measure of recovery frequency, while the time and amount restored remain unknown. [New player discussion, posts 5667 and 5722][meditate], [In-depth Mage Guide, post 10811][mage06]
+- **Death and the bank.** A 2009 troubleshooting reply suggested dying to a monster to return to town. Other players describe losing carried money, competing to recover corpses, and risking another death during recovery. They recommended banking gold. The archive leaves the amount lost, corpse lifetime and ownership window open. One participant reports a level 150 minimum to start or enter a tournament. [Blank screen, post 34187][respawn], [PK System, posts 34281 and 34317][pvp]
+
+**Design implication.** Track both fights per trip and time spent recovering. A player deciding to push farther needs to know what gold is at risk, where death will send them and how to retrieve lost resources. Distinguish exceptional damage in the combat log so a balance change can be diagnosed.
+
+### Equipment, crafting and rewards
+
+- **Repair service.** An October 2007 player experiment records fees, a queue count, pickup times and three returned items showing 100 durability. Later items appeared to share the second item's queue delay. Equipping recovered bonuses the inspection panel had omitted. The thread documents inconsistent timing and display behavior, leaving the intended service duration unresolved. [Repair items, post 24738][repair]
+- **Jeweling risk.** Dlorak confirmed in January 2009 that failed upgrades could destroy gear and explicitly rejected the idea that repairing an item improved the odds. The same discussion announced a Super drop rate of one in 90,000 for a future version. The capture does not confirm deployment or define an eligible roll. [Make Supers Super Again, posts 32353, 32364 and 32432][supers]
+- **Weapon comparison.** A change from 180 to 200 power adds 20 percentage points of STR. At fixed STR, that is about 11.1% more weapon damage before mitigation. A flat STR bonus can make the lower-power weapon preferable early on. Dlorak described this tradeoff explicitly. The percentage here is arithmetic based on the forum model. [Make Supers Super Again, posts 32420 and 32432][supers]
+- **Repeat boss rewards.** A 2009 leaderboard discussion describes obtaining the same ring repeatedly. Players report costs of 3,000 HP and 2,000 MP in exchange for 150 in each other stat. One reply says boss gear could neither be sold nor jeweled. Another thread describes selling a boss item to a shop. Possible differences between trading and vendor sales, or between items, remain unresolved. [Top 50 Lists, posts 36908–36917][rank], [Boss drops, post 36920][bossdrops]
+
+**Design implication.** Show how a weapon changes damage for the current character. Give upgrades explicit failure consequences. Decide separately whether an item can be traded, sold to a vendor, upgraded or equipped twice.
+
+### Progression outside combat
+
+- **Starting skills and discovery.** In August 2008 a player described choosing a starting race to obtain Shadow or Mining while skill discovery was broken. Other players reported needing a skill to appear in the tree before they could assign XP. This suggests separate steps for acquiring a skill and investing in it. The trigger for normal discovery remains uncertain. [New skills bug, posts 29893, 29902 and 30052][skills]
+- **Mining as advancement.** In December 2008 a high-level player described relying almost entirely on mining to level because ordinary battles had become impractical. That account connects resource gathering with character advancement. It gives no rate or XP formula. [Bosses, post 31588][bosses]
+- **Clans.** A November 2007 report describes a paid creation process, unique acronyms and a roster that supported adding and removing members. Jouser explicitly identifies version 4.4.7 as fixing the gold charge on a duplicate acronym. The reply leaves the other reported roster issues open. [Clan Building Bugs, posts 25575 and 25657][clan]
+- **Visible milestones.** Players describe titles based on level and a final title at 900 in 2010. Build-dependent titles and a new milestone at 1,000 were suggestions. A separate boss leaderboard listed the character level at victory, giving players a reason to attempt difficult encounters early. [Titles, post 35100][titles], [One Thousand, posts 38114 and 38117][thousand], [Top 50 Lists, post 36929][rank]
+
+**Design implication.** Compare gathering and fighting as ways to advance at several character levels. If one route dominates, check its rewards, resource costs and downtime. A low-level victory record rewards a different achievement from a high character level.
 
 ## Suggested design sequence
 
@@ -79,3 +109,12 @@ Open historical questions include the actual hit and initiative curves by versio
 [respec]: http://127.0.0.1:8080/forum/index.php/topic,3120.0.html
 [pvp]: http://127.0.0.1:8080/forum/index.php?topic=2816.msg34282
 [group]: http://127.0.0.1:8080/forum/index.php?topic=3120.0;prev_next=prev
+
+[crit]: http://127.0.0.1:8080/forum/index.php?topic=2360.0
+[meditate]: http://127.0.0.1:8080/forum/index.php?topic=1654.0;prev_next=prev
+[respawn]: http://127.0.0.1:8080/forum/index.php?topic=2799.msg34288
+[repair]: http://127.0.0.1:8080/forum/index.php?topic=1647.0;prev_next=prev
+[rank]: http://127.0.0.1:8080/forum/index.php/topic,3071.0/prev_next,next.html
+[clan]: http://127.0.0.1:8080/forum/index.php?topic=1794.msg25740
+[titles]: http://127.0.0.1:8080/forum/index.php/topic,2919.0.html
+[thousand]: http://127.0.0.1:8080/forum/index.php/topic,3185.0.html
