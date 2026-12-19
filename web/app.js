@@ -633,6 +633,7 @@ function updateEncounterButton() {
 }
 
 function showEncounterError(message) {
+  cancelBattleScheduler();
   clearTimeout(encounterTimer);
   encounterTimer = null;
   clearTimeout(battleTurnTimer);
@@ -653,6 +654,7 @@ function requestEncounter() {
   if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
       locationDialog.open || !encountersReady() ||
       (playMode === "solo" && !soloEncounterTerrainReady())) return;
+  cancelBattleScheduler();
   clearMovementInput();
   battlePhase = "requesting";
   monsterHealth = null;
@@ -862,10 +864,12 @@ function closeEncounter() {
     attemptFlee();
     return;
   }
+  let dismissedEnemyTurn = false;
   if (battlePhase === "enemy-turn") {
     cancelBattleScheduler();
     battlePhase = "fled";
     encounterStatus.textContent = "Battle dismissed. Pending enemy turn canceled.";
+    dismissedEnemyTurn = true;
   } else {
     cancelBattleScheduler();
   }
@@ -881,7 +885,7 @@ function closeEncounter() {
     encounterStatus.textContent = soloCharacter ?
       "Recovered at the provisional starting view; HP and MP restored." :
       "Recovered at the starting view; local HP restored.";
-  } else if (battlePhase === "active" || battlePhase === "fled") {
+  } else if (!dismissedEnemyTurn && (battlePhase === "active" || battlePhase === "fled")) {
     encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
   } else if (battlePhase === "victory") {
     encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local and unsaved.`;

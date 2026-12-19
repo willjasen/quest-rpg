@@ -16,7 +16,8 @@ Issue #23 called for a nonblocking browser phase/gauge state, canceled battle ha
 - Kept initiative-based initial ownership.
 - Moved player/enemy controls behind the active phase and disabled repeated input immediately.
 - Added visibility handling that cancels the enemy presentation timeout while hidden and reschedules it on resume.
-- Added dismissal handling that cancels pending enemy turns and closes the battle dialog.
+- Added dismissal handling that cancels pending enemy turns and preserves the canceled-turn status.
+- Added scheduler cancellation at encounter entry and encounter-error setup boundaries.
 - Kept native elapsed pacing separate from the provisional 550ms browser presentation delay.
 - Updated the browser battle description, project status and roadmap language.
 
@@ -29,7 +30,8 @@ Run the focused browser combat test and the complete browser suite:
 .venv/bin/python -m unittest discover -s web/tests -v
 ```
 
-The focused combat test and all 12 movement/encounter Playwright tests passed.
+The focused combat test and all 13 movement/encounter Playwright tests passed after the
+post-rebase cancellation-lifecycle update.
 
 Fresh Ghidra 12.2 headless verification also completed against the installed Beta 4.4.1
 `client.exe` (SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`).

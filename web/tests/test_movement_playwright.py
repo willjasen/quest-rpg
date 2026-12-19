@@ -271,6 +271,8 @@ class SoloMovementTests(unittest.TestCase):
 
         self.page.keyboard.press("Escape")
         expect(self.page.locator("#encounter")).not_to_be_visible()
+        expect(self.page.locator("#encounter-status")).to_contain_text(
+            "Pending enemy turn canceled")
         self.page.wait_for_timeout(650)
         expect(self.page.locator("#battle-log")).not_to_contain_text(
             "The Slime hits you")
