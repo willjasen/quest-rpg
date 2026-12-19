@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Wayback Machine Downloader with Docker](2026-12-19-wayback-machine-downloader-docker.md) — Run a digest-pinned archived-site downloader and keep its output local and ignored by Git.
 - [Slow movement in CrossOver](2026-11-13-quest-slow-movement.md) — Diagnose slow movement and compare the bottle display settings.
 - [Run Quest server with Docker Compose](2026-11-13-docker-compose-server.md) — Build and run the local Quest server with persistent SQLite storage and loopback-only host publication by default.
 - [Codex worktree and pull request workflow](2026-11-13-codex-worktree-pr-workflow.md) — Define Codex's isolated-branch, commit, push, and reviewable pull request workflow.
