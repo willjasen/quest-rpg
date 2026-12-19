@@ -229,6 +229,21 @@ class SoloMovementTests(unittest.TestCase):
         self.assertTrue(position["attributionOnRight"])
         self.assertEqual(len(set(colors.values())), 4, colors)
 
+    def test_reset_saved_game_control_is_below_and_right_of_map(self):
+        position = self.page.evaluate("""() => {
+          const map = document.querySelector("#map").getBoundingClientRect();
+          const controls = document.querySelector("#save-controls").getBoundingClientRect();
+          const reset = document.querySelector("#reset-save").getBoundingClientRect();
+          return {
+            belowMap: controls.top >= map.bottom,
+            alignedRight: Math.abs(reset.right - map.right) <= 2,
+            rightAligned: getComputedStyle(document.querySelector("#save-controls")).justifyContent
+          };
+        }""")
+        self.assertTrue(position["belowMap"])
+        self.assertTrue(position["alignedRight"], position)
+        self.assertEqual(position["rightAligned"], "flex-end")
+
     def test_about_hover_overview_and_dismissal(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
@@ -560,6 +575,14 @@ class SoloMovementTests(unittest.TestCase):
         self.assertIsNotNone(world)
         self.assertAlmostEqual(header["x"], world["x"], delta=1)
         self.assertAlmostEqual(header["width"], world["width"], delta=1)
+
+    def test_character_stats_groups_use_available_width_compactly(self):
+        for width, expected_columns in ((1280, 3), (768, 2), (375, 1)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                columns = self.page.locator("#stats").evaluate(
+                    "(element) => getComputedStyle(element).gridTemplateColumns.split(' ').length")
+                self.assertEqual(columns, expected_columns)
 
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()

@@ -1,6 +1,9 @@
 # Runbooks
 
+- [Reload controls main sync](2026-12-19-reload-controls-main-sync.md) — Merge compact stats and reset-control layout into the reload visibility branch.
 - [Saved-game reload controls flash](2026-12-19-reload-controls-flash.md) — Hide homepage controls until startup resolves without changing their normal placement.
+- [Condensed game header main sync](2026-12-19-condense-header-main-sync.md) — Merge the saved-game loading update into the compact character-stats branch and retain the animation wait in its Playwright test.
+- [Compact character stats above the game](2026-12-19-compact-character-stats.md) — Arrange resource, attribute and skill groups in responsive columns to reduce the space above the Llirrem map.
 - [Remove redundant solo load control](2026-12-19-remove-redundant-solo-load-control.md) — Remove the always-visible load button while preserving autosave, automatic resume and reset.
 - [Character stats autosave main sync](2026-12-19-character-stats-autosave-main-sync.md) — Merge automatic save controls into the character-stats branch and retain both runbook histories.
 - [Character stats main sync](2026-12-19-character-stats-main-sync.md) — Merge the latest browser-test fixes into the character-stats PR without rewriting history.
