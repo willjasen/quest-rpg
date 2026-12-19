@@ -83,8 +83,51 @@
     </div>
     <section id="world" class="panel" hidden>
       <h2>Welcome, <span id="character"></span></h2>
-      <p id="stats"></p>
-      <p id="skill-progress"></p>
+      <section id="stats" class="character-stats" aria-label="Character statistics">
+        <section class="stat-group" aria-labelledby="resource-stats-heading">
+          <h3 id="resource-stats-heading">Resources</h3>
+          <dl class="stat-grid">
+            <div class="stat-card"><dt>Level</dt><dd id="stat-level"></dd></div>
+            <div class="stat-card">
+              <dt>HP</dt>
+              <dd><span id="stat-hp-value"></span><progress id="stat-hp-bar" aria-label="Hit points"></progress></dd>
+            </div>
+            <div class="stat-card">
+              <dt>MP</dt>
+              <dd><span id="stat-mp-value"></span><progress id="stat-mp-bar" aria-label="Mana points"></progress></dd>
+            </div>
+            <div class="stat-card"><dt>XP</dt><dd id="stat-xp"></dd></div>
+            <div class="stat-card"><dt>Gold</dt><dd id="stat-gold"></dd></div>
+          </dl>
+        </section>
+        <section class="stat-group" aria-labelledby="attribute-stats-heading">
+          <h3 id="attribute-stats-heading">Attributes</h3>
+          <dl class="stat-grid attribute-grid">
+            <div class="stat-card"><dt>STR</dt><dd id="stat-strength"></dd></div>
+            <div class="stat-card"><dt>DEF</dt><dd id="stat-defense"></dd></div>
+            <div class="stat-card"><dt>DEX</dt><dd id="stat-dexterity"></dd></div>
+            <div class="stat-card"><dt>INT</dt><dd id="stat-intelligence"></dd></div>
+          </dl>
+        </section>
+        <section id="skill-progress" class="stat-group" aria-labelledby="skill-stats-heading">
+          <h3 id="skill-stats-heading">Skills</h3>
+          <dl class="stat-grid skill-grid">
+            <div class="stat-card">
+              <dt>Unarmed</dt>
+              <dd><span id="skill-unarmed-value"></span><progress id="skill-unarmed-bar" aria-label="Unarmed skill progress"></progress><span id="skill-unarmed-progress"></span></dd>
+            </div>
+            <div class="stat-card">
+              <dt>Dodge</dt>
+              <dd><span id="skill-dodge-value"></span><progress id="skill-dodge-bar" aria-label="Dodge skill progress"></progress><span id="skill-dodge-progress"></span></dd>
+            </div>
+            <div class="stat-card">
+              <dt>Parry</dt>
+              <dd><span id="skill-parry-value"></span><progress id="skill-parry-bar" aria-label="Parry skill progress"></progress><span id="skill-parry-progress"></span></dd>
+            </div>
+          </dl>
+        </section>
+        <p id="stats-fallback" hidden></p>
+      </section>
       <h3>Llirrem</h3>
       <p id="map-status" role="status">Loading the local map...</p>
       <p id="sprite-status" role="status"></p>

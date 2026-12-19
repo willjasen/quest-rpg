@@ -604,19 +604,20 @@ class SoloMovementTests(unittest.TestCase):
         self.page.reload()
         expect(self.page.locator("#stat-allocation")).to_be_visible()
         expect(self.page.locator("#allocation-points")).to_contain_text("4 points remaining")
-        expect(self.page.locator("#stats")).to_have_text(stats)
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats)
         for _ in range(2):
             self.page.get_by_role("button", name="Add STR point").click()
             self.page.get_by_role("button", name="Add DEF point").click()
         self.page.get_by_role("button", name="Apply five points").click()
         stats = self.page.locator("#stats").inner_text()
         self.page.reload()
-        expect(self.page.locator("#stats")).to_have_text(stats)
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats)
         expect(self.page.locator("#stat-allocation")).to_be_hidden()
         self.page.get_by_role("button", name="Leave Area").click()
         self.page.reload()
         expect(self.page.locator("#world")).to_be_visible()
-        expect(self.page.locator("#stats")).to_have_text(stats)
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats)
 
     def test_corrupt_save_is_preserved_and_cannot_start_new_game(self):
         self.page.evaluate("localStorage.setItem('quest-solo-save-v1', '{broken')")
@@ -797,10 +798,35 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
     def test_solo_starter_and_slime_use_documented_fixture_values(self):
-        expect(self.page.locator("#stats")).to_contain_text(
-            "Level 1 | HP: 23 / 23 | MP: 0 / 23")
-        expect(self.page.locator("#stats")).to_contain_text(
-            "STR 1 DEF 1 DEX 1 INT 1")
+        expect(self.page.get_by_role("heading", name="Resources")).to_be_visible()
+        expect(self.page.get_by_role("heading", name="Attributes")).to_be_visible()
+        expect(self.page.get_by_role("heading", name="Skills")).to_be_visible()
+        expect(self.page.locator("#stat-level")).to_have_text("1")
+        expect(self.page.locator("#stat-hp-value")).to_have_text("23 / 23")
+        expect(self.page.locator("#stat-mp-value")).to_have_text("0 / 23")
+        self.assertEqual(
+            self.page.locator("#stat-hp-bar").evaluate("(bar) => [bar.value, bar.max]"),
+            [23, 23])
+        self.assertEqual(
+            self.page.locator("#stat-mp-bar").evaluate("(bar) => [bar.value, bar.max]"),
+            [0, 23])
+        expect(self.page.locator("#stat-xp")).to_have_text("0 / 32")
+        expect(self.page.locator("#stat-gold")).to_have_text("0")
+        for attribute in ("strength", "defense", "dexterity", "intelligence"):
+            expect(self.page.locator(f"#stat-{attribute}")).to_have_text("1")
+        expect(self.page.locator("#skill-unarmed-value")).to_have_text("1.0")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("0 / 18.0")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("0 / 18.0")
+
+        self.page.set_viewport_size({"width": 320, "height": 720})
+        layout = self.page.evaluate("""() => ({
+          noHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth,
+          allCardsFit: [...document.querySelectorAll(".stat-card")].every((card) =>
+            card.getBoundingClientRect().left >= 0 &&
+            card.getBoundingClientRect().right <= innerWidth)
+        })""")
+        self.assertTrue(layout["noHorizontalOverflow"], layout)
+        self.assertTrue(layout["allCardsFit"], layout)
         self.move_to_encounter_terrain()
         self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
@@ -847,8 +873,13 @@ class SoloMovementTests(unittest.TestCase):
                 expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
         expect(self.page.locator("#battle-message")).to_contain_text("Slime defeated")
-        expect(self.page.locator("#stats")).to_contain_text("XP: 3 / 32")
-        expect(self.page.locator("#stats")).to_contain_text("Gold: 3")
+        expect(self.page.locator("#stat-xp")).to_have_text("3 / 32")
+        expect(self.page.locator("#stat-gold")).to_have_text("3")
+        hp = self.page.evaluate("playerHealth.current")
+        expect(self.page.locator("#stat-hp-value")).to_have_text(f"{hp} / 23")
+        self.assertEqual(
+            self.page.locator("#stat-hp-bar").evaluate("(bar) => [bar.value, bar.max]"),
+            [hp, 23])
 
     def test_unsupported_solo_enemy_is_reported_without_slime_fallback(self):
         self.restart_with_app_transform(
@@ -922,7 +953,7 @@ class SoloMovementTests(unittest.TestCase):
             expect(self.page.get_by_role("button", name="Sell", exact=True)).to_be_disabled()
         expect(self.page.get_by_label("Quantity", exact=True)).to_be_disabled()
         self.page.keyboard.press("ArrowRight")
-        expect(self.page.locator("#stats")).to_have_text(stats_before)
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats_before)
 
         self.page.get_by_role("button", name="Return to map").click()
         self.assert_position("96, 101", "safe terrain")
@@ -938,7 +969,7 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move right").click()
         expect(self.page.locator("#location-name")).to_have_text("Mining")
         expect(self.page.locator("#armory")).to_be_hidden()
-        expect(self.page.locator("#stats")).to_have_text(stats_before)
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats_before)
 
     def test_chest_tiles_do_not_expose_actions_in_region_four(self):
         self.page.get_by_role("button", name="Move left").click()
@@ -988,10 +1019,10 @@ class SoloMovementTests(unittest.TestCase):
                 self.page.get_by_role("button", name="Flee").click()
                 expect(self.page.locator("#encounter")).not_to_be_visible()
 
-        expect(self.page.locator("#skill-progress")).to_contain_text(
-            "Dodge 0.4 (26/27.7)")
-        expect(self.page.locator("#skill-progress")).to_contain_text(
-            "Parry 0.2 (20/22.5)")
+        expect(self.page.locator("#skill-dodge-value")).to_have_text("0.4")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("26 / 27.7")
+        expect(self.page.locator("#skill-parry-value")).to_have_text("0.2")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("20 / 22.5")
         log = self.page.locator("#battle-log").inner_text()
         self.assertLess(log.index("Dodge skill increased to 0.2"),
                         log.index("You dodge the Slime's attack."))
@@ -999,10 +1030,10 @@ class SoloMovementTests(unittest.TestCase):
 
         self.page.reload()
         expect(self.page.locator("#world")).to_be_visible()
-        expect(self.page.locator("#skill-progress")).to_contain_text(
-            "Dodge 0.4 (26/27.7)")
-        expect(self.page.locator("#skill-progress")).to_contain_text(
-            "Parry 0.2 (20/22.5)")
+        expect(self.page.locator("#skill-dodge-value")).to_have_text("0.4")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("26 / 27.7")
+        expect(self.page.locator("#skill-parry-value")).to_have_text("0.2")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("20 / 22.5")
 
     def test_legacy_solo_save_defaults_missing_skill_counters(self):
         saved = self.page.evaluate("""() => {
@@ -1014,8 +1045,12 @@ class SoloMovementTests(unittest.TestCase):
         self.assertIsNone(saved)
         self.page.reload()
         expect(self.page.locator("#world")).to_be_visible()
-        expect(self.page.locator("#skill-progress")).to_have_text(
-            "Skills: Unarmed 1.0 (0/48.0) | Dodge 0.0 (0/18.0) | Parry 0.0 (0/18.0)")
+        expect(self.page.locator("#skill-unarmed-value")).to_have_text("1.0")
+        expect(self.page.locator("#skill-unarmed-progress")).to_have_text("0 / 48.0")
+        expect(self.page.locator("#skill-dodge-value")).to_have_text("0.0")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("0 / 18.0")
+        expect(self.page.locator("#skill-parry-value")).to_have_text("0.0")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("0 / 18.0")
 
 
 if __name__ == "__main__":
