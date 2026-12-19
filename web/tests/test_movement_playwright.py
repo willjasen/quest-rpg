@@ -787,13 +787,15 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("97, 101", "safe terrain")
 
     def test_reset_save_requires_confirmation_and_returns_to_landing(self):
-        self.page.get_by_role("button", name="Reset saved game").click()
+        reset_button = self.page.get_by_role("button", name="reset game")
+        expect(reset_button).to_have_css("background-color", "rgb(200, 74, 74)")
+        reset_button.click()
         dialog = self.page.get_by_role("dialog", name="Reset saved game?")
         expect(dialog).to_be_visible()
         dialog.get_by_role("button", name="Cancel").click()
         expect(dialog).to_be_hidden()
-        self.page.get_by_role("button", name="Reset saved game").click()
-        dialog.get_by_role("button", name="Reset saved game").click()
+        self.page.get_by_role("button", name="reset game").click()
+        dialog.get_by_role("button", name="reset game").click()
         expect(self.page.locator("#play-modes")).to_be_visible()
         self.assertIsNone(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"))
 
