@@ -1,5 +1,6 @@
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #141a1a; color: #e7e5d8; }
 body { margin: 0; }
+.restoring-save main > header, .restoring-save #startup-status { display: none; }
 main {
   box-sizing: border-box;
   min-height: 100vh;
@@ -88,6 +89,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 }
 #save-controls button { width: auto; margin-top: 0; }
 #reset-save-home { width: auto; margin-top: .75rem; }
+#reset-save,
+#reset-save-home,
+#confirm-reset-save {
+  background: #c84a4a;
+  color: #fff;
+}
 .dialog-actions { display: flex; gap: .5rem; }
 .dialog-actions button { width: auto; }
 dialog { box-sizing: border-box; width: min(90vw, 600px); max-height: 90vh; overflow-y: auto; background: #232e2d; color: #e7e5d8; border: 1px solid #d3b86f; border-radius: .4rem; padding: 1.25rem; }
