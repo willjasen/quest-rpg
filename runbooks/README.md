@@ -87,5 +87,6 @@
 - [Quest world entry and first encounter](2026-11-13-quest-world-entry.md) — Load Llirrem and the player sprite after sign-in, install the archived Monster Pack, and verify a local Slime encounter.
 - [Quest protocol playthrough](2026-11-13-quest-protocol-playthrough.md) — Correlate LoopHero's local Quest traffic with movement and static receive handlers; document command meanings and unresolved payload fields.
 - [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and follow the encounter-return refresh clue without guessing a protocol reply.
+- [Issue 14 loading-state evidence boundary](2026-12-19-issue-14-loading-state.md) — Preserve the unresolved corpse-list protocol boundary and prevent guessed loading-label replies.
 - [Save local Quest battle progress](2026-11-13-quest-battle-saves.md) — Trace character updates, persist supported stats and mastery, and recover the visible stats from the pre-upgrade session.
 - [F07 archived installer provenance](2026-12-19-f07-installer-provenance.md) — Recheck archived-client extraction, directly decompile installed-client stock routines, and distinguish their provenance.
