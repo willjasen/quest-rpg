@@ -33,6 +33,7 @@
         <label>Character name <input name="nickname" maxlength="20" value="Quester" required></label>
         <button type="submit">Play solo</button>
       </form>
+      <button id="reset-save-home" type="button" hidden>Reset saved game</button>
     </section>
     <div class="forum-link">
       <div id="about-control" class="info-control">
@@ -87,6 +88,11 @@
       <h3>Llirrem</h3>
       <p id="map-status" role="status">Loading the local map...</p>
       <p id="sprite-status" role="status"></p>
+      <div id="save-controls" aria-label="Solo save controls">
+        <button id="save-now" type="button">Save now</button>
+        <button id="load-save" type="button">Load saved game</button>
+        <button id="reset-save" type="button">Reset saved game</button>
+      </div>
       <section id="asset-status" aria-labelledby="asset-status-heading">
         <h3 id="asset-status-heading">Asset status</h3>
         <ul>
@@ -122,6 +128,14 @@
       <form method="dialog">
         <button type="submit">Close</button>
       </form>
+    </dialog>
+    <dialog id="reset-save-dialog" aria-labelledby="reset-save-title">
+      <h2 id="reset-save-title">Reset saved game?</h2>
+      <p>This permanently removes the browser-local solo save. Current unsaved progress cannot be recovered.</p>
+      <div class="dialog-actions">
+        <button id="confirm-reset-save" type="button">Reset saved game</button>
+        <button id="cancel-reset-save" type="button">Cancel</button>
+      </div>
     </dialog>
     <dialog id="solo-location" aria-labelledby="location-name">
       <h2 id="location-name"></h2>

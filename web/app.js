@@ -214,8 +214,28 @@ function readSoloSave() {
   } catch (error) {
     saveError("Could not read the solo save. It may be damaged, incompatible, or browser storage may be unavailable; it has not been replaced.");
     document.querySelector("#solo-play button").disabled = true;
+    document.querySelector("#reset-save-home").hidden = false;
     return null;
   }
+}
+
+function openResetSaveDialog() {
+  document.querySelector("#reset-save-dialog").showModal();
+}
+
+function resetSoloSave() {
+  try {
+    localStorage.removeItem(saveKey);
+  } catch (error) {
+    saveError("Could not reset the solo save. The browser did not remove the saved data.");
+    document.querySelector("#reset-save-dialog").close();
+    return;
+  }
+  lastSave = null;
+  savingEnabled = true;
+  document.querySelector("#reset-save-home").hidden = true;
+  document.querySelector("#reset-save-dialog").close();
+  location.reload();
 }
 
 window.addEventListener("storage", (event) => {
@@ -1295,6 +1315,26 @@ function restoreBattle(battle) {
   updateEncounterButton();
   if (battlePhase === "enemy-turn") startEnemyTurn();
 }
+
+document.querySelector("#save-now").addEventListener("click", () => {
+  saveSolo();
+});
+
+document.querySelector("#load-save").addEventListener("click", () => {
+  const saved = readSoloSave();
+  if (!saved) {
+    document.querySelector("#save-status").textContent = "No valid solo save is available to load.";
+    return;
+  }
+  location.reload();
+});
+
+document.querySelector("#reset-save").addEventListener("click", openResetSaveDialog);
+document.querySelector("#reset-save-home").addEventListener("click", openResetSaveDialog);
+document.querySelector("#confirm-reset-save").addEventListener("click", resetSoloSave);
+document.querySelector("#cancel-reset-save").addEventListener("click", () => {
+  document.querySelector("#reset-save-dialog").close();
+});
 
 const existingSave = readSoloSave();
 if (existingSave) void startSolo(existingSave);
