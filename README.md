@@ -64,6 +64,8 @@ The web gateway can serve the saved forum at `/forum/` from the same port. Pass 
 
 The browser homepage includes descriptive title and social metadata, a canonical GitHub Pages URL, and public `robots.txt` and `sitemap.xml` files. The static packaging script includes these SEO files. See [the SEO maintenance guidance](AGENTS.md) before changing public metadata or hosting URLs.
 
+Netlify is not configured or verified. The current static package needs Quest graphics and a locally captured forum archive that are excluded from Git, and the repository does not establish permission to redistribute them publicly. Resolve the [authorized build-input requirement](https://github.com/willjasen/quest-rpg/issues/106) and [Netlify site/hostname setup](https://github.com/willjasen/quest-rpg/issues/105) before deploying or changing the canonical URL. See the [deployment readiness record](runbooks/2026-12-19-netlify-deployment-readiness.md).
+
 #### Solo play
 
 The homepage opens `/forum/` in a new tab. The route works through the gateway with `--forum-dir` or in a static package built with `--forum-dir`.
