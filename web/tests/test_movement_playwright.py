@@ -837,6 +837,19 @@ class SoloMovementTests(unittest.TestCase):
         self.assertTrue(bounds["centered"], bounds)
         self.assertEqual(bounds["colors"], ["rgb(74, 144, 226)"] * 4, bounds)
 
+    def test_map_click_and_keyboard_focus_do_not_show_outline(self):
+        map_canvas = self.page.locator("#map")
+        map_canvas.click()
+        expect(map_canvas).to_be_focused()
+        self.assertEqual(
+            map_canvas.evaluate("element => getComputedStyle(element).outlineStyle"),
+            "none")
+        self.page.keyboard.press("Tab")
+        map_canvas.focus()
+        self.assertEqual(
+            map_canvas.evaluate("element => getComputedStyle(element).outlineStyle"),
+            "none")
+
     def test_automatic_save_restores_the_saved_position_after_reload(self):
         expect(self.page.get_by_role("button", name="Save now")).to_have_count(0)
         expect(self.page.get_by_role("button", name="Load saved game")).to_have_count(0)
