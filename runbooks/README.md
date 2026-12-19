@@ -24,6 +24,7 @@
 - [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.
 - [F03 character and enemy data](2026-12-19-f03-character-enemy-data.md) - Define stable, validated fixture records and supported encounter selection boundaries.
+- [F03 decompilation evidence](2026-12-19-f03-decompilation-evidence.md) — Record character-record and encounter-handler findings from the 69-routine client decompilation and distinguish them from unresolved server data.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
 - [F02 location transitions](2026-12-19-f02-location-transitions.md) — Record verified destination panels, browser transition state, explicit unresolved entrances and the native exit-coordinate boundary.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.

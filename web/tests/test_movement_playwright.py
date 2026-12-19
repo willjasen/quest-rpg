@@ -245,7 +245,7 @@ class SoloMovementTests(unittest.TestCase):
 
     def test_solo_starter_and_slime_use_documented_fixture_values(self):
         expect(self.page.locator("#stats")).to_contain_text(
-            "Level 1 | HP: 23 / 23 | MP: 0 / 0")
+            "Level 1 | HP: 23 / 23 | MP: 0 / 23")
         expect(self.page.locator("#stats")).to_contain_text(
             "STR 1 DEF 1 DEX 1 INT 1")
         self.move_to_encounter_terrain()
@@ -254,7 +254,7 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#monster-name")).to_have_text("Slime")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 5 / 5")
         expect(self.page.locator("#battle-rules")).to_contain_text(
-            "Starter HP 23/MP 0")
+            "Starter HP 23/23, MP 0/23")
         expect(self.page.locator("#battle-rules")).to_contain_text(
             "Slime HP 5/power 1")
 
