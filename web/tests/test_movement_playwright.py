@@ -32,6 +32,8 @@ def synthetic_map():
         (98, 101): 146,  # Town grass, the provisional browser starting point.
         (97, 101): 4,    # Safe paving.
         (99, 101): 5,    # Encounter-eligible grass.
+        (100, 101): 249, # Recovered Mining entrance.
+        (97, 100): 23,   # Entrance action with an unresolved destination.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
     }.items():
@@ -156,6 +158,66 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("99, 101", "encounter terrain")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+
+    def test_verified_entrance_pauses_play_and_returns_to_entrance(self):
+        self.page.evaluate("window.testRandomValue = 0.99")
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("99, 101", "encounter terrain")
+        random_calls_before_entry = self.page.evaluate("window.testRandomCalls")
+
+        self.page.get_by_role("button", name="Move right").click()
+        location = self.page.locator("#solo-location")
+        expect(location).to_be_visible()
+        expect(self.page.locator("#location-name")).to_have_text("Mining")
+        expect(self.page.locator("#location-position")).to_have_text(
+            "Destination: The Mines. Browser return position: 100, 101.")
+        expect(self.page.locator("#location-transition")).to_have_text(
+            "Transition open: movement and encounters are paused.")
+        expect(self.page.locator("#find-encounter")).to_be_disabled()
+        self.assertEqual(
+            self.page.evaluate("window.testRandomCalls"), random_calls_before_entry)
+
+        self.page.keyboard.press("ArrowLeft")
+        self.page.locator("#enter-location").evaluate("(button) => button.click()")
+        expect(location).to_be_visible()
+        expect(self.page.locator("#location-name")).to_have_text("Mining")
+        self.assertEqual(
+            self.page.evaluate("window.testRandomCalls"), random_calls_before_entry)
+
+        self.page.get_by_role("button", name="Return to map").click()
+        expect(location).not_to_be_visible()
+        self.assert_position("100, 101", "safe terrain")
+
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("99, 101", "encounter terrain")
+        self.assertEqual(
+            self.page.evaluate("window.testRandomCalls"), random_calls_before_entry + 1)
+
+    def test_unresolved_entrance_requires_manual_action_and_escape_returns(self):
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        self.page.get_by_role("button", name="Move up").click()
+        self.assert_position("97, 100", "safe terrain")
+        expect(self.page.locator("#solo-location")).not_to_be_visible()
+        expect(self.page.locator("#enter-location")).to_be_enabled()
+        expect(self.page.locator("#enter-location")).to_have_text("Open Building entrance")
+
+        self.page.get_by_role("button", name="Open Building entrance").click()
+        location = self.page.locator("#solo-location")
+        expect(location).to_be_visible()
+        expect(self.page.locator("#location-name")).to_have_text("Building entrance")
+        expect(self.page.locator("#location-position")).to_have_text(
+            "Destination: Unsupported destination. Browser return position: 97, 100.")
+        expect(self.page.locator("#location-transition")).to_have_text(
+            "Transition unavailable: destination unresolved.")
+        expect(self.page.locator("#find-encounter")).to_be_disabled()
+
+        self.page.keyboard.press("Escape")
+        expect(location).not_to_be_visible()
+        self.assert_position("97, 100", "safe terrain")
+
+        self.page.get_by_role("button", name="Move down").click()
+        self.assert_position("97, 101", "safe terrain")
 
 
 if __name__ == "__main__":
