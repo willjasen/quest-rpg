@@ -1293,6 +1293,7 @@ const existingSave = readSoloSave();
 function finishStartup() {
   document.querySelector("#startup-status").hidden = true;
   document.querySelector("#play-modes").hidden = !document.querySelector("#world").hidden;
+  document.querySelector(".forum-link").hidden = false;
 }
 if (existingSave) {
   void startSolo(existingSave).finally(finishStartup);

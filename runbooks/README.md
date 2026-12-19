@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Saved-game reload controls flash](2026-12-19-reload-controls-flash.md) — Hide homepage controls until startup resolves without changing their normal placement.
 - [Remove redundant solo load control](2026-12-19-remove-redundant-solo-load-control.md) — Remove the always-visible load button while preserving autosave, automatic resume and reset.
 - [Character stats autosave main sync](2026-12-19-character-stats-autosave-main-sync.md) — Merge automatic save controls into the character-stats branch and retain both runbook histories.
 - [Character stats main sync](2026-12-19-character-stats-main-sync.md) — Merge the latest browser-test fixes into the character-stats PR without rewriting history.
