@@ -4,6 +4,8 @@
 
 The implementation boundary is recorded in [F01 world movement and town-safety recovery](../../runbooks/2026-12-19-f01-world-movement-recovery.md).
 
+Issue #79's [cadence investigation](../../runbooks/2026-12-19-movement-cadence-investigation.md) distinguishes the native timer's serialized 20 ms interval and four-probe loop initialization from actual callback delivery and movement-count lifetime. Those remain unverified. Static evidence places an RNG draw after an unblocked probe and before encounter-terrain membership, but the browser still rolls once per completed eligible tile. That browser order and its 180 ms animation are adaptations, not native parity.
+
 ## Existing behavior and evidence
 
 [World collision recovery](../../runbooks/2026-12-19-world-collision-recovery.md) establishes Standard2 blocking and encounter membership. Both movement inputs reject blocked destinations. Town grass 146 is safe. Native movement/probe entries are `0x4B6DC0` and `0x4B6FB0`; their slots were subsequently resolved in [service recovery](../../runbooks/2026-12-19-building-services-recovery.md).
