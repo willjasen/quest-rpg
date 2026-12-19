@@ -20,8 +20,17 @@ shasum -a 256 archive/quest/quest-beta-4.4.1-full-installer.exe
 python3 scripts/extract_legacy_nsis.py archive/quest/quest-beta-4.4.1-full-installer.exe
 ```
 
-The NSIS CRC32 checks out, but the extractor reports a DEFLATE decoding failure for `client.exe`; this alone does not establish a truncated archive. Extracted game binaries, assets and analysis output remain outside Git. The archive is excluded from Docker build context. The installer was not executed.
+The NSIS CRC32 checks out. Extract `client.exe` and verify it with:
+
+```sh
+python3 scripts/extract_legacy_nsis.py \
+  archive/quest/quest-beta-4.4.1-full-installer.exe \
+  --apply --output-dir /private/quest-4.4.1
+shasum -a 256 /private/quest-4.4.1/client.exe
+```
+
+The payload should be 4,521,984 bytes with SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. Keep extracted binaries and analysis output outside Git. The archive is excluded from Docker build context. The installer was not executed.
 
 ## Rights and final state
 
-Quest and its assets belong to their respective rights holders, not the repository owner. Materials are included for research, education and preservation; inclusion and those purposes do not grant a license or redistribution permission. The downloaded file's size and SHA-256 match the earlier recorded original. Future recovery of the client payload remains unresolved.
+Quest and its assets belong to their respective rights holders, not the repository owner. Materials are included for research, education and preservation; inclusion and those purposes do not grant a license or redistribution permission. The downloaded file's size and SHA-256 match the earlier recorded original. The client payload is now reproducibly recoverable through the repository extractor.
