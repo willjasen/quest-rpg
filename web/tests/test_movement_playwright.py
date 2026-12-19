@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import threading
 import unittest
+import urllib.request
 import zlib
 
 from playwright.sync_api import expect, sync_playwright
@@ -122,6 +123,34 @@ class SoloMovementTests(unittest.TestCase):
             "href", "/forum/")
         expect(link).to_have_attribute("target", "_blank")
 
+    def test_homepage_seo_metadata_and_public_files(self):
+        expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
+        expect(self.page.locator('meta[name="description"]')).to_have_attribute(
+            "content",
+            "Explore a browser-native solo prototype of Quest RPG, with Llirrem movement, local encounters and recovered combat rules.")
+        expect(self.page.locator('link[rel="canonical"]')).to_have_attribute(
+            "href", "https://willjasen.github.io/quest-rpg/")
+        expect(self.page.locator('meta[property="og:type"]')).to_have_attribute(
+            "content", "website")
+        expect(self.page.locator('meta[property="og:url"]')).to_have_attribute(
+            "content", "https://willjasen.github.io/quest-rpg/")
+        expect(self.page.locator('meta[name="twitter:card"]')).to_have_attribute(
+            "content", "summary")
+
+        base = f"http://127.0.0.1:{self.server.server_port}"
+        with urllib.request.urlopen(f"{base}/robots.txt") as response:
+            robots = response.read().decode("utf-8")
+        self.assertIn("Allow /", robots)
+        self.assertIn(
+            "Sitemap: https://willjasen.github.io/quest-rpg/sitemap.xml",
+            robots)
+
+        with urllib.request.urlopen(f"{base}/sitemap.xml") as response:
+            sitemap = response.read().decode("utf-8")
+        self.assertIn(
+            "<loc>https://willjasen.github.io/quest-rpg/</loc>",
+            sitemap)
+
     def test_homepage_is_solo_only(self):
         self.page.reload()
         expect(self.page.locator("#play-modes")).to_be_visible()
@@ -162,6 +191,25 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_no_battle()
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
         expect(self.page.locator("#find-encounter")).to_be_disabled()
+
+    def test_map_edges_reject_keyboard_and_button_without_encounters(self):
+        for x, y, key, button in (
+            (0, 101, "ArrowLeft", "Move left"),
+            (179, 101, "ArrowRight", "Move right"),
+            (98, 0, "ArrowUp", "Move up"),
+            (98, 179, "ArrowDown", "Move down"),
+        ):
+            self.page.evaluate("""([x, y]) => {
+                mapX = x; mapY = y; viewX = x; viewY = y;
+                drawMap(); updateEncounterButton();
+            }""", [x, y])
+            self.page.evaluate("window.testRandomCalls = 0; window.testRandomValue = 0")
+            self.page.keyboard.press(key)
+            self.page.get_by_role("button", name=button).click()
+            self.page.wait_for_timeout(400)
+            self.assert_position(f"{x}, {y}", "safe terrain")
+            self.assert_no_battle()
+            self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
 
     def test_safe_and_eligible_terrain_and_manual_encounter(self):
         self.page.get_by_role("button", name="Move left").click()
