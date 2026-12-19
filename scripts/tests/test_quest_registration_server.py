@@ -117,6 +117,20 @@ class RegistrationTests(unittest.TestCase):
 
         self.assertEqual(sock.replies, [])
 
+    def test_corpselist_request_is_recognized_without_a_guessed_reply(self):
+        server = SimpleNamespace(
+            characters=self.store,
+            add_chat_client=lambda client: None,
+            remove_chat_client=lambda client: None,
+        )
+        sock = FakeSocket([])
+        handler = RegistrationHandler(sock, ("127.0.0.1", 12345), server)
+        handler.character = ("LocalHero", "Male", "Elf")
+
+        handler.dispatch("corpselist")
+
+        self.assertEqual(sock.replies, [])
+
     def test_progress_survives_database_reopen_and_reconnect(self):
         self.store.create("LocalHero", "Male", "Elf")
         self.store.set_password("LocalHero", "local123")
