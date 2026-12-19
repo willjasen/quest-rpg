@@ -20,6 +20,6 @@ Reproduce the exact-hash export with a new private output directory using the co
 
 ## Verification and remaining work
 
-All 84 candidates completed in the read-only Ghidra export with no failures, and exporter validation confirmed the documented executable SHA-256. Bounded `objdump` output confirmed the two dimension assignments. No Quest app was run. No browser movement or transition behavior was changed because the conversion evidence remains incomplete.
+The branch includes the latest fetched `origin/main` at `5a70b51`; its `docs/README.md` conflict was resolved by retaining the updated combat-scheduler status and the current 84-candidate count. The final read-only export after that merge completed all 84 candidates with no failures, and exporter validation confirmed the documented executable SHA-256. Bounded `objdump` output confirmed the two dimension assignments. No Quest app was run. No browser movement or transition behavior was changed because the conversion evidence remains incomplete.
 
 Trace every effective `pbDoubleBuffer` dimension/scale write and the form-event dispatch lifecycle, then verify conversion rounding, map origin and one-based native indexing against the browser's zero-based map. Keep recovered native raw exit coordinates separate until these conditions support a reproducible mapping. Chest storage and destination semantics remain out of scope until their native data flow is recovered.
