@@ -14,60 +14,207 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Quest RPG - Browser Solo Prototype">
   <meta name="twitter:description" content="Explore Llirrem and play local Slime encounters in a browser-native solo Quest RPG prototype.">
+  <script>
+    try {
+      if (localStorage.getItem("quest-solo-save-v1") !== null) {
+        document.documentElement.classList.add("restoring-save");
+      }
+    } catch (error) {
+      // The app reports storage errors when it starts.
+    }
+  </script>
   <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <script src="./app.js" defer onerror="document.documentElement.classList.remove('restoring-save'); document.querySelector('#startup-status').textContent = 'Could not load the game. Reload to try again.'"></script>
 </head>
 <body>
   <main>
     <header>
       <p class="eyebrow">Quest RPG</p>
-      <h1>Local web prototype</h1>
-      <p>Browser-native solo Quest prototype.</p>
-      <p><a href="/forum/" target="_blank" rel="noopener">Forum Archive</a></p>
-      <p id="status" role="status">Ready to play solo.</p>
+      <div id="status" role="status"></div>
+      <p id="save-status" role="status"></p>
     </header>
-    <section id="play-modes" class="panel">
+    <p id="startup-status" role="status">Checking for a saved game...</p>
+    <noscript>JavaScript is required to play Quest RPG.</noscript>
+    <section id="play-modes" class="panel" hidden>
       <h2>Solo play</h2>
       <p>No Quest server, account, or password required. The web app loads its bundled assets
-        automatically. Combat, XP, gold and level-up allocations are session-only and reset on reload.</p>
+        automatically. Solo progress is saved in this browser when storage is available.</p>
       <form id="solo-play">
-        <label>Character name <input name="nickname" maxlength="20" value="SoloHero" required></label>
+        <label>Character name <input name="nickname" maxlength="20" value="Quester" required></label>
         <button type="submit">Play solo</button>
       </form>
+      <button id="reset-save-home" type="button" hidden>reset game</button>
     </section>
+    <details id="monster-gallery" class="panel">
+      <summary>Monster portrait gallery</summary>
+      <p>Browse the 144 portraits from the original Quest Monster Pack, grouped by level.
+        Solo encounters currently use the supported Slime record only.</p>
+      <p id="monster-gallery-status" role="status">Loading portraits…</p>
+      <div id="monster-gallery-grid"></div>
+    </details>
+    <details id="client-art-gallery" class="panel">
+      <summary>Other Quest client artwork</summary>
+      <p>Browse 20 scene, interface and decorative images preserved in the Quest installer.
+        These are artwork previews; the original screens and interactions are not implemented.</p>
+      <p id="client-art-gallery-status" role="status">Loading artwork…</p>
+      <div id="client-art-gallery-grid" class="monster-gallery-grid"></div>
+    </details>
+    <div class="forum-link" hidden>
+      <div id="about-control" class="info-control">
+        <button id="about" type="button" aria-expanded="false" aria-controls="about-panel">
+          About
+        </button>
+        <section id="about-panel" class="info-panel" aria-labelledby="about-title" hidden>
+          <h2 id="about-title">About Quest RPG</h2>
+          <p>An unofficial browser-native solo prototype for researching and preserving
+            the historical Quest game.</p>
+          <p>Explore Llirrem, fight local Slime encounters and earn XP and gold.
+            No Quest server, account or password is required. Supported solo progress
+            is saved in this browser when storage is available, not across devices.</p>
+          <p>This is a work in progress, not a complete recreation of the original game.
+            Some rules are recovered from the client; others remain provisional.
+            Inventory, equipment, trading and spells are not implemented.</p>
+          <p>Solo play requires the bundled game assets. Forum Archive opens preserved
+            community pages in a new tab; Attribution explains credits and original rights.</p>
+          <button id="close-about" type="button">Close about</button>
+        </section>
+      </div>
+      <button id="forum-archive" type="button">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M4 1.5h8.5V10H11V4.2L3.6 11.6l-1.1-1.1L9.9 3H4v-1.5ZM1.5 5H3v1.5H3v6h8V10H13v4H1.5V5Z"/>
+        </svg>
+        <span>Forum Archive</span>
+      </button>
+      <div id="attribution-control" class="info-control">
+        <button id="attribution" type="button" aria-expanded="false" aria-controls="attribution-panel">
+          Attribution
+        </button>
+        <section id="attribution-panel" class="info-panel" aria-labelledby="attribution-title" hidden>
+          <h2 id="attribution-title">Attribution &amp; credits</h2>
+          <p>Credit for the original Quest game belongs to its original authors, developers
+            and contributors, including the creators of its artwork, music and other assets.</p>
+          <p>Archived forum posts belong to their respective authors. Thanks to the Quest
+            community and the Internet Archive's Wayback Machine for preserving this history.</p>
+          <p>This is an unofficial, independent research, education and preservation project.
+            It is not affiliated with or endorsed by the original creators.</p>
+          <p><strong>I do not own the rights to Quest or its original assets.</strong>
+            All original rights remain with their respective rights holders. Attribution
+            does not grant a license or permission to redistribute these materials.</p>
+          <button id="close-attribution" type="button">Close credits</button>
+        </section>
+      </div>
+    </div>
     <section id="world" class="panel" hidden>
       <h2>Welcome, <span id="character"></span></h2>
-      <p id="motd">Loading local world data...</p>
-      <p id="stats"></p>
-      <h3>Llirrem</h3>
-      <p id="map-status" role="status">Loading the local map...</p>
+      <section id="stats" class="character-stats" aria-label="Character statistics">
+        <section class="stat-group" aria-labelledby="resource-stats-heading">
+          <h3 id="resource-stats-heading">Resources</h3>
+          <dl class="stat-grid">
+            <div class="stat-card"><dt>Level</dt><dd id="stat-level"></dd></div>
+            <div class="stat-card">
+              <dt>HP</dt>
+              <dd><span id="stat-hp-value"></span><progress id="stat-hp-bar" aria-label="Hit points"></progress></dd>
+            </div>
+            <div class="stat-card">
+              <dt>MP</dt>
+              <dd><span id="stat-mp-value"></span><progress id="stat-mp-bar" aria-label="Mana points"></progress></dd>
+            </div>
+            <div class="stat-card"><dt>XP</dt><dd id="stat-xp"></dd></div>
+            <div class="stat-card"><dt>Gold</dt><dd id="stat-gold"></dd></div>
+          </dl>
+        </section>
+        <section class="stat-group" aria-labelledby="attribute-stats-heading">
+          <h3 id="attribute-stats-heading">Attributes</h3>
+          <dl class="stat-grid attribute-grid">
+            <div class="stat-card"><dt>STR</dt><dd id="stat-strength"></dd></div>
+            <div class="stat-card"><dt>DEF</dt><dd id="stat-defense"></dd></div>
+            <div class="stat-card"><dt>DEX</dt><dd id="stat-dexterity"></dd></div>
+            <div class="stat-card"><dt>INT</dt><dd id="stat-intelligence"></dd></div>
+          </dl>
+        </section>
+        <section id="skill-progress" class="stat-group" aria-labelledby="skill-stats-heading">
+          <h3 id="skill-stats-heading">Skills</h3>
+          <dl class="stat-grid skill-grid">
+            <div class="stat-card">
+              <dt>Unarmed</dt>
+              <dd><span id="skill-unarmed-value"></span><progress id="skill-unarmed-bar" aria-label="Unarmed skill progress"></progress><span id="skill-unarmed-progress"></span></dd>
+            </div>
+            <div class="stat-card">
+              <dt>Dodge</dt>
+              <dd><span id="skill-dodge-value"></span><progress id="skill-dodge-bar" aria-label="Dodge skill progress"></progress><span id="skill-dodge-progress"></span></dd>
+            </div>
+            <div class="stat-card">
+              <dt>Parry</dt>
+              <dd><span id="skill-parry-value"></span><progress id="skill-parry-bar" aria-label="Parry skill progress"></progress><span id="skill-parry-progress"></span></dd>
+            </div>
+          </dl>
+        </section>
+        <p id="stats-fallback" hidden></p>
+      </section>
       <p id="sprite-status" role="status"></p>
       <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
-      <div id="map-controls" hidden aria-label="Map controls">
-        <button type="button" data-direction="up" aria-label="Move up">↑</button>
-        <button type="button" data-direction="left" aria-label="Move left">←</button>
-        <button type="button" data-direction="down" aria-label="Move down">↓</button>
-        <button type="button" data-direction="right" aria-label="Move right">→</button>
+      <div id="game-controls">
+        <div id="save-controls" aria-label="Solo save controls">
+          <button id="reset-save" type="button">reset game</button>
+        </div>
+        <div id="map-controls" hidden aria-label="Map controls">
+          <button type="button" data-direction="up" aria-label="Move up">↑</button>
+          <button type="button" data-direction="left" aria-label="Move left">←</button>
+          <button type="button" data-direction="down" aria-label="Move down">↓</button>
+          <button type="button" data-direction="right" aria-label="Move right">→</button>
+        </div>
       </div>
-      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, and movement is local and unsaved.</p>
       <div id="location-entry" hidden>
-        <h3>Location entrance</h3>
+        <h3>Location or tile action</h3>
         <button id="enter-location" type="button">Open location</button>
-        <p>Recovered entrances open named panels or an explicit unresolved-building panel. Movement and encounters pause until return.</p>
-      </div>
-      <div id="encounter-area">
-        <h3>Local encounter</h3>
-        <p>Solo battles start only on encounter-eligible terrain, not town grass or paving.
-          Find encounter is available on that terrain too.</p>
-        <button id="find-encounter" type="button" disabled>Find encounter</button>
-        <p id="encounter-status" role="status">Waiting for character HP...</p>
+        <p>Known entrances open named panels. Movement and encounters pause until return.</p>
       </div>
     </section>
+    <dialog id="map-error" aria-labelledby="map-error-title" aria-describedby="map-error-message">
+      <h2 id="map-error-title">Unable to start solo play</h2>
+      <p id="map-error-message"></p>
+      <form method="dialog">
+        <button type="submit">Close</button>
+      </form>
+    </dialog>
+    <dialog id="reset-save-dialog" aria-labelledby="reset-save-title">
+      <h2 id="reset-save-title">Reset saved game?</h2>
+      <p>This permanently removes the browser-local solo save. Current unsaved progress cannot be recovered.</p>
+      <div class="dialog-actions">
+        <button id="confirm-reset-save" type="button">reset game</button>
+        <button id="cancel-reset-save" type="button">Cancel</button>
+      </div>
+    </dialog>
     <dialog id="solo-location" aria-labelledby="location-name">
       <h2 id="location-name"></h2>
       <p id="location-position"></p>
       <p id="location-description"></p>
       <p id="location-transition"></p>
+      <section id="armory" hidden aria-labelledby="armory-heading">
+        <h3 id="armory-heading">Armory categories</h3>
+        <p>Categories are recovered from the native stock loader. The original server supplies
+          items and prices; no supported solo catalog is available yet.</p>
+        <label>Stock category
+          <select id="armory-category" aria-describedby="armory-stock-status">
+            <option value="armor">Armor</option>
+            <option value="bows">Bows</option>
+            <option value="staves">Staves</option>
+            <option value="swordsaxes">Swords and axes</option>
+            <option value="bluntweapons">Blunt weapons</option>
+            <option value="claws">Claws</option>
+            <option value="daggers">Daggers</option>
+            <option value="spears">Spears</option>
+            <option value="thrownweapons">Thrown weapons</option>
+            <option value="potions">Potions</option>
+          </select>
+        </label>
+        <p id="armory-stock-status" role="status"></p>
+        <label>Quantity <input type="number" value="1" disabled></label>
+        <button type="button" disabled>Buy</button>
+        <button type="button" disabled>Sell</button>
+        <p>Buying and selling are unavailable until stock, prices and transaction outcomes are
+          supported. No inventory changes or gold charges are made.</p>
+      </section>
       <p>No gold, stats or inventory are changed by this panel. Native interior/exit behavior is not claimed where unrecovered.</p>
       <button id="leave-location" type="button">Return to map</button>
     </dialog>
@@ -90,6 +237,7 @@
         </div>
       </div>
       <p id="battle-message" role="status"></p>
+      <p id="battle-save-status" role="status"></p>
       <div id="battle-log" role="log" aria-label="Battle history"></div>
       <form id="stat-allocation" hidden>
         <h3>Level-up allocation</h3>

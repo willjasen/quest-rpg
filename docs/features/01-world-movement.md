@@ -4,11 +4,15 @@
 
 The implementation boundary is recorded in [F01 world movement and town-safety recovery](../../runbooks/2026-12-19-f01-world-movement-recovery.md).
 
-Issue #79's [cadence investigation](../../runbooks/2026-12-19-movement-cadence-investigation.md) distinguishes the native timer's serialized 20 ms interval and four-probe loop initialization from actual callback delivery and movement-count lifetime. Those remain unverified. Static evidence places an RNG draw after an unblocked probe and before encounter-terrain membership, but the browser still rolls once per completed eligible tile. That browser order and its 180 ms animation are adaptations, not native parity.
+Fresh [native movement decompilation](../../runbooks/2026-12-19-f01-native-movement-decompilation.md) identifies 32-unit tile dimensions, a four-iteration movement count at location-exit initialization, and the probe's row-major index calculation. Native code draws on every unblocked probe before checking encounter eligibility, while the browser draws only on eligible tiles. The user chose native ordering as the target once probe cadence is recovered. The movement caller is a `Timer3` event with a [20 ms design-time interval](../../runbooks/2026-12-19-f01-timer-interval.md); its [direct references](../../runbooks/2026-12-19-f01-timer-runtime.md) enable and disable it. [Input tracing](../../runbooks/2026-12-19-f01-movement-input-gates.md) identifies separate key polls and a trade-control visibility gate. The probe reads PictureBox [Width and Height](../../runbooks/2026-12-19-f01-buffer-properties.md), not ScaleWidth and ScaleHeight; [form activation](../../runbooks/2026-12-19-f01-form-activation.md) sets both. Actual getter values, indirect overrides, callback timing and browser coordinate conversion remain unresolved.
 
 ## Existing behavior and evidence
 
 [World collision recovery](../../runbooks/2026-12-19-world-collision-recovery.md) establishes Standard2 blocking and encounter membership. Both movement inputs reject blocked destinations. Town grass 146 is safe. Native movement/probe entries are `0x4B6DC0` and `0x4B6FB0`; their slots were subsequently resolved in [service recovery](../../runbooks/2026-12-19-building-services-recovery.md).
+
+## Coordinate and numeric contract
+
+[Issue 80 coordinate contract](../../runbooks/2026-12-19-issue-80-coordinate-contract.md) records the native symbolic probe formula, 32-unit initialized dimensions, signed 16-bit `__vbaFpI2` conversion and per-map row-major indexing. Width and Height are PictureBox getters, but their runtime values and unit scaling are unverified. The browser currently uses zero-based integer tile indices and rejects out-of-range and blocked steps before animation. No verified conversion maps native raw X/Y to browser tiles, so the `(98,101)` browser start remains provisional.
 
 ## Objective and scope
 
@@ -17,7 +21,7 @@ Replace provisional raw-to-tile conversion and movement/encounter cadence with d
 ## Dependencies and unresolved decisions
 
 - No prior feature is needed to research this. Share coordinate and numeric-width contracts with F04 and F02.
-- Raw coordinates, spawn conversion, movement count, bolas behavior and non-Standard2 tables still need recovery. Town-distance display does not by itself prove encounter suppression.
+- Raw-to-browser conversion, callback timing, full movement-count lifecycle, bolas activation and non-Standard2 tables still need recovery. Town-distance display does not by itself prove encounter suppression. Implement native unblocked-probe RNG ordering only with a recovered probe cadence.
 
 ## Implementation plan
 
@@ -29,6 +33,6 @@ Replace provisional raw-to-tile conversion and movement/encounter cadence with d
 ## Acceptance criteria
 
 - Blocked input never changes position or starts an encounter; keyboard and buttons agree.
-- Encounter draws occur only at the documented eligible, unblocked probe boundary.
+- Encounters occur only on eligible, unblocked probes; random draws follow the recovered native order once probe cadence is established.
 - Town safety claims match recovered rules, not artwork or an arbitrary coordinate box.
 - Map edges, coordinates and movement cadence have an evidence-backed specification usable by F02 and F17.

@@ -208,7 +208,11 @@ public class QuestDecompile extends GhidraScript {
         int conversionsFound = 0;
         while (imports.hasNext()) {
             Function imported = imports.next();
-            if (imported.getName().equals("Ordinal_593")) {
+            ghidra.program.model.symbol.ExternalLocation externalLocation =
+                currentProgram.getExternalManager().getExternalLocation(imported.getSymbol());
+            if (imported.getName().equals("Ordinal_593") ||
+                    externalLocation != null &&
+                    "Ordinal_593".equals(externalLocation.getOriginalImportedName())) {
                 randomImportFound = true;
                 imported.setCallingConvention("__stdcall");
                 imported.setReturnType(FloatDataType.dataType, SourceType.USER_DEFINED);
@@ -279,10 +283,26 @@ public class QuestDecompile extends GhidraScript {
             "battle_exit_choice_candidate", "world_position_update",
             "world_tile_triggers", "world_movement_probe",
             "world_blocked_tile", "world_encounter_tile", "world_map_setup",
-            "world_location_state_candidate", "world_location_exit",
+            "world_location_state_candidate", "world_location_exit", "world_form_activate",
+            "movement_key_state",
             "armory_service", "mining_service", "witch_service", "clan_log_service",
             "mining_entry", "mining_panel", "witch_change_success",
-            "witch_available_sprites", "store_stock", "witch_exit", "witch_change_request"
+            "witch_available_sprites", "store_stock", "witch_exit", "witch_change_request",
+            "world_skill_menu_cycle", "world_actor_overlay_candidate",
+            "chest_control_setup", "chest_equip_event", "chest_put_event",
+            "chest_equip_helper", "chest_take_event", "chest_list_event_a", "chest_list_event_b",
+            "equipment_aggregate_caller", "character_stat_refresh_candidate",
+            "equipment_name_consumer", "equipment_action_caller_a",
+            "equipment_action_caller_b", "equipment_action_caller_c",
+            "pending_flag_writer_candidate_a", "pending_flag_writer_candidate_b",
+            "pending_flag_writer_candidate_c", "pending_flag_writer_candidate_d",
+            "pending_flag_writer_candidate_e", "unequip_action_caller_a",
+            "unequip_action_caller_b", "unequip_action_caller_c",
+            "unequip_action_caller_d", "unequip_action_caller_e",
+            "main_form_event_slot_10", "main_form_event_slot_12",
+            "main_form_event_slot_11", "main_form_event_slot_17",
+            "main_form_event_slot_9", "main_form_event_slot_7",
+            "main_form_event_slot_8"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -302,10 +322,16 @@ public class QuestDecompile extends GhidraScript {
             0x4de880L, 0x4df4f0L, 0x467e70L, 0x478fa0L,
             0x4dc4c0L, 0x4e63b0L, 0x4cd180L,
             0x4b6dc0L, 0x4b7480L, 0x4b6fb0L, 0x4cbec0L, 0x4cbf40L, 0x4b4270L,
-            0x4c1740L, 0x4b31e0L,
+            0x4c1740L, 0x4b31e0L, 0x4b1f00L, 0x467e30L,
             0x4ac0f0L, 0x4ac560L, 0x4ac570L, 0x4ae2a0L,
             0x4e5110L, 0x49b2c0L, 0x4ad890L, 0x4adae0L, 0x4ae6e0L, 0x4ad660L,
-            0x49b920L
+            0x49b920L, 0x49aa00L, 0x4c11a0L,
+            0x486770L, 0x495260L, 0x495410L, 0x45f180L, 0x495590L, 0x4b9bd0L, 0x4b9c40L,
+            0x4959b0L, 0x4527a0L, 0x45f690L,
+            0x495010L, 0x4bd4c0L, 0x4ccaa0L,
+            0x46c3c0L, 0x49a6d0L, 0x4ecbb0L, 0x4ecf70L, 0x460290L,
+            0x4b8450L, 0x4b8610L, 0x4b8e50L, 0x4b9770L, 0x4bac20L,
+            0x4b1f00L, 0x4b2630L, 0x4b2720L, 0x4b27b0L, 0x4b3fb0L, 0x4b40a0L, 0x4b4110L
         };
         // These assembly-confirmed compact routines have no analyzed function boundaries.
         for (long entry : new long[]{0x4cbec0L, 0x4cbf40L, 0x4ac560L}) {
@@ -344,6 +370,9 @@ public class QuestDecompile extends GhidraScript {
                     0x4ef420L, 0x4ef830L, 0x4ef7bcL, 0x4ef840L,
                     0x4ef0b0L, 0x4ef124L, 0x4ef128L, 0x4ef430L, 0x4ef434L, 0x4ef854L,
                     0x4ef848L, 0x4ef31cL, 0x4ef31eL, 0x4ef320L, 0x4ef322L,
+                    0x4ef318L, 0x4ef43cL, 0x4ef440L, 0x4ef452L, 0x4ef458L,
+                    0x4ef460L, 0x4ef464L, 0x4ef476L, 0x4ef47cL, 0x4ef484L,
+                    0x4ef488L, 0x4ef49aL, 0x4ef4a0L, 0x4ef0a2L,
                     0x4ef7b7L, 0x4ef0e8L, 0x4ef0fcL, 0x4ef25cL, 0x4ef264L, 0x4ef268L,
                     0x415f74L, 0x41fa5cL, 0x42c384L, 0x41d864L, 0x41d8e4L,
                     0x42ba78L, 0x41e3c0L, 0x42a3f0L, 0x4ef870L, 0x4ef6f6L}) {

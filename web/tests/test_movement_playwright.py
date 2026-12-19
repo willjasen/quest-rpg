@@ -1,10 +1,11 @@
-"""Exercise solo movement and encounters with synthetic, non-Quest assets."""
+"""Exercise solo play with bundled assets and movement with synthetic assets."""
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import struct
 import threading
+import time
 import unittest
 import urllib.request
 import zlib
@@ -34,9 +35,11 @@ def synthetic_map():
         (97, 101): 4,    # Safe paving.
         (99, 101): 5,    # Encounter-eligible grass.
         (100, 101): 249, # Recovered Mining entrance.
-        (97, 100): 23,   # Entrance action with an unresolved destination.
+        (97, 100): 23,   # Chest-related native tile action.
+        (96, 100): 33,   # Second tile with the same chest-related action.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
+        (96, 101): 119, # Recovered Armory entrance.
     }.items():
         offset = (y * width + x) * 3
         records[offset:offset + 3] = bytes((0, tile, 0))
@@ -48,6 +51,64 @@ def synthetic_map():
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
+
+
+class BundledAssetTests(unittest.TestCase):
+    def test_static_site_loads_bundled_game_assets(self):
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(QuietHandler, directory=str(WEB_DIR)))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            expect(page.locator("#monster-gallery-status")).to_have_text(
+                "144 monster portraits available.")
+            page.locator("#monster-gallery summary").click()
+            expect(page.locator("#monster-gallery-grid figure")).to_have_count(144)
+            self.assertTrue(page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("#monster-gallery-grid img")];
+                const results = await Promise.all(images.map(async (image) => {
+                    image.loading = "eager";
+                    try {
+                        await image.decode();
+                        return image.naturalWidth > 0 && image.naturalHeight > 0;
+                    } catch (error) {
+                        return false;
+                    }
+                }));
+                return results.length === 144 && results.every(Boolean);
+            }"""))
+            page.locator("#client-art-gallery summary").click()
+            expect(page.locator("#client-art-gallery-status")).to_have_text(
+                "20 additional client images available.")
+            expect(page.locator("#client-art-gallery-grid figure")).to_have_count(20)
+            self.assertTrue(page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("#client-art-gallery-grid img")];
+                const results = await Promise.all(images.map(async (image) => {
+                    image.loading = "eager";
+                    try {
+                        await image.decode();
+                        return image.naturalWidth > 0 && image.naturalHeight > 0;
+                    } catch (error) {
+                        return false;
+                    }
+                }));
+                return results.length === 20 && results.every(Boolean);
+            }"""))
+            page.get_by_role("button", name="Play solo").click()
+            expect(page.locator("#world")).to_be_visible()
+            self.assertTrue(page.evaluate("""async () => {
+                const image = new Image();
+                image.src = "./game-assets/slime.jpg";
+                await image.decode();
+                return image.naturalWidth > 0 && image.naturalHeight > 0;
+            }"""))
+            browser.close()
 
 
 class SoloMovementTests(unittest.TestCase):
@@ -76,10 +137,12 @@ class SoloMovementTests(unittest.TestCase):
         self.addCleanup(self.context.close)
         self.context.add_init_script("""
             window.testRandomValue = 0.99;
+            window.testRandomValues = [];
             window.testRandomCalls = 0;
             Math.random = () => {
                 window.testRandomCalls++;
-                return window.testRandomValue;
+                return window.testRandomValues.length ?
+                    window.testRandomValues.shift() : window.testRandomValue;
             };
         """)
 
@@ -112,15 +175,356 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(self.sockets, [])
 
     def assert_position(self, position, terrain):
-        expect(self.page.locator("#map-status")).to_have_text(
-            f"Exploring Llirrem: {position} - {terrain}")
+        x, y = (int(value) for value in position.split(", "))
+        self.page.wait_for_function(
+            "([x, y]) => mapX === x && mapY === y && walking === null",
+            arg=[x, y])
+        actual_terrain = self.page.evaluate(
+            "soloEncounterTerrainReady() ? 'encounter terrain' : 'safe terrain'")
+        self.assertEqual(actual_terrain, terrain)
+
+    def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        map_url = "**/game-assets/llirrem.qmp"
+        self.page.route(map_url, lambda route: route.fulfill(status=404, body=""))
+        play = self.page.get_by_role("button", name="Play solo")
+        play.click()
+
+        popup = self.page.get_by_role("dialog", name="Unable to start solo play")
+        expect(popup).to_be_visible()
+        expect(popup.locator("#map-error-message")).to_have_text(
+            "Could not load Llirrem: Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.")
+        expect(self.page.locator("#status")).to_be_empty()
+        close = popup.get_by_role("button", name="Close")
+        expect(close).to_be_focused()
+        close.click()
+        expect(popup).to_be_hidden()
+        expect(play).to_be_focused()
+
+        play.click()
+        expect(popup).to_be_visible()
+        self.page.keyboard.press("Escape")
+        expect(popup).to_be_hidden()
+
+        self.page.unroute(map_url)
+        play.click()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("98, 101", "safe terrain")
+
+    def test_missing_character_artwork_is_reported_without_stopping_play(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        self.page.route(
+            "**/game-assets/sprites.bmp",
+            lambda route: route.fulfill(status=404, body=""))
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#sprite-status")).to_contain_text(
+            "Character artwork is unavailable")
+        self.assert_position("98, 101", "safe terrain")
+
+    def test_missing_enemy_portrait_keeps_battle_controls_available(self):
+        self.page.route(
+            "**/game-assets/slime.jpg",
+            lambda route: route.fulfill(status=404, body=""))
+        self.move_to_encounter_terrain()
+        self.page.evaluate("requestEncounter()")
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#monster-image")).to_be_hidden()
+        expect(self.page.get_by_role("button", name="Attack")).to_be_enabled()
+        expect(self.page.get_by_role("button", name="Flee")).to_be_enabled()
 
     def test_homepage_links_to_forum_archive(self):
-        link = self.page.get_by_role("link", name="Forum Archive", exact=True)
-        expect(link).to_be_visible()
-        expect(link).to_have_attribute(
-            "href", "/forum/")
-        expect(link).to_have_attribute("target", "_blank")
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="Forum Archive", exact=True)
+        expect(button).to_be_visible()
+        panel = self.page.locator("#play-modes")
+        expect(panel).to_be_visible()
+        position = self.page.evaluate("""() => {
+          const panel = document.querySelector("#play-modes").getBoundingClientRect();
+          const button = document.querySelector("#forum-archive").getBoundingClientRect();
+          const links = document.querySelector(".forum-link").getBoundingClientRect();
+          const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          const about = document.querySelector("#about").getBoundingClientRect();
+          return {
+            belowPanel: button.top >= panel.bottom,
+            centered: Math.abs((links.left + links.width / 2) - (window.innerWidth / 2)) < 2,
+            aboutOnLeft: about.right <= button.left &&
+                Math.abs(about.top - button.top) < 2,
+            attributionOnRight: attribution.left >= button.right &&
+                Math.abs(attribution.top - button.top) < 2
+          };
+        }""")
+        colors = self.page.evaluate("""() => ({
+          forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
+          play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor,
+          about: getComputedStyle(document.querySelector("#about")).backgroundColor,
+          attribution: getComputedStyle(document.querySelector("#attribution")).backgroundColor
+        })""")
+        self.assertTrue(position["belowPanel"])
+        self.assertTrue(position["centered"])
+        self.assertTrue(position["aboutOnLeft"])
+        self.assertTrue(position["attributionOnRight"])
+        self.assertEqual(len(set(colors.values())), 4, colors)
+
+    def test_reset_saved_game_control_is_below_and_right_of_map(self):
+        position = self.page.evaluate("""() => {
+          const map = document.querySelector("#map").getBoundingClientRect();
+          const controls = document.querySelector("#save-controls").getBoundingClientRect();
+          const reset = document.querySelector("#reset-save").getBoundingClientRect();
+          const movement = document.querySelector("#map-controls button").getBoundingClientRect();
+          return {
+            belowMap: controls.top >= map.bottom,
+            alignedRight: Math.abs(reset.right - map.right) <= 2,
+            rightAligned: getComputedStyle(document.querySelector("#save-controls")).justifyContent,
+            sameRow: Math.abs(reset.top - movement.top) < 2
+          };
+        }""")
+        self.assertTrue(position["belowMap"])
+        self.assertTrue(position["alignedRight"], position)
+        self.assertEqual(position["rightAligned"], "flex-end")
+        self.assertTrue(position["sameRow"], position)
+
+    def test_about_hover_overview_and_dismissal(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="About", exact=True)
+        panel = self.page.get_by_role("region", name="About Quest RPG")
+        expect(panel).to_be_hidden()
+        expect(button).to_have_attribute("aria-controls", "about-panel")
+        button.hover()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(panel).to_contain_text("unofficial browser-native solo prototype")
+        expect(panel).to_contain_text("No Quest server, account or password")
+        expect(panel).to_contain_text("not across devices")
+        expect(panel).to_contain_text("others remain provisional")
+        expect(panel).to_contain_text("Inventory, equipment, trading and spells are not implemented")
+        expect(panel).to_contain_text("requires the bundled game assets")
+        panel.get_by_role("heading").hover()
+        expect(panel).to_be_visible()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_hidden()
+        expect(button).to_have_attribute("aria-expanded", "false")
+
+        button.click()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.click()
+        expect(panel).to_be_hidden()
+        self.page.mouse.move(4, 4)
+        button.hover()
+        panel.get_by_role("button", name="Close about").focus()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.focus()
+        self.page.keyboard.press("Tab")
+        self.page.keyboard.press("Tab")
+        expect(panel).to_be_hidden()
+
+    def test_about_keyboard_close_and_popup_switching(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="About", exact=True)
+        panel = self.page.locator("#about-panel")
+        button.focus()
+        button.press("Enter")
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Tab")
+        close = self.page.get_by_role("button", name="Close about")
+        expect(close).to_be_focused()
+        self.page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        expect(button).to_have_attribute("aria-expanded", "false")
+        button.press("Space")
+        self.page.keyboard.press("Tab")
+        close.press("Enter")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        button.press("Enter")
+        self.page.mouse.click(4, 4)
+        expect(panel).to_be_hidden()
+
+        button.click()
+        self.page.get_by_role("button", name="Attribution", exact=True).click()
+        expect(panel).to_be_hidden()
+        expect(self.page.locator("#attribution-panel")).to_be_visible()
+        button.click()
+        expect(panel).to_be_visible()
+        expect(self.page.locator("#attribution-panel")).to_be_hidden()
+
+    def test_about_touch_and_narrow_layout(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        button = page.get_by_role("button", name="About", exact=True)
+        panel = page.locator("#about-panel")
+        button.tap()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        bounds = page.evaluate("""() => {
+          const panel = document.querySelector("#about-panel").getBoundingClientRect();
+          const about = document.querySelector("#about").getBoundingClientRect();
+          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          return {
+            fits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            ordered: about.right <= forum.left && forum.right <= attribution.left,
+            aligned: Math.abs(about.top - forum.top) < 2 &&
+                Math.abs(attribution.top - forum.top) < 2,
+            buttonsFit: about.left >= 0 && attribution.right <= innerWidth,
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertTrue(all(bounds.values()), bounds)
+        page.get_by_role("button", name="Close about").tap()
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        button.tap()
+        expect(panel).to_be_visible()
+        button.tap()
+        expect(panel).to_be_hidden()
+
+    def test_attribution_hover_credits_and_dismissal(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="Attribution", exact=True)
+        panel = self.page.locator("#attribution-panel")
+        expect(panel).to_be_hidden()
+        button.hover()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(panel).to_contain_text("original authors, developers and contributors")
+        expect(panel).to_contain_text("artwork, music and other assets")
+        expect(panel).to_contain_text("Archived forum posts belong to their respective authors")
+        expect(panel).to_contain_text("Internet Archive's Wayback Machine")
+        expect(panel).to_contain_text("I do not own the rights to Quest or its original assets.")
+        expect(panel).to_contain_text("not affiliated with or endorsed")
+        expect(panel).to_contain_text("does not grant a license or permission to redistribute")
+        panel.get_by_role("heading", name="Attribution & credits").hover()
+        expect(panel).to_be_visible()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_hidden()
+        expect(button).to_have_attribute("aria-expanded", "false")
+
+        button.hover()
+        button.click()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.click()
+        expect(panel).to_be_hidden()
+        self.page.mouse.move(4, 4)
+        button.hover()
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        self.page.mouse.move(4, 4)
+        button.hover()
+        self.page.get_by_role("button", name="Close credits").focus()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.focus()
+        self.page.keyboard.press("Tab")
+        self.page.keyboard.press("Tab")
+        expect(panel).to_be_hidden()
+
+    def test_attribution_keyboard_close_and_outside_click(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="Attribution", exact=True)
+        panel = self.page.get_by_role("region", name="Attribution & credits")
+        button.focus()
+        button.press("Enter")
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Tab")
+        close = self.page.get_by_role("button", name="Close credits")
+        expect(close).to_be_focused()
+        self.page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        expect(button).to_have_attribute("aria-expanded", "false")
+
+        button.press("Space")
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Tab")
+        close.press("Enter")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        button.press("Enter")
+        self.page.mouse.click(4, 4)
+        expect(panel).to_be_hidden()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+
+    def test_attribution_touch_and_narrow_layout(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        button = page.get_by_role("button", name="Attribution", exact=True)
+        panel = page.locator("#attribution-panel")
+        button.tap()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        bounds = page.evaluate("""() => {
+          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
+          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const button = document.querySelector("#attribution").getBoundingClientRect();
+          return {
+            fits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            onRight: button.left >= forum.right && Math.abs(button.top - forum.top) < 2,
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertTrue(bounds["fits"])
+        self.assertTrue(bounds["onRight"])
+        self.assertTrue(bounds["noOverflow"])
+        page.get_by_role("button", name="Close credits").tap()
+        expect(panel).to_be_hidden()
+        button.tap()
+        expect(panel).to_be_visible()
+        button.tap()
+        expect(panel).to_be_hidden()
+
+    def test_attribution_narrow_layout_with_wrapped_forum_label(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        page.add_style_tag(content="#forum-archive span { letter-spacing: .2em; }")
+        page.get_by_role("button", name="Attribution", exact=True).tap()
+        expect(page.locator("#attribution-panel")).to_be_visible()
+        bounds = page.evaluate("""() => {
+          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const button = document.querySelector("#attribution").getBoundingClientRect();
+          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
+          return {
+            forumHeight: forum.height, buttonHeight: button.height,
+            forumTop: forum.top, buttonTop: button.top,
+            separated: button.left >= forum.right,
+            buttonsFit: forum.left >= 0 && button.right <= innerWidth,
+            panelFits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertGreater(bounds["forumHeight"], bounds["buttonHeight"] + 4)
+        self.assertTrue(bounds["separated"], bounds)
+        self.assertAlmostEqual(bounds["forumTop"], bounds["buttonTop"], delta=2, msg=bounds)
+        self.assertTrue(bounds["buttonsFit"], bounds)
+        self.assertTrue(bounds["panelFits"], bounds)
+        self.assertTrue(bounds["noOverflow"], bounds)
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
@@ -151,12 +555,135 @@ class SoloMovementTests(unittest.TestCase):
             sitemap)
 
     def test_homepage_is_solo_only(self):
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
+        expect(self.page.locator("body")).not_to_contain_text("Local web prototype")
+        expect(self.page.locator("body")).not_to_contain_text("Ready to play solo.")
+        expect(self.page.locator("body")).not_to_contain_text("Browser-native solo Quest prototype.")
+        expect(self.page.locator("body")).not_to_contain_text("Playing solo. Everything runs locally in this browser.")
+        expect(self.page.locator("body")).not_to_contain_text("Progress saved in this browser.")
+        expect(self.page.locator("body")).not_to_contain_text("This starting view approximates")
+        expect(self.page.locator("body")).not_to_contain_text("Solo battles start only")
+        expect(self.page.locator("#asset-status")).to_have_count(0)
         expect(self.page.locator("#play-modes")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_contain_text("Solo play")
+        expect(self.page.locator('input[name="nickname"]')).to_have_value("Quester")
         expect(self.page.locator("#play-modes")).not_to_contain_text("Connected play")
         expect(self.page.locator("#connect-online")).to_have_count(0)
         expect(self.page.locator("#account")).to_have_count(0)
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#status")).not_to_contain_text("Loading the web app's assets...")
+
+    def test_homepage_content_is_vertically_centered(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        bounds = self.page.locator("main").bounding_box()
+        viewport = self.page.viewport_size
+        self.assertIsNotNone(bounds)
+        self.assertIsNotNone(viewport)
+        main_center = bounds["y"] + bounds["height"] / 2
+        self.assertAlmostEqual(main_center, viewport["height"] / 2, delta=1)
+
+    def test_homepage_solo_section_is_narrower(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        bounds = self.page.locator("#play-modes").bounding_box()
+        viewport = self.page.viewport_size
+        self.assertIsNotNone(bounds)
+        self.assertIsNotNone(viewport)
+        self.assertLessEqual(bounds["width"], 720)
+        section_center = bounds["x"] + bounds["width"] / 2
+        self.assertAlmostEqual(section_center, viewport["width"] / 2, delta=1)
+
+    def test_homepage_header_aligns_with_solo_section(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        for width in (1280, 375):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                header = self.page.locator("main > header").bounding_box()
+                panel = self.page.locator("#play-modes").bounding_box()
+                self.assertIsNotNone(header)
+                self.assertIsNotNone(panel)
+                self.assertAlmostEqual(header["x"], panel["x"], delta=1)
+                self.assertAlmostEqual(header["width"], panel["width"], delta=1)
+
+        self.page.set_viewport_size({"width": 1280, "height": 900})
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        header = self.page.locator("main > header").bounding_box()
+        world = self.page.locator("#world").bounding_box()
+        self.assertIsNotNone(header)
+        self.assertIsNotNone(world)
+        self.assertAlmostEqual(header["x"], world["x"], delta=1)
+        self.assertAlmostEqual(header["width"], world["width"], delta=1)
+
+    def test_character_stats_groups_use_available_width_compactly(self):
+        values = (
+            "#stat-level", "#stat-hp-value", "#stat-mp-value", "#stat-xp",
+            "#stat-gold", "#stat-strength", "#stat-defense", "#stat-dexterity",
+            "#stat-intelligence", "#skill-unarmed-value", "#skill-unarmed-progress",
+            "#skill-dodge-value", "#skill-dodge-progress", "#skill-parry-value",
+            "#skill-parry-progress",
+        )
+        for width in (1280, 1024, 960, 959, 768, 375, 320):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                for selector in values:
+                    value = self.page.locator(selector)
+                    expect(value).to_be_visible()
+                    self.assertTrue(value.inner_text().strip(), selector)
+                bars = self.page.locator("#stats progress")
+                self.assertEqual(bars.count(), 5)
+                for bar in bars.all():
+                    expect(bar).to_be_visible()
+
+                layout = self.page.locator("#stats").evaluate("""stats => {
+                    const rect = element => element.getBoundingClientRect();
+                    const groups = [...stats.querySelectorAll(".stat-group")];
+                    return {
+                        height: rect(stats).height,
+                        overflow: document.documentElement.scrollWidth > innerWidth,
+                        groups: groups.map(group => ({
+                            top: rect(group).top,
+                            cards: [...group.querySelectorAll(".stat-card")].map(card => {
+                                const bounds = rect(card);
+                                const children = [...card.querySelectorAll("dt, dd, span, progress")];
+                                return {
+                                    top: bounds.top,
+                                    labelLines: (() => {
+                                        const range = document.createRange();
+                                        range.selectNodeContents(card.querySelector("dt"));
+                                        return range.getClientRects().length;
+                                    })(),
+                                    fits: bounds.left >= 0 && bounds.right <= innerWidth &&
+                                        card.scrollWidth <= card.clientWidth + 1 &&
+                                        card.scrollHeight <= card.clientHeight + 1 &&
+                                        children.every(child => {
+                                            const item = rect(child);
+                                            return item.width > 0 && item.height > 0 &&
+                                                item.left >= bounds.left - 1 &&
+                                                item.right <= bounds.right + 1 &&
+                                                item.top >= bounds.top - 1 &&
+                                                item.bottom <= bounds.bottom + 1;
+                                        })
+                                };
+                            })
+                        }))
+                    };
+                }""")
+                self.assertFalse(layout["overflow"], layout)
+                self.assertEqual([len(group["cards"]) for group in layout["groups"]], [5, 4, 3])
+                self.assertTrue(all(card["fits"] for group in layout["groups"]
+                                    for card in group["cards"]), layout)
+                if width >= 1024:
+                    self.assertEqual(len({group["top"] for group in layout["groups"]}), 1, layout)
+                    for group in layout["groups"]:
+                        self.assertEqual(len({card["top"] for card in group["cards"]}), 1, layout)
+                        self.assertTrue(all(card["labelLines"] == 1 for card in group["cards"]), layout)
+                if width == 1280:
+                    self.assertLessEqual(layout["height"], 207.39, layout)
 
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
@@ -171,6 +698,7 @@ class SoloMovementTests(unittest.TestCase):
             route.fulfill(response=response, body=body)
 
         self.page.route("**/app.js", transform)
+        self.page.evaluate("localStorage.clear()")
         self.page.reload()
         self.page.get_by_role("button", name="Play solo").click()
         expect(self.page.locator("#world")).to_be_visible()
@@ -181,6 +709,256 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move right").click()
         self.assert_position("99, 101", "encounter terrain")
 
+    def test_reload_restores_battle_rewards_and_partial_allocation(self):
+        self.move_to_encounter_terrain()
+        self.page.wait_for_function("mapX === 99 && mapY === 101 && walking === null")
+        self.page.evaluate("soloCharacter.experience = 28; saveSolo()")
+        self.page.evaluate("requestEncounter()")
+        self.page.get_by_role("button", name="Attack").click()
+        expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+        before = self.page.locator("#monster-hp").inner_text()
+        self.page.reload()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        self.assert_position("99, 101", "encounter terrain")
+        expect(self.page.locator("#monster-hp")).to_have_text(before)
+        self.page.get_by_role("button", name="Attack").click()
+        expect(self.page.locator("#stat-allocation")).to_be_visible()
+        self.page.get_by_role("button", name="Add STR point").click()
+        stats = self.page.locator("#stats").inner_text()
+        self.page.reload()
+        expect(self.page.locator("#stat-allocation")).to_be_visible()
+        expect(self.page.locator("#allocation-points")).to_contain_text("4 points remaining")
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats)
+        for _ in range(2):
+            self.page.get_by_role("button", name="Add STR point").click()
+            self.page.get_by_role("button", name="Add DEF point").click()
+        self.page.get_by_role("button", name="Apply five points").click()
+        stats = self.page.locator("#stats").inner_text()
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats)
+        expect(self.page.locator("#stat-allocation")).to_be_hidden()
+        self.page.get_by_role("button", name="Leave Area").click()
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats)
+
+    def test_corrupt_save_is_preserved_and_cannot_start_new_game(self):
+        self.page.evaluate("localStorage.setItem('quest-solo-save-v1', '{broken')")
+        self.page.reload()
+        expect(self.page.locator("#save-status")).to_contain_text("not been replaced")
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), "{broken")
+
+    def test_reload_never_shows_homepage_while_restoring(self):
+        self.context.add_init_script("""(() => {
+            window.startupFrames = [];
+            function sample() {
+                const home = document.querySelector("#play-modes");
+                const world = document.querySelector("#world");
+                const controls = document.querySelector(".forum-link");
+                const header = document.querySelector("main > header");
+                const startup = document.querySelector("#startup-status");
+                if (home && controls && world && header && startup && world.hidden) {
+                    window.startupFrames.push({
+                        home: home.getClientRects().length > 0,
+                        controls: controls.getClientRects().length > 0,
+                        header: header.getClientRects().length > 0,
+                        startup: startup.getClientRects().length > 0
+                    });
+                }
+                if (!world || world.hidden) requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+        })()""")
+
+        def delayed_app(route):
+            time.sleep(0.5)
+            route.fulfill(content_type="text/javascript", body=(WEB_DIR / "app.js").read_text())
+
+        def delayed_map(route):
+            time.sleep(0.5)
+            asset = self.assets["llirrem.qmp"]
+            route.fulfill(content_type=asset[0], body=asset[1])
+
+        self.page.route("**/app.js", delayed_app)
+        self.page.route("**/game-assets/llirrem.qmp", delayed_map)
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        frames = self.page.evaluate("window.startupFrames")
+        self.assertGreater(len(frames), 2)
+        self.assertTrue(all(not any(frame.values()) for frame in frames), frames)
+        expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator(".forum-link")).to_be_visible()
+
+    def test_failed_saved_game_restore_returns_to_homepage(self):
+        self.page.route("**/game-assets/llirrem.qmp",
+                        lambda route: route.fulfill(status=404, body=""))
+        self.page.reload()
+        expect(self.page.get_by_role("dialog", name="Unable to start solo play")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator(".forum-link")).to_be_visible()
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+
+    def test_first_visit_keeps_startup_visible_before_app_loads(self):
+        self.page.evaluate("localStorage.clear()")
+        self.context.add_init_script("""(() => {
+            window.startupFrames = [];
+            function sample() {
+                const header = document.querySelector("main > header");
+                const startup = document.querySelector("#startup-status");
+                if (header && startup && !startup.hidden) {
+                    window.startupFrames.push(
+                        header.getClientRects().length > 0 && startup.getClientRects().length > 0);
+                }
+                if (!startup || !startup.hidden) requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+        })()""")
+        def delayed_app(route):
+            time.sleep(0.5)
+            route.fulfill(content_type="text/javascript", body=(WEB_DIR / "app.js").read_text())
+
+        self.page.route("**/app.js", delayed_app)
+        self.page.reload()
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_visible()
+        frames = self.page.evaluate("window.startupFrames")
+        self.assertGreater(len(frames), 2)
+        self.assertTrue(all(frames), frames)
+        expect(self.page.locator("main > header")).to_be_visible()
+
+    def test_unavailable_storage_shows_recovery(self):
+        self.context.add_init_script("""(() => {
+            Storage.prototype.getItem = () => { throw new DOMException("Denied", "SecurityError"); };
+        })()""")
+        self.page.reload()
+        expect(self.page.locator("#save-status")).to_contain_text("storage may be unavailable")
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.get_by_role("button", name="reset game")).to_be_visible()
+
+    def test_out_of_bounds_saved_position_shows_recovery(self):
+        self.page.evaluate("""() => {
+            const key = "quest-solo-save-v1";
+            const save = JSON.parse(localStorage.getItem(key));
+            save.position.x = 9999;
+            localStorage.setItem(key, JSON.stringify(save));
+        }""")
+        self.page.reload()
+        expect(self.page.locator("#save-status")).to_contain_text("not valid for this map")
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.locator("#world")).to_be_hidden()
+
+    def test_failed_app_script_does_not_leave_startup_hidden(self):
+        self.page.route("**/app.js", lambda route: route.abort())
+        self.page.reload()
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator("#startup-status")).to_have_text(
+            "Could not load the game. Reload to try again.")
+
+    def test_map_controls_are_centered_below_map_and_blue(self):
+        bounds = self.page.evaluate("""() => {
+          const map = document.querySelector("#map").getBoundingClientRect();
+          const controls = document.querySelector("#map-controls").getBoundingClientRect();
+          const buttons = [...document.querySelectorAll("#map-controls button")];
+          return {
+            belowMap: controls.top >= map.bottom,
+            centered: Math.abs((controls.left + controls.width / 2) -
+                (map.left + map.width / 2)) < 2,
+            colors: buttons.map((button) =>
+              getComputedStyle(button).backgroundColor)
+          };
+        }""")
+        self.assertTrue(bounds["belowMap"], bounds)
+        self.assertTrue(bounds["centered"], bounds)
+        self.assertEqual(bounds["colors"], ["rgb(74, 144, 226)"] * 4, bounds)
+
+    def test_map_click_and_keyboard_focus_do_not_show_outline(self):
+        map_canvas = self.page.locator("#map")
+        map_canvas.click()
+        expect(map_canvas).to_be_focused()
+        self.assertEqual(
+            map_canvas.evaluate("element => getComputedStyle(element).outlineStyle"),
+            "none")
+        self.page.keyboard.press("Tab")
+        map_canvas.focus()
+        self.assertEqual(
+            map_canvas.evaluate("element => getComputedStyle(element).outlineStyle"),
+            "none")
+
+    def test_automatic_save_restores_the_saved_position_after_reload(self):
+        expect(self.page.get_by_role("button", name="Save now")).to_have_count(0)
+        expect(self.page.get_by_role("button", name="Load saved game")).to_have_count(0)
+        self.page.get_by_role("button", name="Move left").click()
+        self.page.wait_for_timeout(400)
+        self.assert_position("97, 101", "safe terrain")
+        saved = self.page.evaluate("""() =>
+            JSON.parse(localStorage.getItem('quest-solo-save-v1')).position""")
+        self.assertEqual(saved, {"x": 97, "y": 101})
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("97, 101", "safe terrain")
+
+    def test_reset_save_requires_confirmation_and_returns_to_landing(self):
+        reset_button = self.page.get_by_role("button", name="reset game")
+        expect(reset_button).to_have_css("background-color", "rgb(200, 74, 74)")
+        reset_button.click()
+        dialog = self.page.get_by_role("dialog", name="Reset saved game?")
+        expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(dialog).to_be_hidden()
+        self.page.get_by_role("button", name="reset game").click()
+        dialog.get_by_role("button", name="reset game").click()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        self.assertIsNone(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"))
+
+    def test_other_tab_change_stops_stale_saves(self):
+        other = self.context.new_page()
+        other.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        expect(other.locator("#world")).to_be_visible()
+        self.move_to_encounter_terrain()
+        expect(other.locator("#save-status")).to_contain_text("changed in another tab")
+        other.get_by_role("button", name="Move left").click()
+        self.page.reload()
+        self.assert_position("99, 101", "encounter terrain")
+        other.close()
+
+    def test_storage_write_failure_is_visible(self):
+        self.page.evaluate("""() => {
+            Storage.prototype.setItem = () => { throw new Error("quota"); };
+        }""")
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        expect(self.page.locator("#save-status")).to_contain_text("Could not save")
+
+    def test_reload_during_enemy_turn_resumes_it_once(self):
+        self.move_to_encounter_terrain()
+        self.page.evaluate("requestEncounter()")
+        self.page.evaluate("document.querySelector('#attack').click(); location.reload()")
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+        expect(self.page.locator("#battle-log")).to_contain_text("The Slime hits you")
+        self.page.wait_for_timeout(650)
+        self.assertEqual(self.page.locator("#battle-log").inner_text().count("The Slime hits you"), 1)
+
+    def test_failed_map_load_does_not_replace_existing_save(self):
+        saved = self.page.evaluate("localStorage.getItem('quest-solo-save-v1')")
+        self.page.route("**/game-assets/llirrem.qmp", lambda route: route.abort())
+        self.page.reload()
+        popup = self.page.get_by_role("dialog", name="Unable to start solo play")
+        expect(popup).to_be_visible()
+        expect(popup.locator("#map-error-message")).to_contain_text("Could not load Llirrem")
+        expect(self.page.locator("#status")).to_be_empty()
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), saved)
+        popup.get_by_role("button", name="Close").click()
+        expect(self.page.get_by_role("textbox", name="Character name")).to_be_focused()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), saved)
+
     def test_blocked_keyboard_and_button_do_not_move_or_draw(self):
         self.page.evaluate("window.testRandomValue = 0")
         self.page.keyboard.press("ArrowUp")
@@ -189,13 +967,30 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("98, 101", "safe terrain")
         self.assert_no_battle()
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
+
+    def test_map_edges_reject_keyboard_and_button_without_encounters(self):
+        for x, y, key, button in (
+            (0, 101, "ArrowLeft", "Move left"),
+            (179, 101, "ArrowRight", "Move right"),
+            (98, 0, "ArrowUp", "Move up"),
+            (98, 179, "ArrowDown", "Move down"),
+        ):
+            self.page.evaluate("""([x, y]) => {
+                mapX = x; mapY = y; viewX = x; viewY = y;
+                drawMap(); updateEncounterButton();
+            }""", [x, y])
+            self.page.evaluate("window.testRandomCalls = 0; window.testRandomValue = 0")
+            self.page.keyboard.press(key)
+            self.page.get_by_role("button", name=button).click()
+            self.page.wait_for_timeout(400)
+            self.assert_position(f"{x}, {y}", "safe terrain")
+            self.assert_no_battle()
+            self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
 
     def test_safe_and_eligible_terrain_and_manual_encounter(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
 
         self.page.keyboard.press("ArrowRight")
         self.assert_position("98, 101", "safe terrain")
@@ -205,14 +1000,13 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("99, 101", "encounter terrain")
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 1)
         self.assert_no_battle()
-        expect(self.page.locator("#find-encounter")).to_be_enabled()
 
         self.page.get_by_role("button", name="Move up").click()
         self.page.wait_for_timeout(400)
         self.assert_position("99, 101", "encounter terrain")
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 1)
         self.assert_no_battle()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
@@ -224,26 +1018,69 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
     def test_solo_starter_and_slime_use_documented_fixture_values(self):
-        expect(self.page.locator("#stats")).to_contain_text(
-            "Level 1 | HP: 23 / 23 | MP: 0 / 0")
-        expect(self.page.locator("#stats")).to_contain_text(
-            "STR 1 DEF 1 DEX 1 INT 1")
+        expect(self.page.get_by_role("heading", name="Resources")).to_be_visible()
+        expect(self.page.get_by_role("heading", name="Attributes")).to_be_visible()
+        expect(self.page.get_by_role("heading", name="Skills")).to_be_visible()
+        expect(self.page.locator("#stat-level")).to_have_text("1")
+        expect(self.page.locator("#stat-hp-value")).to_have_text("23 / 23")
+        expect(self.page.locator("#stat-mp-value")).to_have_text("0 / 23")
+        self.assertEqual(
+            self.page.locator("#stat-hp-bar").evaluate("(bar) => [bar.value, bar.max]"),
+            [23, 23])
+        self.assertEqual(
+            self.page.locator("#stat-mp-bar").evaluate("(bar) => [bar.value, bar.max]"),
+            [0, 23])
+        expect(self.page.locator("#stat-xp")).to_have_text("0 / 32")
+        expect(self.page.locator("#stat-gold")).to_have_text("0")
+        for attribute in ("strength", "defense", "dexterity", "intelligence"):
+            expect(self.page.locator(f"#stat-{attribute}")).to_have_text("1")
+        expect(self.page.locator("#skill-unarmed-value")).to_have_text("1.0")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("0 / 18.0")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("0 / 18.0")
+
+        self.page.set_viewport_size({"width": 320, "height": 720})
+        layout = self.page.evaluate("""() => ({
+          noHorizontalOverflow: document.documentElement.scrollWidth <= innerWidth,
+          allCardsFit: [...document.querySelectorAll(".stat-card")].every((card) =>
+            card.getBoundingClientRect().left >= 0 &&
+            card.getBoundingClientRect().right <= innerWidth)
+        })""")
+        self.assertTrue(layout["noHorizontalOverflow"], layout)
+        self.assertTrue(layout["allCardsFit"], layout)
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#monster-name")).to_have_text("Slime")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 5 / 5")
         expect(self.page.locator("#battle-rules")).to_contain_text(
-            "Starter HP 23/MP 0")
+            "Starter HP 23/23, MP 0/23")
         expect(self.page.locator("#battle-rules")).to_contain_text(
             "Slime HP 5/power 1")
+
+    def test_solo_combat_rejects_extra_actions_and_cancels_pending_turn(self):
+        self.page.evaluate("window.testRandomValue = 0.99")
+        self.move_to_encounter_terrain()
+        self.page.evaluate("requestEncounter()")
+
+        attack = self.page.get_by_role("button", name="Attack")
+        attack.click()
+        expect(attack).to_be_disabled()
+        attack.evaluate("(button) => button.click()")
+        expect(self.page.locator("#battle-log")).to_contain_text(
+            "You hit the Slime for")
+
+        self.page.keyboard.press("Escape")
+        expect(self.page.locator("#encounter")).not_to_be_visible()
+        self.page.wait_for_timeout(650)
+        expect(self.page.locator("#battle-log")).not_to_contain_text(
+            "The Slime hits you")
 
     def test_solo_rewards_use_the_selected_enemy_record_values(self):
         self.restart_with_app_transform(
             ("hp: 5,", "hp: 8,"),
             ("power: 1,", "power: 7,"))
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 8 / 8")
         expect(self.page.locator("#battle-rules")).to_contain_text("Slime HP 8/power 7")
 
@@ -256,15 +1093,20 @@ class SoloMovementTests(unittest.TestCase):
                 expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
         expect(self.page.locator("#battle-message")).to_contain_text("Slime defeated")
-        expect(self.page.locator("#stats")).to_contain_text("XP: 3 / 32")
-        expect(self.page.locator("#stats")).to_contain_text("Gold: 3")
+        expect(self.page.locator("#stat-xp")).to_have_text("3 / 32")
+        expect(self.page.locator("#stat-gold")).to_have_text("3")
+        hp = self.page.evaluate("playerHealth.current")
+        expect(self.page.locator("#stat-hp-value")).to_have_text(f"{hp} / 23")
+        self.assertEqual(
+            self.page.locator("#stat-hp-bar").evaluate("(bar) => [bar.value, bar.max]"),
+            [hp, 23])
 
     def test_unsupported_solo_enemy_is_reported_without_slime_fallback(self):
         self.restart_with_app_transform(
             ("const enemy = SUPPORTED_SOLO_ENEMIES.slime;",
              "const enemy = null;"))
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_have_text(
             "No supported enemy is available for this encounter.")
@@ -283,10 +1125,10 @@ class SoloMovementTests(unittest.TestCase):
         expect(location).to_be_visible()
         expect(self.page.locator("#location-name")).to_have_text("Mining")
         expect(self.page.locator("#location-position")).to_have_text(
-            "Destination: The Mines. Browser return position: 100, 101.")
+            "Destination: The Mines. Native exit: The Mines (-426, -1447). "
+            "Browser return mapping unresolved; placeholder: 100, 101.")
         expect(self.page.locator("#location-transition")).to_have_text(
             "Transition open: movement and encounters are paused.")
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry)
 
@@ -306,31 +1148,129 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry + 1)
 
-    def test_unresolved_entrance_requires_manual_action_and_escape_returns(self):
+    def test_armory_categories_keep_unrecovered_trading_unavailable(self):
+        stats_before = self.page.locator("#stats").inner_text()
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        self.page.get_by_role("button", name="Move left").click()
+        expect(self.page.locator("#solo-location")).to_be_visible()
+        expect(self.page.locator("#location-name")).to_have_text("Armory")
+        expect(self.page.locator("#location-position")).to_have_text(
+            "Destination: Armory service view. Native exit target unresolved. "
+            "Browser return position: 96, 101.")
+        expect(self.page.locator("#armory")).to_be_visible()
+        category = self.page.get_by_label("Stock category")
+        self.assertEqual(category.locator("option").evaluate_all(
+            "(options) => options.map(option => option.value)"), [
+                "armor", "bows", "staves", "swordsaxes", "bluntweapons",
+                "claws", "daggers", "spears", "thrownweapons", "potions"])
+        for value, label in [("armor", "Armor"), ("potions", "Potions"),
+                             ("swordsaxes", "Swords and axes")]:
+            category.select_option(value)
+            expect(self.page.locator("#armory-stock-status")).to_have_text(
+                f"{label} stock is unavailable: no recovered solo catalog or prices.")
+            expect(self.page.get_by_role("button", name="Buy", exact=True)).to_be_disabled()
+            expect(self.page.get_by_role("button", name="Sell", exact=True)).to_be_disabled()
+        expect(self.page.get_by_label("Quantity", exact=True)).to_be_disabled()
+        self.page.keyboard.press("ArrowRight")
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats_before)
+
+        self.page.get_by_role("button", name="Return to map").click()
+        self.assert_position("96, 101", "safe terrain")
+        self.page.get_by_role("button", name="Open Armory").click()
+        expect(category).to_have_value("armor")
+        self.page.keyboard.press("Escape")
+        self.assert_position("96, 101", "safe terrain")
+        for position, terrain in [("97, 101", "safe terrain"),
+                                  ("98, 101", "safe terrain"),
+                                  ("99, 101", "encounter terrain")]:
+            self.page.get_by_role("button", name="Move right").click()
+            self.assert_position(position, terrain)
+        self.page.get_by_role("button", name="Move right").click()
+        expect(self.page.locator("#location-name")).to_have_text("Mining")
+        expect(self.page.locator("#armory")).to_be_hidden()
+        self.assertEqual(self.page.locator("#stats").inner_text(), stats_before)
+
+    def test_chest_tiles_do_not_expose_actions_in_region_four(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.page.get_by_role("button", name="Move up").click()
         self.assert_position("97, 100", "safe terrain")
-        expect(self.page.locator("#solo-location")).not_to_be_visible()
-        expect(self.page.locator("#enter-location")).to_be_enabled()
-        expect(self.page.locator("#enter-location")).to_have_text("Open Building entrance")
-
-        self.page.get_by_role("button", name="Open Building entrance").click()
-        location = self.page.locator("#solo-location")
-        expect(location).to_be_visible()
-        expect(self.page.locator("#location-name")).to_have_text("Building entrance")
-        expect(self.page.locator("#location-position")).to_have_text(
-            "Destination: Unsupported destination. Browser return position: 97, 100.")
-        expect(self.page.locator("#location-transition")).to_have_text(
-            "Transition unavailable: destination unresolved.")
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
-
-        self.page.keyboard.press("Escape")
-        expect(location).not_to_be_visible()
-        self.assert_position("97, 100", "safe terrain")
-
+        for x in (97, 96):
+            with self.subTest(x=x):
+                self.assert_position(f"{x}, 100", "safe terrain")
+                expect(self.page.locator("#location-entry")).to_be_hidden()
+                expect(self.page.locator("#enter-location")).to_be_hidden()
+                if x == 97:
+                    self.page.get_by_role("button", name="Move left").click()
+                    self.assert_position("96, 100", "safe terrain")
+        self.page.get_by_role("button", name="Move right").click()
         self.page.get_by_role("button", name="Move down").click()
         self.assert_position("97, 101", "safe terrain")
+
+    def test_defensive_skill_progress_increases_in_action_order_and_persists(self):
+        self.move_to_encounter_terrain()
+        zero_roll = self.page.evaluate("""() => {
+          const roundEven = (value) => {
+            const lower = Math.floor(value);
+            const fraction = value - lower;
+            if (fraction === 0.5) return lower % 2 === 0 ? lower : lower + 1;
+            return fraction < 0.5 ? lower : lower + 1;
+          };
+          const value = ((1 + 1) / (1 * 0.85)) ** 0.6;
+          const ratio = Math.fround(roundEven(value * 1000) / 1000);
+          const minimum = roundEven(-ratio * 10);
+          const maximum = roundEven(Math.abs(2.5 - ratio) * 1000);
+          return (0.25 - minimum) / (maximum - minimum + 1);
+        }""")
+        event = [0.99, 0, zero_roll, 0]
+        self.page.evaluate(
+            "(values) => window.testRandomValues.push(...values)",
+            [0.99, 0.99, *event, *event, 0.99, 0.99, *event, *event])
+
+        for encounter in range(2):
+            self.page.evaluate("requestEncounter()")
+            expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+            for attempt in range(2):
+                self.page.get_by_role("button", name="Flee").click()
+                expect(self.page.locator("#battle-message")).to_contain_text(
+                    "Your turn", timeout=5000)
+            if encounter == 0:
+                self.page.get_by_role("button", name="Flee").click()
+                expect(self.page.locator("#encounter")).not_to_be_visible()
+
+        expect(self.page.locator("#skill-dodge-value")).to_have_text("0.4")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("26 / 27.7")
+        expect(self.page.locator("#skill-parry-value")).to_have_text("0.2")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("20 / 22.5")
+        log = self.page.locator("#battle-log").inner_text()
+        self.assertLess(log.index("Dodge skill increased to 0.2"),
+                        log.index("You dodge the Slime's attack."))
+        self.assertIn("Dodge skill increased to 0.4", log)
+
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#skill-dodge-value")).to_have_text("0.4")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("26 / 27.7")
+        expect(self.page.locator("#skill-parry-value")).to_have_text("0.2")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("20 / 22.5")
+
+    def test_legacy_solo_save_defaults_missing_skill_counters(self):
+        saved = self.page.evaluate("""() => {
+          const key = "quest-solo-save-v1";
+          const value = JSON.parse(localStorage.getItem(key));
+          delete value.character.skillProgress;
+          localStorage.setItem(key, JSON.stringify(value));
+        }""")
+        self.assertIsNone(saved)
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#skill-unarmed-value")).to_have_text("1.0")
+        expect(self.page.locator("#skill-unarmed-progress")).to_have_text("0 / 48.0")
+        expect(self.page.locator("#skill-dodge-value")).to_have_text("0.0")
+        expect(self.page.locator("#skill-dodge-progress")).to_have_text("0 / 18.0")
+        expect(self.page.locator("#skill-parry-value")).to_have_text("0.0")
+        expect(self.page.locator("#skill-parry-progress")).to_have_text("0 / 18.0")
 
 
 if __name__ == "__main__":
