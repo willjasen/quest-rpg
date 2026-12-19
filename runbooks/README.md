@@ -8,6 +8,8 @@
 - [F01 timer interval and main sync](2026-12-19-f01-timer-interval.md) — Corroborate the timer's serialized design-time interval and retain its runtime and coordinate limitations.
 - [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the `Timer3` event and document the initial interval hypothesis and state gates.
 - [F01 native movement decompilation](2026-12-19-f01-native-movement-decompilation.md) — Trace the native movement loop, probe indexing and RNG order, noting the eligible-only draw conflict.
+- [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
+- [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
 - [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
