@@ -16,27 +16,29 @@ This catalog covers the outstanding work evidenced by the current README and run
 
 Each link is a separate implementation plan. Dependencies refer to the needed contract or milestone, not necessarily completion of every part of the linked feature.
 
-| ID | Feature and plan | Current gap / status | Required inputs |
-| --- | --- | --- | --- |
-| F01 | [World movement and town safety](features/01-world-movement.md) | Coordinate conversion, cadence, non-Standard2 rules and geographic semantics unresolved | Native movement/map evidence |
-| F02 | [Entrances, interiors and exits](features/02-location-transitions.md) | Panels exist; generic doors and native transitions do not | F01 coordinate contract; verified destination assets |
-| F03 | [Character and enemy data](features/03-character-enemy-data.md) | Starter values, spawn and Slime are fixtures | Recovered initialization and encounter data |
-| F04 | [Numeric and RNG compatibility](features/04-numeric-rng.md) | Only selected conversions match native behavior | Runtime arithmetic/RNG evidence |
-| F05 | [Combat scheduling](features/05-combat-scheduling.md) | Initial initiative exists; ongoing turns are provisional | F03 actor state; F04 arithmetic/RNG contract |
-| F06 | [Inventory and equipment](features/06-inventory-equipment.md) | No usable item model or equipped gear | F03 character schema; F04 numeric widths |
-| F07 | [Armory trading](features/07-armory-trading.md) | Stock, prices, buying and selling absent | F06; recovered stock and transaction rules |
-| F08 | [Mining](features/08-mining.md) | The Mines setup/actions/resources absent | F06 resource storage; native mining rules |
-| F09 | [Witch appearance changes](features/09-witch-appearance.md) | Eligibility, artwork and confirmation incomplete | F03 identity; F11 skill state; F18 appearance assets |
-| F10 | [Barracks clan log](features/10-barracks-clan-log.md) | Native service identified; solo semantics conditional | Decision on server-dependent clan behavior; F19 for live clans |
-| F11 | [Skill progression](features/11-skill-progression.md) | Fixed skills; counter/reset/increase lifecycle incomplete | F03 skill initialization; F04 numeric contract |
-| F12 | [Weapon and ranged combat](features/12-weapon-ranged-combat.md) | Only Unarmed subset implemented | F06 equipment; F11 callbacks; F05 turn state; F04 |
-| F13 | [Spells](features/13-spells.md) | Spell catalog, MP costs and actions absent | F03 MP/INT; F05; F04; F14 for effect-bearing spells |
-| F14 | [Status effects](features/14-status-effects.md) | Counters partly recovered; named effects absent | F05 scheduling contract; F04 counter widths |
-| F15 | [Progression, defeat and restart lifecycle](features/15-progression-restart.md) | Core subset exists; callbacks/exit/reset semantics incomplete | F02 map transitions; F05 combat boundaries; F04 |
-| F16 | [Solo save/load](features/16-solo-save-load.md) | All state lost on reload | F03 schema; F15 snapshot boundary; F06/F11 adapters as added |
-| F17 | [Rust/WASM engine migration](features/17-rust-wasm.md) | Paused scaffold; no active WASM gameplay | Explicit resumption; stable F04/F05/F15 engine contracts |
-| F18 | [Browser UI, assets and audio](features/18-browser-ui-assets-audio.md) | Prototype UI, generic artwork and no native audio parity | Asset rights/formats; feature state contracts as integrated |
-| F19 | [Connected-mode compatibility](features/19-connected-compatibility.md) | Optional parallel track; gameplay/server parity incomplete | Verified protocol and core state adapters; not needed by solo |
+Each feature has an open tracking issue linking [PR #10](https://github.com/willjasen/quest-rpg/pull/10) and its implementation plan at the planning commit. Creating these issues does not resume paused work or approve unresolved adaptations.
+
+| ID | Feature and plan | GitHub issue | Current gap / status | Required inputs |
+| --- | --- | --- | --- | --- |
+| F01 | [World movement and town safety](features/01-world-movement.md) | [#21](https://github.com/willjasen/quest-rpg/issues/21) | Coordinate conversion, cadence, non-Standard2 rules and geographic semantics unresolved | Native movement/map evidence |
+| F02 | [Entrances, interiors and exits](features/02-location-transitions.md) | [#22](https://github.com/willjasen/quest-rpg/issues/22) | Panels exist; generic doors and native transitions do not | F01 coordinate contract; verified destination assets |
+| F03 | [Character and enemy data](features/03-character-enemy-data.md) | [#25](https://github.com/willjasen/quest-rpg/issues/25) | Starter values, spawn and Slime are fixtures | Recovered initialization and encounter data |
+| F04 | [Numeric and RNG compatibility](features/04-numeric-rng.md) | [#29](https://github.com/willjasen/quest-rpg/issues/29) | Only selected conversions match native behavior | Runtime arithmetic/RNG evidence |
+| F05 | [Combat scheduling](features/05-combat-scheduling.md) | [#23](https://github.com/willjasen/quest-rpg/issues/23) | Initial initiative exists; ongoing turns are provisional | F03 actor state; F04 arithmetic/RNG contract |
+| F06 | [Inventory and equipment](features/06-inventory-equipment.md) | [#24](https://github.com/willjasen/quest-rpg/issues/24) | No usable item model or equipped gear | F03 character schema; F04 numeric widths |
+| F07 | [Armory trading](features/07-armory-trading.md) | [#26](https://github.com/willjasen/quest-rpg/issues/26) | Stock, prices, buying and selling absent | F06; recovered stock and transaction rules |
+| F08 | [Mining](features/08-mining.md) | [#27](https://github.com/willjasen/quest-rpg/issues/27) | The Mines setup/actions/resources absent | F06 resource storage; native mining rules |
+| F09 | [Witch appearance changes](features/09-witch-appearance.md) | [#30](https://github.com/willjasen/quest-rpg/issues/30) | Eligibility, artwork and confirmation incomplete | F03 identity; F11 skill state; F18 appearance assets |
+| F10 | [Barracks clan log](features/10-barracks-clan-log.md) | [#28](https://github.com/willjasen/quest-rpg/issues/28) | Native service identified; solo semantics conditional | Decision on server-dependent clan behavior; F19 for live clans |
+| F11 | [Skill progression](features/11-skill-progression.md) | [#33](https://github.com/willjasen/quest-rpg/issues/33) | Fixed skills; counter/reset/increase lifecycle incomplete | F03 skill initialization; F04 numeric contract |
+| F12 | [Weapon and ranged combat](features/12-weapon-ranged-combat.md) | [#31](https://github.com/willjasen/quest-rpg/issues/31) | Only Unarmed subset implemented | F06 equipment; F11 callbacks; F05 turn state; F04 |
+| F13 | [Spells](features/13-spells.md) | [#35](https://github.com/willjasen/quest-rpg/issues/35) | Spell catalog, MP costs and actions absent | F03 MP/INT; F05; F04; F14 for effect-bearing spells |
+| F14 | [Status effects](features/14-status-effects.md) | [#36](https://github.com/willjasen/quest-rpg/issues/36) | Counters partly recovered; named effects absent | F05 scheduling contract; F04 counter widths |
+| F15 | [Progression, defeat and restart lifecycle](features/15-progression-restart.md) | [#37](https://github.com/willjasen/quest-rpg/issues/37) | Core subset exists; callbacks/exit/reset semantics incomplete | F02 map transitions; F05 combat boundaries; F04 |
+| F16 | [Solo save/load](features/16-solo-save-load.md) | [#32](https://github.com/willjasen/quest-rpg/issues/32) | All state lost on reload | F03 schema; F15 snapshot boundary; F06/F11 adapters as added |
+| F17 | [Rust/WASM engine migration](features/17-rust-wasm.md) | [#34](https://github.com/willjasen/quest-rpg/issues/34) | Paused scaffold; no active WASM gameplay | Explicit resumption; stable F04/F05/F15 engine contracts |
+| F18 | [Browser UI, assets and audio](features/18-browser-ui-assets-audio.md) | [#38](https://github.com/willjasen/quest-rpg/issues/38) | Prototype UI, generic artwork and no native audio parity | Asset rights/formats; feature state contracts as integrated |
+| F19 | [Connected-mode compatibility](features/19-connected-compatibility.md) | [#39](https://github.com/willjasen/quest-rpg/issues/39) | Optional parallel track; gameplay/server parity incomplete | Verified protocol and core state adapters; not needed by solo |
 
 ## Suggested delivery sequence
 

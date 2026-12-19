@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
 - [Remaining-feature planning](2026-12-19-feature-roadmap.md) — Create an outstanding-feature catalog and 19 linked implementation plans, distinguishing current behavior, recovery gates, paused migration and optional connected work.
 - [Building services recovery](2026-12-19-building-services-recovery.md) — Resolve native service slots and public names, trace Armory requests, clan-log entry, Witch appearance selection and Mines setup, and correct solo panel descriptions.
 - [Building entry recovery](2026-12-19-building-entry-recovery.md) — Dispatch native Armory, Barracks, Witch and Mining entrances to explicit solo panels; preserve state and document unresolved services and exit coordinates.

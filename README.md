@@ -22,7 +22,7 @@ Solo entrances now open panels for the recovered Armory, Barracks, Witch and Min
 
 ## Contents
 
-- [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 separate implementation plans, dependencies, recovery gates and acceptance criteria.
+- [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 issue-linked implementation plans, dependencies, recovery gates and acceptance criteria.
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
