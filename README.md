@@ -2,6 +2,8 @@
 
 Tools and research notes for understanding the historical Quest Online client and developing a compatible local server.
 
+**Rights and purpose:** Quest and its assets belong to their respective rights holders; the repository owner does not own those rights. Historical information and materials are included for research, education, and preservation of a legacy game that is no longer online. Inclusion and these purposes do not grant a license or permission to redistribute them.
+
 ## Project status
 
 The repository focuses on recovering archived Windows clients and developing a compatible loopback server. Quest Beta 4.4.1 can pass the version check, register a character in SQLite, set a local password, and sign in. The local server relays in-game chat between concurrently signed-in clients using the observed `1:<message>` request. Server logs include UTC timestamps, label mapped requests, show validated encounter level/distance fields, and omit raw payloads. The [client command map](protocol/client-command-map.md) summarizes action-to-command evidence and unresolved messages. The running client renders Llirrem and the player sprite, allows movement, and can display a local level 1 Slime encounter with the original Monster Pack installed. Character stats and encounter behavior are placeholders; combat results and progression are still under investigation. Recent loopback analysis maps `39` to movement-driven position updates, `95` to encounter requests, and identifies the corpse command family; clan-list and exit-message details remain under investigation.
@@ -14,7 +16,7 @@ A local Ghidra exporter now covers 69 encounter, combat, progression, restart, c
 
 Analysis-only numeric signatures and two return-flow annotations improve selected pseudocode, not all VB6 arithmetic or control flow. This is not recovered buildable source or a complete combat specification. A [solo-mode update](runbooks/2026-12-19-solo-recovered-rules.md) applies the recovered Unarmed combat, defensive checks, initiative, fleeing, rewards, allocation and defeat-exit rules to JavaScript. Native gauge timing, skill training, equipment, spells, statuses and exact numeric compatibility are still unimplemented; the Rust/WASM migration remains paused.
 
-The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
+The [Quest Beta 4.4.1 full installer](archive/quest/quest-beta-4.4.1-full-installer.exe) is preserved unmodified in this repository; extracted game binaries and assets remain outside Git. See [installer provenance and inspection](runbooks/2026-12-19-quest-installer-archive.md).
 
 An early browser-native prototype implements a town view of Llirrem with a generic client sprite and grass-triggered Slime battles. **Solo play** runs entirely in JavaScript/HTML Canvas with automatically loaded static assets, no account, and no Quest server or gateway. It now earns session-only XP/gold, applies the recovered level-check quirk, offers five allocation points capped at three per stat, and restores HP/MP only when leaving a defeat. Allocation raises maximum HP/MP without healing current values. Escape can fail and give the Slime a turn; the third attempt succeeds. Stable records give the solo starter and Slime explicit provenance and selection boundaries; their 23/0/1 HP-MP-stat and 5/1 HP-power values remain documented fixtures, not recovered native defaults. Alternating 550ms turns and spawn also remain provisional. Movement now rejects the native Standard2 blocked tiles; solo encounters use the native eligible tiles and default 1-in-90 chance. Town grass tile 146 is not eligible, and the manual button cannot bypass that restriction. These are tile rules, not a recovered geographic town boundary; see [world collision recovery](runbooks/2026-12-19-world-collision-recovery.md). **Connected play** retains the previous fixed-damage local battles, character creation, sign-in, starter HP display and chat through the loopback-only gateway. No WASM is used. The map and sprite use installed assets; the optional Slime portrait comes from the Monster Pack. All solo progression resets on reload and is not synchronized or durably saved. The original UI is not implemented. Server race previews and enemy support remain explicitly bounded.
 
@@ -25,6 +27,7 @@ Solo entrances now open named panels for the recovered Armory, Barracks, Witch a
 - [Browse saved forum topics](http://127.0.0.1:8080/topics) — search post text, titles and topic numbers with the [local DocFind preview](runbooks/2026-12-19-forum-docfind.md). Board links marked [missing] lack a matching local page.
 - [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 issue-linked implementation plans, dependencies, recovery gates and acceptance criteria.
 - [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
+- [Quest Beta 4.4.1 full installer](archive/quest/quest-beta-4.4.1-full-installer.exe) — original NSIS 2.0b3 package, 3,407,566 bytes, from the [March 15, 2007 Internet Archive capture](https://web.archive.org/web/20070315194123id_/http://questrpg.org/download/questfullrt.exe). SHA-256: `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`.
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
@@ -39,6 +42,14 @@ Use Python 3.10 or newer. To see the extractor's options:
 ```sh
 python3 scripts/extract_legacy_nsis.py --help
 ```
+
+For read-only inspection without executing the installer or writing extracted files:
+
+```sh
+python3 scripts/extract_legacy_nsis.py archive/quest/quest-beta-4.4.1-full-installer.exe
+```
+
+The package passes its NSIS CRC check, but the extractor cannot currently decode its `client.exe`; this does not establish that the archive is truncated. See the [recovery findings](runbooks/2026-11-13-quest-client-reverse-engineering.md).
 
 ### Browser prototype
 
