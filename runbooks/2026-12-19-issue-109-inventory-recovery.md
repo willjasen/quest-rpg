@@ -9,7 +9,7 @@ Determine whether the archived Beta 4.4.1 client provides enough evidence to imp
 - Archived installer: `archive/quest/quest-beta-4.4.1-full-installer.exe`, SHA-256 `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`.
 - Extracted client: 4,521,984-byte PE32 x86, SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`, matching the verified client used by the checked-in exporters.
 - Ghidra 12.2 PUBLIC and its `mac_x86_64` decompiler components ran with x86_64 OpenJDK `26.0.2.1`. RetDec was v5.0, commit `53e55b4b26e9b843787f0e06d867441e32b1604e`.
-- The extracted binary, private Ghidra project, logs and decompiler output were kept outside Git. Ghidra exports are in the private session files under `issue-109-retdec-20261219/ghidra-edges` and `ghidra-renderer`; RetDec output is `retdec-inventory.c`.
+- The extracted binary, private Ghidra project, logs and decompiler output were kept outside Git. The temporary Ghidra project was removed after export; Ghidra exports remain in the private session files under `issue-109-retdec-20261219/ghidra-edges` and `ghidra-renderer`, with RetDec output at `retdec-inventory.c`.
 
 The archive was extracted without executing it:
 
@@ -42,6 +42,6 @@ The findings do not support implementing actionable items or atomic operations. 
 
 ## Verification and final state
 
-Verified the installer and extracted-client SHA-256 values, Ghidra/JDK/native binary architectures, successful RetDec completion, Ghidra summary rows, and matching client hash guards. No gameplay code or tests changed; no test suite was run. `git diff --check` is the documentation-change check.
+Verified the installer and extracted-client SHA-256 values, Ghidra/JDK/native binary architectures, successful RetDec completion, Ghidra summary rows, and matching client hash guards. Removed the temporary Ghidra database after preserving the bounded exports and logs. No gameplay code or tests changed; no test suite was run. `git diff --check` is the documentation-change check. The documentation commit is under [PR #151](https://github.com/willjasen/quest-rpg/pull/151); issue #109 remains open.
 
 The web inventory remains informational and non-actionable. The next implementation step is still gated on the open evidence issues above; no catalog, quantity semantics, equipment effects, or server behavior was guessed.
