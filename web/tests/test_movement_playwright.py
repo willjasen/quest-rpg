@@ -184,8 +184,12 @@ class SoloMovementTests(unittest.TestCase):
     def test_homepage_solo_section_is_narrower(self):
         self.page.reload()
         bounds = self.page.locator("#play-modes").bounding_box()
+        viewport = self.page.viewport_size
         self.assertIsNotNone(bounds)
+        self.assertIsNotNone(viewport)
         self.assertLessEqual(bounds["width"], 720)
+        section_center = bounds["x"] + bounds["width"] / 2
+        self.assertAlmostEqual(section_center, viewport["width"] / 2, delta=1)
 
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
