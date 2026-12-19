@@ -245,7 +245,7 @@ class SoloMovementTests(unittest.TestCase):
 
     def test_solo_starter_and_slime_use_documented_fixture_values(self):
         expect(self.page.locator("#stats")).to_contain_text(
-            "Level 1 | HP: 23 / 23 | MP: 0 / 0")
+            "Level 1 | HP: 23 / 23 | MP: 0 / 23")
         expect(self.page.locator("#stats")).to_contain_text(
             "STR 1 DEF 1 DEX 1 INT 1")
         self.move_to_encounter_terrain()
@@ -254,9 +254,29 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#monster-name")).to_have_text("Slime")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 5 / 5")
         expect(self.page.locator("#battle-rules")).to_contain_text(
-            "Starter HP 23/MP 0")
+            "Starter HP 23/23, MP 0/23")
         expect(self.page.locator("#battle-rules")).to_contain_text(
             "Slime HP 5/power 1")
+
+    def test_solo_combat_rejects_extra_actions_and_cancels_pending_turn(self):
+        self.page.evaluate("window.testRandomValue = 0.99")
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+
+        attack = self.page.get_by_role("button", name="Attack")
+        attack.click()
+        expect(attack).to_be_disabled()
+        attack.evaluate("(button) => button.click()")
+        expect(self.page.locator("#battle-log")).to_contain_text(
+            "You hit the Slime for")
+
+        self.page.keyboard.press("Escape")
+        expect(self.page.locator("#encounter")).not_to_be_visible()
+        expect(self.page.locator("#encounter-status")).to_contain_text(
+            "Pending enemy turn canceled")
+        self.page.wait_for_timeout(650)
+        expect(self.page.locator("#battle-log")).not_to_contain_text(
+            "The Slime hits you")
 
     def test_solo_rewards_use_the_selected_enemy_record_values(self):
         self.restart_with_app_transform(

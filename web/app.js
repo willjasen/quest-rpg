@@ -7,6 +7,9 @@ let encounterTimer = null;
 let battleTurnTimer = null;
 let encounterAvailable = true;
 let battlePhase = "idle";
+let battleScheduleGeneration = 0;
+let battleScheduledActor = null;
+let battleSchedulerSuspended = false;
 let playerHealth = null;
 let soloCharacter = null;
 let soloBattle = null;
@@ -76,8 +79,10 @@ const soloLocations = {
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
   id: "character.solo-starter",
+  hp: 23,
   maxHp: 23,
-  maxMp: 0,
+  mp: 0,
+  maxMp: 23,
   level: 1,
   strength: 1,
   defense: 1,
@@ -97,7 +102,8 @@ const SUPPORTED_SOLO_ENEMIES = Object.freeze({
     fixtureSource: "solo-recovered-rules",
   }),
 });
-const enemyTurnDelay = 550;
+const enemyTurnPresentationDelay = 550;
+const combatGaugeThreshold = 1;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
@@ -129,7 +135,10 @@ function dexterityRatio() {
 
 function createSoloCharacter(nickname) {
   const record = SOLO_CHARACTER_RECORD;
-  if (!nickname || record.maxHp < 1) throw new Error("Unsupported solo character record.");
+  if (!nickname || record.hp < 1 || record.maxHp < record.hp ||
+      record.mp < 0 || record.maxMp < record.mp) {
+    throw new Error("Unsupported solo character record.");
+  }
   return {
     id: record.id,
     level: record.level,
@@ -139,7 +148,7 @@ function createSoloCharacter(nickname) {
     defense: record.defense,
     dexterity: record.dexterity,
     intelligence: record.intelligence,
-    mana: { max: record.maxMp, current: record.maxMp },
+    mana: { max: record.maxMp, current: record.mp },
     unarmed: record.unarmed,
     dodge: record.dodge,
     parry: record.parry,
@@ -413,7 +422,7 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   nickname = name;
   spriteNumber = 1;
   await loadSprites();
-  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.maxHp };
+  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.hp };
   soloCharacter = createSoloCharacter(name);
   updateHealth();
   document.querySelector("#character").textContent = nickname;
@@ -631,6 +640,7 @@ function updateEncounterButton() {
 }
 
 function showEncounterError(message) {
+  cancelBattleScheduler();
   clearTimeout(encounterTimer);
   encounterTimer = null;
   clearTimeout(battleTurnTimer);
@@ -651,6 +661,7 @@ function requestEncounter() {
   if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
       locationDialog.open || !encountersReady() ||
       (playMode === "solo" && !soloEncounterTerrainReady())) return;
+  cancelBattleScheduler();
   clearMovementInput();
   battlePhase = "requesting";
   monsterHealth = null;
@@ -681,7 +692,14 @@ function requestEncounter() {
     document.querySelector("#monster-name").textContent = enemy.name;
     soloCharacter.allocations.fill(0);
     soloCharacter.points = 5;
-    soloBattle = { enemy, power: enemy.power, fleeAttempts: 0, completed: false };
+    soloBattle = {
+      enemy,
+      power: enemy.power,
+      fleeAttempts: 0,
+      completed: false,
+      playerGauge: 0,
+      enemyGauge: 0,
+    };
     beginEnemyBattle({ current: enemy.hp, max: enemy.hp });
     return;
   }
@@ -690,6 +708,7 @@ function requestEncounter() {
 findEncounter.addEventListener("click", requestEncounter);
 
 function finishBattle(outcome) {
+  cancelBattleScheduler();
   if (soloBattle && playMode === "solo") {
     if (soloBattle.completed) return;
     soloBattle.completed = true;
@@ -754,15 +773,60 @@ attack.addEventListener("click", () => {
   startEnemyTurn();
 });
 
+function cancelBattleScheduler() {
+  battleScheduleGeneration += 1;
+  battleScheduledActor = null;
+  battleSchedulerSuspended = false;
+  clearTimeout(battleTurnTimer);
+  battleTurnTimer = null;
+}
+
+function resolveReadyBattleActor() {
+  if (!soloBattle) return null;
+  const enemyReady = soloBattle.enemyGauge >= combatGaugeThreshold;
+  const playerReady = soloBattle.playerGauge >= combatGaugeThreshold;
+  // Recovered native precedence gives enemy readiness priority on a tie.
+  if (enemyReady) return "enemy";
+  if (playerReady) return "player";
+  return null;
+}
+
+function initializeBattleScheduler(initialActor) {
+  soloBattle.playerGauge = initialActor === "player" ? combatGaugeThreshold : 0;
+  soloBattle.enemyGauge = initialActor === "enemy" ? combatGaugeThreshold : 0;
+  battleScheduledActor = resolveReadyBattleActor();
+}
+
+function startPlayerTurn() {
+  battlePhase = "active";
+  battleScheduledActor = "player";
+  battleMessage.textContent = "Your turn. Attack or flee.";
+  attack.disabled = false;
+  flee.disabled = false;
+  attack.focus();
+}
+
 function startEnemyTurn() {
+  if (battlePhase === "idle" || battlePhase === "defeat" ||
+      battlePhase === "victory" || battlePhase === "allocating") return;
   battlePhase = "enemy-turn";
+  battleScheduledActor = "enemy";
+  if (soloBattle) {
+    soloBattle.playerGauge = 0;
+    soloBattle.enemyGauge = combatGaugeThreshold;
+  }
   attack.disabled = true;
   flee.disabled = true;
   const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
   battleMessage.textContent = `The ${enemyName} is taking its turn...`;
+  clearTimeout(battleTurnTimer);
+  const scheduleGeneration = ++battleScheduleGeneration;
   battleTurnTimer = setTimeout(() => {
     battleTurnTimer = null;
-    if (battlePhase !== "enemy-turn") return;
+    if (battlePhase !== "enemy-turn" ||
+        battleScheduleGeneration !== scheduleGeneration ||
+        battleSchedulerSuspended) return;
+    battleScheduledActor = null;
     const damage = playMode === "solo" ? soloEnemyDamage() : 1;
     const inflicted = Math.min(damage, playerHealth.current);
     playerHealth.current = Math.max(0, playerHealth.current - damage);
@@ -770,15 +834,21 @@ function startEnemyTurn() {
     if (damage > 0) showBattleHit("#battle-player");
     updateHealth();
     if (playerHealth.current === 0) {
+      cancelBattleScheduler();
       finishBattle("defeat");
     } else {
-      battlePhase = "active";
-      battleMessage.textContent = "Your turn. Attack or flee.";
-      attack.disabled = false;
-      flee.disabled = false;
-      attack.focus();
+      if (soloBattle) {
+        soloBattle.enemyGauge = 0;
+        soloBattle.playerGauge = combatGaugeThreshold;
+      }
+      const nextActor = resolveReadyBattleActor();
+      if (nextActor === "enemy") {
+        startEnemyTurn();
+      } else {
+        startPlayerTurn();
+      }
     }
-  }, enemyTurnDelay);
+  }, enemyTurnPresentationDelay);
 }
 
 function attemptFlee() {
@@ -796,13 +866,20 @@ function attemptFlee() {
 }
 
 function closeEncounter() {
-  if (battlePhase === "requesting" || battlePhase === "enemy-turn" || battlePhase === "allocating") return;
+  if (battlePhase === "requesting" || battlePhase === "allocating") return;
   if (playMode === "solo" && battlePhase === "active") {
     attemptFlee();
     return;
   }
-  clearTimeout(battleTurnTimer);
-  battleTurnTimer = null;
+  let dismissedEnemyTurn = false;
+  if (battlePhase === "enemy-turn") {
+    cancelBattleScheduler();
+    battlePhase = "fled";
+    encounterStatus.textContent = "Battle dismissed. Pending enemy turn canceled.";
+    dismissedEnemyTurn = true;
+  } else {
+    cancelBattleScheduler();
+  }
   if (battlePhase === "defeat") {
     playerHealth.current = playerHealth.max;
     if (soloCharacter) soloCharacter.mana.current = soloCharacter.mana.max;
@@ -815,7 +892,7 @@ function closeEncounter() {
     encounterStatus.textContent = soloCharacter ?
       "Recovered at the provisional starting view; HP and MP restored." :
       "Recovered at the starting view; local HP restored.";
-  } else if (battlePhase === "active" || battlePhase === "fled") {
+  } else if (!dismissedEnemyTurn && (battlePhase === "active" || battlePhase === "fled")) {
     encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
   } else if (battlePhase === "victory") {
     encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local and unsaved.`;
@@ -834,6 +911,20 @@ battleDialog.addEventListener("cancel", (event) => {
   closeEncounter();
 });
 
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (battlePhase === "enemy-turn" && battleTurnTimer !== null) {
+      clearTimeout(battleTurnTimer);
+      battleTurnTimer = null;
+      battleScheduleGeneration += 1;
+      battleSchedulerSuspended = true;
+    }
+  } else if (battleSchedulerSuspended && battlePhase === "enemy-turn") {
+    battleSchedulerSuspended = false;
+    startEnemyTurn();
+  }
+});
+
 function beginEnemyBattle(health) {
   monsterHealth = health;
   updateHealth();
@@ -847,11 +938,12 @@ function beginEnemyBattle(health) {
   addBattleLog(`A ${enemyName} appeared!`);
   battleMessage.textContent = "Your turn. Attack or flee.";
   encounterStatus.textContent = `${enemyName} battle in progress.`;
-  attack.disabled = false;
-  flee.disabled = false;
-  attack.focus();
+  if (playMode === "solo") {
+    initializeBattleScheduler("player");
+  }
+  startPlayerTurn();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.maxHp}/MP ${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);

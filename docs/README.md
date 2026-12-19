@@ -8,7 +8,7 @@ Build a browser-native Quest client with useful server-free solo play. Do not st
 
 Already implemented: automatic static asset loading, Llirrem rendering and animated movement, Standard2 blocked-tile membership, solo encounter-tile guards, informational entrance panels, a recovered subset of Unarmed combat, defensive checks, initiative, fleeing, session rewards, capped allocation and defeat-exit HP/MP restoration. Connected registration, sign-in and chat remain a separate loopback prototype. Do not recreate these as new features.
 
-Still provisional: starter character/skills, spawn, Slime data, alternating 550ms turns, browser RNG/numeric equivalence and native movement cadence. Building services do not work, other tile actions are unresolved, and solo state resets on reload. The exporter covers 71 candidates; successful export does not establish complete semantics.
+Still provisional: starter character/skills, spawn, Slime data, native combat gauge thresholds and elapsed pacing, browser RNG/numeric equivalence and native movement cadence. The browser uses a separate 550ms presentation delay and a cancelable logical scheduler. Building services do not work, remaining tile actions are unresolved, and solo state resets on reload. The exporter covers 84 candidates; successful export does not establish complete semantics.
 
 This catalog covers the outstanding work evidenced by the current README and runbooks. It is not a claim that every feature of the historical game has been discovered.
 

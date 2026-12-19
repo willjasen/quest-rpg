@@ -4,7 +4,9 @@
 
 ## Existing behavior and evidence
 
-The [solo rules](../../runbooks/2026-12-19-solo-recovered-rules.md) explicitly fix HP 23, MP 0, attributes 1, Unarmed 1, Dodge/Parry 0 and Slime HP 5/power 1. [Progression recovery](../../runbooks/2026-12-19-quest-progression-recovery.md) documents reward inputs, not a complete encounter catalog. Client parser `0x483BB0` is not itself a starter-data source.
+The [solo rules](../../runbooks/2026-12-19-solo-recovered-rules.md) explicitly fix HP 23, MP 0, attributes 1, Unarmed 1, Dodge/Parry 0 and Slime HP 5/power 1. These remain provisional fixtures, not recovered native defaults.
+
+A fresh local Ghidra 12.2 pass exported 69 candidate routines from the hash-verified Beta 4.4.1 client (SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`); all 69 exports completed. Character handler `0x483BB0` parses delimited record fields into client state, but does not establish starter defaults or field meanings. Encounter request handler `0x4D58D0` sends `95:<level>:<distance>`; the client asks for an encounter but does not reveal the server's catalog or selection defaults. Encounter reply handler `0x4D6A10` (command 23) reads current and maximum HP and clamps each to at least 1. A later derived value at `0x4EF830` is clamped to at least 2, but its exact meaning is unresolved and it is not established to be the fixture's `power`. The [decompilation follow-up](../../runbooks/2026-12-19-f03-decompilation-evidence.md) records the verified addresses and evidence limits. [Progression recovery](../../runbooks/2026-12-19-quest-progression-recovery.md) documents reward inputs, not a complete encounter catalog.
 
 ## Objective and scope
 
