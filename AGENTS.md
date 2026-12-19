@@ -10,6 +10,7 @@ Keep indexes current when their subjects change: update [`scripts/README.md`](sc
 
 - Only one Quest app can run at a time; do not load more than one Quest app.
 - Treat conclusions from static strings, archived files, and observed client traffic as evidence with stated limits. Mark hypotheses and unresolved protocol details clearly; do not present them as established behavior.
+- Before implementing, revising, or claiming fidelity for a web feature intended to reflect Quest behavior, decompile the relevant Quest client routine(s). Record the routines, evidence, and limitations; if decompilation is unavailable or inconclusive, keep the behavior explicitly provisional and do not claim native accuracy.
 - Keep archived installers, extracted game binaries, captures, credentials, and other sensitive or bulky research artifacts out of Git unless the user explicitly requests otherwise. Do not put secrets or access-bearing data in documentation, logs, commits, or chat.
 - Preserve loopback-only behavior in local client probes unless the task explicitly requires a different scope. Probes should not send responses or alter the client/server protocol unless that behavior is explicitly requested and documented.
 - Prefer small, reproducible tools and document their dependencies, inputs, outputs, and safe invocation in `scripts/README.md`.
@@ -25,7 +26,8 @@ Record the objective, relevant initial state, actions and useful commands, probl
 - Before editing, inspect `git status --short --branch`. Preserve all pre-existing or concurrent changes and stage only paths owned by the current task.
 - Do not use blanket staging. Review the staged diff and exclude secrets before committing.
 - Commit task-owned changes at meaningful milestones. Push only to an existing configured remote when every outgoing commit belongs to the current task. Never force-push, create a remote, merge branches, or rewrite shared history.
-- Do not add or run tests unless the user asks to test or verify implementation.
+- For features developed for the web version, add and run Playwright tests that verify the expected behavior.
+- Do not add or run other tests unless the user asks to test or verify implementation.
 
 ## Codex worktree and pull request workflow
 

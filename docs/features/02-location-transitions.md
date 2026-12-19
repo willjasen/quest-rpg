@@ -1,6 +1,6 @@
 # F02: Entrances, interiors and exits
 
-**Status:** Entrance panels implemented; destination/transition behavior incomplete. [Roadmap](../README.md).
+**Status:** Entrance catalog and browser panel transitions implemented; native interiors and exit behavior incomplete. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
@@ -9,6 +9,8 @@
 ## Objective and scope
 
 Implement the native destination and return lifecycle for each verified entrance. Load an interior only where native behavior and an authorized asset establish one.
+
+The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler, while tiles 23/33 remain unresolved. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position rather than claiming native raw-coordinate conversion.
 
 ## Dependencies and unresolved decisions
 

@@ -1,6 +1,6 @@
 # F03: Character initialization and enemy data
 
-**Status:** Provisional starter and Slime fixtures. [Roadmap](../README.md).
+**Status:** Stable browser/server fixture records are implemented with explicit provenance; native values and a complete enemy catalog remain unclaimed. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
