@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package; keep unsupported maps and MIDI out of gameplay.
 - [Fix hosted 1024px stats labels](2026-12-19-fix-hosted-stats-labels.md) — Keep character-stat labels single-line at the 1024px hosted Chromium breakpoint.
 - [Fix Playwright action failures](2026-12-19-fix-playwright-action-failures.md) — Restore real movement-position assertions, update stale reset-control copy, and deduplicate workflow failure issues.
 - [Netlify forum archive](2026-12-19-netlify-forum.md) — Export the latest public posts and verify browser search on the static site.

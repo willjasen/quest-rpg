@@ -4,7 +4,7 @@
 
 ## Existing behavior and evidence
 
-[Solo packaging](../../runbooks/2026-12-19-browser-solo-play.md) already loads authorized map/tilesheet/generic sprite and optional Slime portrait automatically through static paths. The original UI is not implemented. Native MIDI/configuration findings in the [runbook index](../../runbooks/README.md) do not establish browser audio playback.
+[Solo packaging](../../runbooks/2026-12-19-browser-solo-play.md) loads the authorized map/tilesheet/generic sprite and optional Slime portrait automatically through static paths. The [asset galleries](../../runbooks/2026-12-19-monster-portrait-gallery.md) show 144 Monster Pack portraits and 20 additional Quest client illustrations; solo combat still supports only the Slime record, and the illustrations do not implement the original screens. Native MIDI/configuration findings in the [runbook index](../../runbooks/README.md) do not establish browser audio playback.
 
 ## Objective and scope
 
