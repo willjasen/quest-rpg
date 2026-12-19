@@ -12,6 +12,7 @@ The archived installer and extracted game binaries are kept outside the reposito
 
 ## Contents
 
+- [Browse saved forum topics](http://127.0.0.1:8080/topics) — search by title or topic number while the [local archive server](runbooks/2026-12-19-forum-navigation.md) runs. Board links marked [missing] lack a matching local page.
 - [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
