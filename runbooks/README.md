@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
 - [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
 - [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).

@@ -191,6 +191,25 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
         expect(self.page.locator("#find-encounter")).to_be_disabled()
 
+    def test_map_edges_reject_keyboard_and_button_without_encounters(self):
+        for x, y, key, button in (
+            (0, 101, "ArrowLeft", "Move left"),
+            (179, 101, "ArrowRight", "Move right"),
+            (98, 0, "ArrowUp", "Move up"),
+            (98, 179, "ArrowDown", "Move down"),
+        ):
+            self.page.evaluate("""([x, y]) => {
+                mapX = x; mapY = y; viewX = x; viewY = y;
+                drawMap(); updateEncounterButton();
+            }""", [x, y])
+            self.page.evaluate("window.testRandomCalls = 0; window.testRandomValue = 0")
+            self.page.keyboard.press(key)
+            self.page.get_by_role("button", name=button).click()
+            self.page.wait_for_timeout(400)
+            self.assert_position(f"{x}, {y}", "safe terrain")
+            self.assert_no_battle()
+            self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
+
     def test_safe_and_eligible_terrain_and_manual_encounter(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")

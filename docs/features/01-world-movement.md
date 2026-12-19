@@ -8,6 +8,10 @@ The implementation boundary is recorded in [F01 world movement and town-safety r
 
 [World collision recovery](../../runbooks/2026-12-19-world-collision-recovery.md) establishes Standard2 blocking and encounter membership. Both movement inputs reject blocked destinations. Town grass 146 is safe. Native movement/probe entries are `0x4B6DC0` and `0x4B6FB0`; their slots were subsequently resolved in [service recovery](../../runbooks/2026-12-19-building-services-recovery.md).
 
+## Coordinate and numeric contract
+
+[Issue 80 coordinate contract](../../runbooks/2026-12-19-issue-80-coordinate-contract.md) records the native symbolic probe formula, 32-unit initialized dimensions, signed 16-bit `__vbaFpI2` conversion and per-map row-major indexing. Width and Height are PictureBox getters, but their runtime values and unit scaling are unverified. The browser currently uses zero-based integer tile indices and rejects out-of-range and blocked steps before animation. No verified conversion maps native raw X/Y to browser tiles, so the `(98,101)` browser start remains provisional.
+
 ## Objective and scope
 
 Replace provisional raw-to-tile conversion and movement/encounter cadence with documented native behavior. Recover other map rules and geographic location semantics without imposing a guessed safe-town rectangle.
