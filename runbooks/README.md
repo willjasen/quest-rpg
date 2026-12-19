@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
 - [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
 - [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
