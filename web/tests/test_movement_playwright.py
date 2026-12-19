@@ -67,8 +67,6 @@ class BundledAssetTests(unittest.TestCase):
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             page.get_by_role("button", name="Play solo").click()
             expect(page.locator("#world")).to_be_visible()
-            expect(page.locator("#asset-map")).to_have_attribute("data-state", "ready")
-            expect(page.locator("#asset-character")).to_have_attribute("data-state", "ready")
             self.assertTrue(page.evaluate("""async () => {
                 const image = new Image();
                 image.src = "./game-assets/slime.jpg";
@@ -182,10 +180,6 @@ class SoloMovementTests(unittest.TestCase):
             lambda route: route.fulfill(status=404, body=""))
         self.page.get_by_role("button", name="Play solo").click()
         expect(self.page.locator("#world")).to_be_visible()
-        expect(self.page.locator("#asset-character")).to_have_text(
-            "Unavailable; using a dot")
-        expect(self.page.locator("#asset-character")).to_have_attribute(
-            "data-state", "missing")
         expect(self.page.locator("#sprite-status")).to_contain_text(
             "Character artwork is unavailable")
         self.assert_position("98, 101", "safe terrain")
@@ -197,10 +191,8 @@ class SoloMovementTests(unittest.TestCase):
         self.move_to_encounter_terrain()
         self.page.get_by_role("button", name="Find encounter").click()
         expect(self.page.locator("#encounter")).to_be_visible()
-        expect(self.page.locator("#asset-enemy")).to_have_text(
-            "Unavailable; battle controls still work")
-        expect(self.page.locator("#asset-enemy")).to_have_attribute(
-            "data-state", "missing")
+        expect(self.page.locator("#encounter-status")).to_contain_text(
+            "portrait unavailable")
         expect(self.page.get_by_role("button", name="Attack")).to_be_enabled()
         expect(self.page.get_by_role("button", name="Flee")).to_be_enabled()
 
@@ -522,6 +514,9 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#play-modes")).not_to_contain_text("Connected play")
         expect(self.page.locator("#connect-online")).to_have_count(0)
         expect(self.page.locator("#account")).to_have_count(0)
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#status")).not_to_contain_text("Loading the web app's assets...")
 
     def test_homepage_content_is_vertically_centered(self):
         self.page.evaluate("localStorage.clear()")

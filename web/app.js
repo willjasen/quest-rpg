@@ -596,7 +596,6 @@ async function startSolo(saved = null) {
   }
   playMode = "solo";
   form.querySelector("button").disabled = true;
-  status.textContent = "Loading the web app's assets...";
   if (!await loadMap()) {
     status.textContent = "";
     playMode = null;
