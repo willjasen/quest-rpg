@@ -1,7 +1,39 @@
 /* Light touch for the locally served forum archive. */
+:root {
+  color-scheme: light;
+  --page: #f4f6fa;
+  --surface: #fff;
+  --text: #243247;
+  --link: #245b91;
+  --border: #b7c5d5;
+  --shadow: rgb(30 48 70 / 8%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+    --page: #151b25;
+    --surface: #222d3b;
+    --text: #e7edf5;
+    --link: #9cc9f4;
+    --border: #53657a;
+    --shadow: rgb(0 0 0 / 25%);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #151b25;
+  --surface: #222d3b;
+  --text: #e7edf5;
+  --link: #9cc9f4;
+  --border: #53657a;
+  --shadow: rgb(0 0 0 / 25%);
+}
+
 body {
-  background: #f4f6fa;
-  color: #243247;
+  background: var(--page);
+  color: var(--text);
   font: 16px/1.5 system-ui, sans-serif;
 }
 
@@ -16,23 +48,32 @@ body {
 }
 
 #header, #content_section, #footer_section {
-  background: #fff;
-  box-shadow: 0 3px 18px rgb(30 48 70 / 8%);
+  background: var(--surface);
+  box-shadow: 0 3px 18px var(--shadow);
   margin-bottom: 16px;
   padding: 12px;
 }
 
-a { color: #245b91; }
-a:hover { color: #153e69; }
+a { color: var(--link); }
+a:hover { text-decoration: underline; }
 
 input, button, select, textarea {
-  border: 1px solid #b7c5d5;
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 5px 8px;
 }
 
 nav[aria-label="Archive navigation"] {
+  background: var(--surface);
+  color: var(--text);
   border-radius: 6px;
+  padding: 12px;
+}
+
+nav[aria-label="Archive navigation"] button {
+  background: var(--page);
+  color: var(--text);
+  cursor: pointer;
 }
 
 @media (max-width: 700px) {
