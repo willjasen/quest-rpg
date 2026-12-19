@@ -802,16 +802,47 @@ function showBattleHit(selector) {
 }
 
 function updateHealth() {
-  const hp = `HP: ${playerHealth.current} / ${playerHealth.max}`;
-  document.querySelector("#stats").textContent = soloCharacter ?
-    `Level ${soloCharacter.level} | ${hp} | MP: ${soloCharacter.mana.current} / ${soloCharacter.mana.max} | XP: ${soloCharacter.experience} / ${experienceThreshold(soloCharacter.level)} | Gold: ${soloCharacter.gold} | STR ${soloCharacter.strength} DEF ${soloCharacter.defense} DEX ${soloCharacter.dexterity} INT ${soloCharacter.intelligence}` :
-    `${hp} (local prototype)`;
-  document.querySelector("#skill-progress").textContent = soloCharacter ?
-    `Skills: ${Object.entries(SOLO_SKILL_NAMES).map(([key, name]) =>
-      `${name} ${soloCharacter[key].toFixed(1)} (${soloCharacter.skillProgress[key]}/${skillProgressThreshold(soloCharacter[key]).toFixed(1)})`).join(" | ")}` :
-    "";
+  const statGroups = document.querySelectorAll("#stats .stat-group");
+  const statsFallback = document.querySelector("#stats-fallback");
+  for (const group of statGroups) group.hidden = !soloCharacter;
+  statsFallback.hidden = Boolean(soloCharacter);
+  if (!soloCharacter) {
+    statsFallback.textContent = `HP: ${playerHealth.current} / ${playerHealth.max} (local prototype)`;
+  } else {
+    document.querySelector("#stat-level").textContent = soloCharacter.level;
+    document.querySelector("#stat-hp-value").textContent =
+      `${playerHealth.current} / ${playerHealth.max}`;
+    const hpBar = document.querySelector("#stat-hp-bar");
+    hpBar.max = playerHealth.max;
+    hpBar.value = playerHealth.current;
+    document.querySelector("#stat-mp-value").textContent =
+      `${soloCharacter.mana.current} / ${soloCharacter.mana.max}`;
+    const mpBar = document.querySelector("#stat-mp-bar");
+    mpBar.max = soloCharacter.mana.max;
+    mpBar.value = soloCharacter.mana.current;
+    document.querySelector("#stat-xp").textContent =
+      `${soloCharacter.experience} / ${experienceThreshold(soloCharacter.level)}`;
+    document.querySelector("#stat-gold").textContent = soloCharacter.gold;
+    document.querySelector("#stat-strength").textContent = soloCharacter.strength;
+    document.querySelector("#stat-defense").textContent = soloCharacter.defense;
+    document.querySelector("#stat-dexterity").textContent = soloCharacter.dexterity;
+    document.querySelector("#stat-intelligence").textContent = soloCharacter.intelligence;
+    for (const [key, name] of Object.entries(SOLO_SKILL_NAMES)) {
+      const progress = soloCharacter.skillProgress[key];
+      const threshold = skillProgressThreshold(soloCharacter[key]);
+      document.querySelector(`#skill-${key}-value`).textContent =
+        soloCharacter[key].toFixed(1);
+      document.querySelector(`#skill-${key}-progress`).textContent =
+        `${progress} / ${threshold.toFixed(1)}`;
+      const bar = document.querySelector(`#skill-${key}-bar`);
+      bar.max = threshold;
+      bar.value = progress;
+      bar.setAttribute("aria-label", `${name} skill progress`);
+    }
+  }
   const mana = document.querySelector("#battle-player-mp");
   mana.hidden = !soloCharacter;
+  const hp = `HP: ${playerHealth.current} / ${playerHealth.max}`;
   if (soloCharacter) mana.textContent = `MP: ${soloCharacter.mana.current} / ${soloCharacter.mana.max}`;
   document.querySelector("#battle-player-hp").textContent = hp;
   const playerBar = document.querySelector("#battle-player-health");

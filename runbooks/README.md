@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Character stats layout](2026-12-19-character-stats-layout.md) — Replace the dense solo character-stat line with responsive resource, attribute and skill cards, preserving live values and progression.
 - [Saved-game refresh homepage flash](2026-12-19-refresh-homepage-flash.md) — Keep the solo homepage hidden while restoring a saved game and retain startup error recovery.
 - [Netlify game assets](2026-12-19-netlify-game-assets.md) — Package the approved browser artwork and map for the Netlify static publish directory.
 - [Issue #99 tile 23/33 region branch](2026-12-19-issue-99-tile-region-branch.md) — Confirm the region-4 chest-control disable branch and align the Llirrem browser without inventing a destination.
