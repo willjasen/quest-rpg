@@ -15,8 +15,7 @@ Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply 
 Runtime verification of failed Throw/Bowshot control rolls remains blocked because
 the existing CrossOver UI could not confirm a single live Quest launch; no
 protocol replies or runtime HP/message/control observations were attempted.
-See [issue #104](https://github.com/willjasen/quest-rpg/issues/104) and its
-[runtime-verification blocker](runbooks/2026-12-19-issue-104-ranged-runtime-verification.md).
+See [issue #104](https://github.com/willjasen/quest-rpg/issues/104).
 
 The [Quest decompilation guide](docs/quest-decompilation-guide.md) is the canonical, detailed workflow for separately authorized static research, source provenance, bounded exporters, assembly cross-checks and evidence review. It does not authorize running the client or changing the protocol.
 
