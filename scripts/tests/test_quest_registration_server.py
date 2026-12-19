@@ -75,6 +75,74 @@ class RegistrationTests(unittest.TestCase):
         )
         self.assertFalse(self.store.connection.execute("SELECT * FROM characters").fetchall())
 
+    def test_lc_request_is_recognized_without_a_guessed_reply(self):
+        server = SimpleNamespace(
+            characters=self.store,
+            add_chat_client=lambda client: None,
+            remove_chat_client=lambda client: None,
+        )
+        sock = FakeSocket([])
+        handler = RegistrationHandler(sock, ("127.0.0.1", 12345), server)
+        handler.character = ("LocalHero", "Male", "Elf")
+
+        handler.dispatch("lc")
+
+        self.assertEqual(sock.replies, [])
+
+    def test_progress_survives_database_reopen_and_reconnect(self):
+        self.store.create("LocalHero", "Male", "Elf")
+        self.store.set_password("LocalHero", "local123")
+        sign_in = wire("90:@%441=!*") + wire("88:LocalHero:local123")
+        self.exchange(
+            sign_in,
+            wire("battle_won:99:23:99::0"),  # No encounter yet.
+            wire("95:1:138"),
+            wire("battle_won:bad:12:2::0"),
+            wire("24:13") + wire("35:17"),
+            wire("79:4") + wire("63:0.2") + wire("64:7"),
+            wire("battle_won:2:12:3::0"),
+            wire("battle_won:2:12:3::0"),  # Duplicate result.
+            wire("95:1:138"),
+            wire("lup:1:10:2:0:1:1:1:0:1:1"),
+        )
+        with closing(CharacterStore(self.path)) as reopened:
+            progress = reopened.battle_progress("LocalHero")
+            self.assertEqual((progress.gold, progress.experience, progress.wins, progress.battles),
+                             (3, 5, 2, 2))
+            self.assertEqual((progress.hp, progress.max_hp, progress.mp, progress.max_mp),
+                             (10, 24, 17, 24))
+            self.assertEqual((progress.level, progress.defense, progress.dexterity,
+                              progress.strength, progress.intelligence), (2, 4, 3, 4, 4))
+
+            server = SimpleNamespace(characters=reopened, add_chat_client=lambda _: None,
+                                     remove_chat_client=lambda _: None)
+            sock = FakeSocket([sign_in + wire("otbag")])
+            RegistrationHandler(sock, ("127.0.0.1", 12345), server)
+        packet = sock.replies[-1].split(b"\x56")[-2]
+        fields = bytes(value ^ 0xFF for value in packet).decode("cp1252").split(":")
+        self.assertEqual(fields[:7], ["travelbag", "LocalHero", "0", "0", "24", "10", "3"])
+        self.assertEqual(fields[29:33], ["2", "2", "2", "5"])
+        self.assertEqual(fields[44:51], ["4", "3", "4", "4", "0", "17", "24"])
+        self.assertEqual(fields[61:63], ["0.0", "4"])
+        self.assertEqual(fields[75:77], ["0.2", "7"])
+
+    def test_escape_and_loss_use_distinct_outcomes(self):
+        self.store.create("LocalHero", "Male", "Elf")
+        self.store.set_password("LocalHero", "local123")
+        self.exchange(
+            wire("90:@%441=!*") + wire("88:LocalHero:local123"),
+            wire("95:1:20") + wire("battle_won:4:15:20::0"),
+            wire("95:1:20") + wire("set_stats_run_battle:7:0:0"),
+        )
+        self.assertEqual(self.store.battle_progress("LocalHero").hp, 7)
+        self.exchange(
+            wire("90:@%441=!*") + wire("88:LocalHero:local123"),
+            wire("95:1:20") + wire("battle_lost:0:0:-2890:-2922:1"),
+        )
+        progress = self.store.battle_progress("LocalHero")
+        self.assertEqual((progress.deaths, progress.gold, progress.experience, progress.hp),
+                         (1, 0, 19, 23))
+
     def test_chat_is_only_relayed_for_signed_in_clients(self):
         messages = []
         server = SimpleNamespace(
@@ -97,7 +165,7 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(len(messages), 1)
 
     def test_chat_broadcast_excludes_sender_and_uses_quest_framing(self):
-        server = RegistrationServer(0, self.path)
+        server = RegistrationServer("127.0.0.1", 0, self.path)
         self.addCleanup(server.server_close)
         self.addCleanup(server.characters.close)
         sender = FakeSocket([])
@@ -119,7 +187,7 @@ class RegistrationTests(unittest.TestCase):
         self.store.set_password("Alice", "alice123")
         self.store.set_password("Bob", "bob12345")
 
-        server = RegistrationServer(0, self.path)
+        server = RegistrationServer("127.0.0.1", 0, self.path)
         server_port = server.server_address[1]
         server_thread = threading.Thread(target=server.serve_forever, daemon=True)
         server_thread.start()

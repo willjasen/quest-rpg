@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
 - [Remaining-feature planning](2026-12-19-feature-roadmap.md) — Create an outstanding-feature catalog and 19 linked implementation plans, distinguishing current behavior, recovery gates, paused migration and optional connected work.
 - [Building services recovery](2026-12-19-building-services-recovery.md) — Resolve native service slots and public names, trace Armory requests, clan-log entry, Witch appearance selection and Mines setup, and correct solo panel descriptions.
@@ -19,6 +20,10 @@
 - [Web character and encounter](2026-11-13-web-character-encounter.md) — Render the installed generic character sprite and request the server's local Slime encounter.
 - [Web world entry](2026-11-13-web-world-entry.md) — Load the installed Llirrem map after browser sign-in and explore a provisional local-only view.
 - [Native web client prototype](2026-11-13-native-web-client.md) — Run the loopback browser client and gateway, and track the work remaining for a playable web port.
+- [Serve the Wayback forum locally](2026-12-19-serve-wayback-forum-locally.md) — Serve the downloaded snapshot on loopback and keep archived forum navigation on local routes.
+- [Capture Wayback forum threads](2026-12-19-capture-wayback-forum-threads.md) — Download indexed thread pages to ignored local storage and monitor progress in OrbStack.
+- [Wayback Machine Downloader with Docker](2026-12-19-wayback-machine-downloader-docker.md) — Run a digest-pinned archived-site downloader and keep its output local and ignored by Git.
+- [Slow movement in CrossOver](2026-11-13-quest-slow-movement.md) — Diagnose slow movement and compare the bottle display settings.
 - [Run Quest server with Docker Compose](2026-11-13-docker-compose-server.md) — Build and run the local Quest server with persistent SQLite storage and loopback-only host publication by default.
 - [Codex worktree and pull request workflow](2026-11-13-codex-worktree-pr-workflow.md) — Define Codex's isolated-branch, commit, push, and reviewable pull request workflow.
 - [Quest client reverse engineering](2026-11-13-quest-client-reverse-engineering.md) — Recover and analyze archived Quest Online client releases to inform a compatible server implementation.
@@ -34,3 +39,6 @@
 - [Quest music and audio troubleshooting](2026-11-13-quest-music-audio-troubleshooting.md) — Check the installed MIDI tracks, game sound setting, and CrossOver audio path.
 - [Enable Quest music](2026-11-13-enable-quest-music.md) — Back up the client config and enable the game's sound setting.
 - [Quest world entry and first encounter](2026-11-13-quest-world-entry.md) — Load Llirrem and the player sprite after sign-in, install the archived Monster Pack, and verify a local Slime encounter.
+- [Quest protocol playthrough](2026-11-13-quest-protocol-playthrough.md) — Correlate LoopHero's local Quest traffic with movement and static receive handlers; document command meanings and unresolved payload fields.
+- [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and follow the encounter-return refresh clue without guessing a protocol reply.
+- [Save local Quest battle progress](2026-11-13-quest-battle-saves.md) — Trace character updates, persist supported stats and mastery, and recover the visible stats from the pre-upgrade session.
