@@ -27,3 +27,5 @@ the fetched base was `0972c67`.
   Its initial layout test failed because autosave resumed gameplay; clearing the
   test save before measuring the landing page fixed the setup. All 24 game,
   gateway-forum and static-forum Playwright tests then passed.
+- A fourth merge incorporated the subsequent horizontal-centering fix at
+  `cb2d35f`; all 24 browser tests passed again.
