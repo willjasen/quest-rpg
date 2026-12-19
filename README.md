@@ -8,7 +8,7 @@ The repository focuses on recovering archived Windows clients and developing a c
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
-A local Ghidra pass now emits pseudocode for eight encounter, battle, spell and rendering candidates. This is not recovered buildable source: VB runtime calls, types and globals still need annotation. The proposed Rust/WASM migration is paused while original behavior is investigated; the playable browser prototype remains JavaScript/Canvas. See the [decompilation assessment](runbooks/2026-12-19-quest-decompilation.md).
+A local Ghidra exporter now covers 24 encounter, combat, character-record and rendering candidates, with incoming-reference reports and assembly-backed numeric annotations. Static analysis identifies separate player/enemy turn gauges and conditional escape with a three-attempt counter, unlike the prototype's fixed alternation and unconditional flee. Numeric pseudocode still loses VB6 floating-point calculations and return epilogues; emitted code is not recovered buildable source or a complete combat specification. The proposed Rust/WASM migration remains paused while original behavior is investigated; the playable browser prototype remains JavaScript/Canvas. See the [initial assessment](runbooks/2026-12-19-quest-decompilation.md) and [combat recovery](runbooks/2026-12-19-quest-combat-decompilation.md).
 
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
