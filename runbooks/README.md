@@ -54,6 +54,7 @@
 - [F02 map transition recovery](2026-12-19-f02-map-transition-recovery.md) — Trace the 23/33 tile callback to skill-menu state, document map-load branches and avoid naming an unconfirmed building.
 - [F02 chest control recovery](2026-12-19-f02-chest-control-recovery.md) — Map the 23/33 tile controls to a chest panel, list and gold display; retain storage and transition limitations.
 - [F02 native viewport recovery](2026-12-19-f02-native-viewport-recovery.md) — Trace main-form viewport dimensions against F01's probe formula without applying unverified coordinate conversion.
+- [F02 native return contract](2026-12-19-f02-native-return-contract.md) — Preserve verified native exit targets separately from browser placeholders and keep RestartNearTown distinct.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.

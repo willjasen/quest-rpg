@@ -26,6 +26,14 @@ Implement the native destination and return lifecycle for each verified entrance
 
 The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler; tiles 23/33 instead show a provisional chest-related notice, not working storage. The browser does not implement the native region condition. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position. The recovered raw coordinates are not applied until F01 establishes their mapping to browser coordinates.
 
+The browser now retains the recovered native exit target separately from the
+placeholder return position. Mining records `The Mines (-426, -1447)` and
+Witch records `Witch's Hovel (-60, -325)`; Armory and Barracks remain explicit
+unresolved native-return targets. `RestartNearTown (-2890, -3036)` is a
+separate restart value and is not used as an ordinary building exit. No native
+raw target is converted or substituted until F01 supplies a verified browser
+coordinate contract.
+
 ## Dependencies and unresolved decisions
 
 - Requires F01's coordinate/map contract and destination-specific assets from F18 where applicable.
