@@ -6,6 +6,8 @@
 
 [Attack recovery](../../runbooks/2026-12-19-quest-attack-recovery.md) identifies equipment attack aggregation and weapon power. [Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) identifies armor/equipment mitigation. Individual equipment-field meanings remain incomplete; solo contributes zero equipment power.
 
+[Issue #110's client recovery](../../runbooks/2026-12-19-issue-110-equipment-recovery.md) traces seven equip-slot checks, chest occupancy checks, attack/defense aggregates and the local HP/MP update order in unequip handlers. These are static client findings, not proof of server acceptance or intended field semantics. Remaining client-side record semantics and formulas are tracked in [#144](https://github.com/willjasen/quest-rpg/issues/144); the original server is inactive, so [authoritative outcome and rollback evidence](https://github.com/willjasen/quest-rpg/issues/143) remains a separate blocker.
+
 ## Objective and scope
 
 Implement item definitions, carried quantities, equipment slots and their stat effects as a foundation for trading, mining and weapon combat.
@@ -14,6 +16,7 @@ Implement item definitions, carried quantities, equipment slots and their stat e
 
 - Requires F03's character schema and F04's numeric/money contracts.
 - Recover item IDs/classes, slot compatibility, capacity/stacking, equip/unequip restrictions and stat-field meanings. Do not assign meanings from aggregate offsets alone.
+- The traced equip helper checks recognized occupied slots but shows no class/race validation; server-side rules are unknown. Unequip changes local HP/MP before its request, while authoritative outcomes, rollback and complete stat recomputation remain unresolved.
 
 ## Implementation plan
 

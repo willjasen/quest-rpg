@@ -1,12 +1,13 @@
 # Runbooks
 
+- [Ghidra 12.2 Intel verified installation](2026-12-19-ghidra-intel-verified-install.md) — Record the Intel Homebrew dependency failure, official release checksum, existing x86_64 JDK, and correct macOS `buildNatives` invocation.
+- [F06 equipment recovery](2026-12-19-issue-110-equipment-recovery.md) — Record Beta 4.4.1 client-side equipment request gates, unequip HP/MP ordering and stat aggregates; separate static findings from inactive-server uncertainties.
 - [Map error branch main sync](2026-12-19-map-error-main-sync.md) — Merge main while preserving autosave protections and the map-error dialog.
 - [Map error pop-up](2026-12-19-map-error-popup.md) — Show solo map-loading failures in a dismissible dialog.
 - [Autosave branch main sync](2026-12-19-autosave-main-sync.md) — Merge current main while retaining landing-page updates and browser autosave.
 
 - [Browser solo autosave](2026-12-19-browser-autosave.md) — Preserve supported solo progress across reloads in browser-local storage.
-
-- [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Explain why Java 8 or an absent Ghidra installation blocks a Ghidra trace, and document Intel macOS Homebrew/preflight steps.
+- [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Historical preflight and initial Homebrew route; see the [verified Ghidra 12.2 installation](2026-12-19-ghidra-intel-verified-install.md) for the working Intel procedure.
 
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
 - [F01 main conflict sync](2026-12-19-f01-main-conflict-sync.md) — Merge current main into the F01 research branch and preserve both sets of findings.
