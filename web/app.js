@@ -15,6 +15,8 @@ let battleTurnTimer = null;
 let encounterAvailable = true;
 let battlePhase = "idle";
 let playerHealth = null;
+let soloCharacter = null;
+let soloBattle = null;
 let monsterHealth = null;
 let worldMap = null;
 let mapImage = null;
@@ -39,6 +41,56 @@ const enemyTurnDelay = 550;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
+
+function randomInteger(minimum, maximum) {
+  return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
+}
+
+function roundEven(value) {
+  const lower = Math.floor(value);
+  const fraction = value - lower;
+  if (fraction === 0.5) return lower % 2 === 0 ? lower : lower + 1;
+  return fraction < 0.5 ? lower : lower + 1;
+}
+
+function experienceThreshold(level) {
+  return 2 * level * (level + 3) ** 2;
+}
+
+function dexterityRatio() {
+  const value = ((soloCharacter.dexterity + 1) / (soloCharacter.level * 0.85)) ** 0.6;
+  return Math.max(0, Math.min(2, Math.fround(roundEven(value * 1000) / 1000)));
+}
+
+function soloAttackDamage() {
+  const power = 2.25 * soloCharacter.dexterity + 1.75 * soloCharacter.strength;
+  let damage = Math.floor(
+    Math.min(playerHealth.current, playerHealth.max) / playerHealth.max * power);
+  if (damage === 0) damage = 1;
+  if (soloCharacter.level > 3 * soloCharacter.unarmed &&
+      randomInteger(1, roundEven(0.75 * soloCharacter.level)) > 3 * soloCharacter.unarmed) {
+    damage = 0;
+  }
+  return damage;
+}
+
+function soloEnemyDamage() {
+  const mitigation = Math.min(soloCharacter.defense / 3, 95);
+  let damage = Math.max(1, roundEven(
+    monsterHealth.current / monsterHealth.max * soloBattle.power * (1 - mitigation / 100)));
+  if (randomInteger(1, 9) === 1) damage = 0;
+  const ratio = dexterityRatio();
+  const roll = randomInteger(roundEven(-ratio * 10), roundEven(Math.abs(2.5 - ratio) * 1000));
+  const defense = randomInteger(1, 3);
+  if (defense === 1 && roll < soloCharacter.dodge) {
+    damage = 0;
+    addBattleLog("You dodge the Slime's attack.");
+  } else if (defense !== 1 && roll < soloCharacter.parry) {
+    damage = roundEven(damage * 0.25);
+    addBattleLog("You parry the Slime's attack.");
+  }
+  return damage;
+}
 
 function setAccountEnabled(enabled) {
   for (const button of document.querySelectorAll("#account button")) button.disabled = !enabled;
@@ -290,9 +342,15 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   spriteNumber = 1;
   await loadSprites();
   playerHealth = { max: 23, current: 23 };
+  soloCharacter = {
+    level: 1, experience: 0, gold: 0,
+    strength: 1, defense: 1, dexterity: 1, intelligence: 1,
+    mana: { max: 0, current: 0 }, unarmed: 1, dodge: 0, parry: 0,
+    allocations: [0, 0, 0, 0, 0, 0], points: 0,
+  };
   updateHealth();
   document.querySelector("#character").textContent = nickname;
-  document.querySelector("#motd").textContent = "Solo play: explore Llirrem and fight Slimes. No server or saved character data is used.";
+  document.querySelector("#motd").textContent = "Solo play: explore, fight Slimes, earn XP and gold, and allocate level-up points. Progress lasts until reload; no server or saved character data is used.";
   document.querySelector("#play-modes").hidden = true;
   document.querySelector("#world").hidden = false;
   document.querySelector("#chat-area").hidden = true;
@@ -346,6 +404,53 @@ const attack = document.querySelector("#attack");
 const flee = document.querySelector("#flee");
 const leaveEncounter = document.querySelector("#leave-encounter");
 const battleLog = document.querySelector("#battle-log");
+const allocationForm = document.querySelector("#stat-allocation");
+const allocationNames = ["Maximum HP", "STR", "DEF", "DEX", "INT", "Maximum MP"];
+
+function updateAllocation() {
+  document.querySelector("#allocation-points").textContent = `${soloCharacter.points} points remaining. Allocate all five; at most three per stat.`;
+  for (const [index, row] of [...allocationForm.querySelectorAll("[data-stat]")].entries()) {
+    row.querySelector("output").textContent = soloCharacter.allocations[index];
+    row.querySelector("[data-change='1']").disabled = soloCharacter.points === 0 ||
+      soloCharacter.allocations[index] >= 3;
+    row.querySelector("[data-change='-1']").disabled = soloCharacter.allocations[index] === 0;
+  }
+  allocationForm.querySelector("[type='submit']").disabled = soloCharacter.points !== 0;
+}
+
+allocationForm.addEventListener("click", (event) => {
+  if (battlePhase !== "allocating") return;
+  const button = event.target.closest("button[data-change]");
+  if (!button || button.disabled) return;
+  const index = Number(button.closest("[data-stat]").dataset.stat);
+  const change = Number(button.dataset.change);
+  const value = soloCharacter.allocations[index] + change;
+  if (value < 0 || value > 3 || soloCharacter.points - change < 0) return;
+  soloCharacter.allocations[index] = value;
+  soloCharacter.points -= change;
+  updateAllocation();
+});
+
+allocationForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (battlePhase !== "allocating" || soloCharacter.points !== 0 ||
+      soloCharacter.allocations.reduce((sum, value) => sum + value, 0) !== 5) return;
+  const [hp, strength, defense, dexterity, intelligence, mana] = soloCharacter.allocations;
+  playerHealth.max += hp;
+  soloCharacter.strength += strength;
+  soloCharacter.defense += defense;
+  soloCharacter.dexterity += dexterity;
+  soloCharacter.intelligence += intelligence;
+  soloCharacter.mana.max += mana;
+  addBattleLog(`Allocated: ${soloCharacter.allocations.map((value, index) =>
+    `${allocationNames[index]} +${value}`).join(", ")}. Current HP and MP are unchanged.`);
+  allocationForm.hidden = true;
+  battlePhase = "victory";
+  battleMessage.textContent = "Level-up points applied. Leave the area to continue exploring.";
+  leaveEncounter.hidden = false;
+  updateHealth();
+  leaveEncounter.focus();
+});
 
 function addBattleLog(message) {
   const line = document.createElement("p");
@@ -364,7 +469,12 @@ function showBattleHit(selector) {
 
 function updateHealth() {
   const hp = `HP: ${playerHealth.current} / ${playerHealth.max}`;
-  document.querySelector("#stats").textContent = `${hp} (local prototype)`;
+  document.querySelector("#stats").textContent = soloCharacter ?
+    `Level ${soloCharacter.level} | ${hp} | MP: ${soloCharacter.mana.current} / ${soloCharacter.mana.max} | XP: ${soloCharacter.experience} / ${experienceThreshold(soloCharacter.level)} | Gold: ${soloCharacter.gold} | STR ${soloCharacter.strength} DEF ${soloCharacter.defense} DEX ${soloCharacter.dexterity} INT ${soloCharacter.intelligence}` :
+    `${hp} (local prototype)`;
+  const mana = document.querySelector("#battle-player-mp");
+  mana.hidden = !soloCharacter;
+  if (soloCharacter) mana.textContent = `MP: ${soloCharacter.mana.current} / ${soloCharacter.mana.max}`;
   document.querySelector("#battle-player-hp").textContent = hp;
   const playerBar = document.querySelector("#battle-player-health");
   playerBar.max = playerHealth.max;
@@ -419,11 +529,15 @@ function requestEncounter() {
   attack.disabled = true;
   flee.disabled = true;
   leaveEncounter.hidden = true;
+  allocationForm.hidden = true;
   battleMessage.textContent = "Looking for an encounter...";
   encounterStatus.textContent = "Requesting a local encounter...";
   updateEncounterButton();
   battleDialog.showModal();
   if (playMode === "solo") {
+    soloCharacter.allocations.fill(0);
+    soloCharacter.points = 5;
+    soloBattle = { power: 1, fleeAttempts: 0, completed: false };
     beginSlimeBattle({ current: 5, max: 5 });
     return;
   }
@@ -439,15 +553,50 @@ function requestEncounter() {
 findEncounter.addEventListener("click", requestEncounter);
 
 function finishBattle(outcome) {
+  if (soloBattle && playMode === "solo") {
+    if (soloBattle.completed) return;
+    soloBattle.completed = true;
+    if (outcome === "victory") {
+      const reward = Math.max(2, Math.floor((soloBattle.power / 4) ** 0.97 + monsterHealth.max * 0.25));
+      const computedGold = Math.floor((Math.trunc(soloBattle.power / 4) + monsterHealth.max * 0.45) ** 0.9);
+      const gold = computedGold === 0 ? 1 : computedGold;
+      soloCharacter.experience = Math.max(0, Math.floor(soloCharacter.experience + reward));
+      soloCharacter.gold += gold;
+      addBattleLog(`Victory! Earned ${reward} XP and ${gold} gold.`);
+      // The native level check reuses the reward after crediting it.
+      if (soloCharacter.experience + reward >= experienceThreshold(soloCharacter.level)) {
+        soloCharacter.level += 1;
+        soloCharacter.points = 5;
+        outcome = "allocating";
+        allocationForm.hidden = false;
+        updateAllocation();
+        addBattleLog(`Reached level ${soloCharacter.level}. Allocate five stat points.`);
+      }
+    } else {
+      soloCharacter.gold = 0;
+      soloCharacter.experience = Math.floor(soloCharacter.level <= 50 ?
+        soloCharacter.experience * 0.95 :
+        soloCharacter.experience - (experienceThreshold(soloCharacter.level) -
+          experienceThreshold(soloCharacter.level - 1)));
+      addBattleLog("Defeat: all gold lost and the level-dependent XP penalty applied. Level is unchanged.");
+    }
+    updateHealth();
+  }
   battlePhase = outcome;
-  battleMessage.textContent = outcome === "defeat" ?
+  battleMessage.textContent = playMode === "solo" ?
+    outcome === "defeat" ? "Defeated. Leave the area to restore HP and MP at the provisional starting view." :
+      outcome === "allocating" ? "Level increased! Allocate all five points before leaving." :
+        "Slime defeated! XP and gold credited for this session." :
+    outcome === "defeat" ?
     "You were defeated. Return to the starting view to restore your local HP." :
     "You defeated the Slime! No rewards or progress are saved.";
   attack.disabled = true;
   flee.disabled = true;
-  leaveEncounter.hidden = false;
-  leaveEncounter.textContent = outcome === "defeat" ? "Recover at starting view" : "Continue exploring";
-  leaveEncounter.focus();
+  leaveEncounter.hidden = outcome === "allocating";
+  leaveEncounter.textContent = playMode === "solo" ? "Leave Area" :
+    outcome === "defeat" ? "Recover at starting view" : "Continue exploring";
+  if (outcome === "allocating") allocationForm.querySelector("button:not(:disabled)").focus();
+  else leaveEncounter.focus();
 }
 
 attack.addEventListener("click", () => {
@@ -455,22 +604,32 @@ attack.addEventListener("click", () => {
   battlePhase = "enemy-turn";
   attack.disabled = true;
   flee.disabled = true;
-  const damage = Math.min(2, monsterHealth.current);
-  monsterHealth.current = Math.max(0, monsterHealth.current - 2);
-  addBattleLog(`You hit the Slime for ${damage} HP.`);
-  showBattleHit("#battle-monster");
+  const attackDamage = playMode === "solo" ? soloAttackDamage() : 2;
+  const damage = Math.min(attackDamage, monsterHealth.current);
+  monsterHealth.current = Math.max(0, monsterHealth.current - attackDamage);
+  addBattleLog(damage === 0 ? "Your attack missed." : `You hit the Slime for ${damage} HP.`);
+  if (damage > 0) showBattleHit("#battle-monster");
   updateHealth();
   if (monsterHealth.current === 0) {
     finishBattle("victory");
     return;
   }
+  startEnemyTurn();
+});
+
+function startEnemyTurn() {
+  battlePhase = "enemy-turn";
+  attack.disabled = true;
+  flee.disabled = true;
   battleMessage.textContent = "The Slime is taking its turn...";
   battleTurnTimer = setTimeout(() => {
     battleTurnTimer = null;
     if (battlePhase !== "enemy-turn") return;
-    playerHealth.current = Math.max(0, playerHealth.current - 1);
-    addBattleLog("The Slime hits you for 1 HP.");
-    showBattleHit("#battle-player");
+    const damage = playMode === "solo" ? soloEnemyDamage() : 1;
+    const inflicted = Math.min(damage, playerHealth.current);
+    playerHealth.current = Math.max(0, playerHealth.current - damage);
+    addBattleLog(`The Slime hits you for ${inflicted} HP.`);
+    if (damage > 0) showBattleHit("#battle-player");
     updateHealth();
     if (playerHealth.current === 0) {
       finishBattle("defeat");
@@ -482,22 +641,43 @@ attack.addEventListener("click", () => {
       attack.focus();
     }
   }, enemyTurnDelay);
-});
+}
+
+function attemptFlee() {
+  if (battlePhase !== "active") return;
+  soloBattle.fleeAttempts = (soloBattle.fleeAttempts + 1) % 3;
+  if (soloCharacter.dexterity > soloCharacter.level || soloBattle.fleeAttempts === 0 ||
+      randomInteger(1, 200) <= dexterityRatio() * 100) {
+    battlePhase = "fled";
+    addBattleLog("You escaped the Slime.");
+    closeEncounter();
+  } else {
+    addBattleLog("Escape failed. The Slime takes its turn.");
+    startEnemyTurn();
+  }
+}
 
 function closeEncounter() {
-  if (battlePhase === "requesting" || battlePhase === "enemy-turn") return;
+  if (battlePhase === "requesting" || battlePhase === "enemy-turn" || battlePhase === "allocating") return;
+  if (playMode === "solo" && battlePhase === "active") {
+    attemptFlee();
+    return;
+  }
   clearTimeout(battleTurnTimer);
   battleTurnTimer = null;
   if (battlePhase === "defeat") {
     playerHealth.current = playerHealth.max;
+    if (soloCharacter) soloCharacter.mana.current = soloCharacter.mana.max;
     mapX = Math.min(98, worldMap.width - 1);
     mapY = Math.min(101, worldMap.height - 1);
     viewX = mapX;
     viewY = mapY;
     updateHealth();
     drawMap();
-    encounterStatus.textContent = "Recovered at the starting view; local HP restored.";
-  } else if (battlePhase === "active") {
+    encounterStatus.textContent = soloCharacter ?
+      "Recovered at the provisional starting view; HP and MP restored." :
+      "Recovered at the starting view; local HP restored.";
+  } else if (battlePhase === "active" || battlePhase === "fled") {
     encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
   } else if (battlePhase === "victory") {
     encounterStatus.textContent = "Slime defeated. Battle results are local and unsaved.";
@@ -545,6 +725,18 @@ function beginSlimeBattle(health) {
   attack.disabled = false;
   flee.disabled = false;
   attack.focus();
+  document.querySelector("#battle-rules").textContent = playMode === "solo" ?
+    "Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP 23/MP 0, STR/DEF/DEX/INT 1, fixed skills (Unarmed 1, Dodge/Parry 0), Slime HP 5/power 1, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented." :
+    "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
+  if (playMode === "solo") {
+    const initiative = randomInteger(2, 4);
+    const readiness = randomInteger(4, 9);
+    if (soloCharacter.dexterity < soloBattle.power / initiative &&
+        dexterityRatio() <= readiness * 0.1) {
+      addBattleLog("The Slime has the initiative.");
+      startEnemyTurn();
+    }
+  }
 }
 
 function attachSocketEvents() {

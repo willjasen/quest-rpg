@@ -18,7 +18,7 @@
     <section id="play-modes" class="panel">
       <h2>Solo play</h2>
       <p>No Quest server, account, or password required. The web app loads its bundled assets
-        automatically. Position and HP reset on reload.</p>
+        automatically. Combat, XP, gold and level-up allocations are session-only and reset on reload.</p>
       <form id="solo-play">
         <label>Character name <input name="nickname" maxlength="20" value="SoloHero" required></label>
         <button type="submit">Play solo</button>
@@ -84,11 +84,12 @@
     </section>
     <dialog id="encounter" aria-labelledby="battle-title">
       <h2 id="battle-title">Slime battle</h2>
-      <p>Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.</p>
+      <p id="battle-rules"></p>
       <div class="battle-combatants">
         <div id="battle-player">
           <h3 id="battle-player-name"></h3>
           <p id="battle-player-hp"></p>
+          <p id="battle-player-mp" hidden></p>
           <progress id="battle-player-health" max="1" value="1" aria-label="Character health"></progress>
           <canvas id="battle-player-sprite" width="96" height="128" aria-label="Character artwork"></canvas>
         </div>
@@ -101,6 +102,17 @@
       </div>
       <p id="battle-message" role="status"></p>
       <div id="battle-log" role="log" aria-label="Battle history"></div>
+      <form id="stat-allocation" hidden>
+        <h3>Level-up allocation</h3>
+        <p id="allocation-points" role="status"></p>
+        <div data-stat="0"><span>Maximum HP</span><button type="button" data-change="-1" aria-label="Remove HP point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add HP point">+</button></div>
+        <div data-stat="1"><span>STR</span><button type="button" data-change="-1" aria-label="Remove STR point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add STR point">+</button></div>
+        <div data-stat="2"><span>DEF</span><button type="button" data-change="-1" aria-label="Remove DEF point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add DEF point">+</button></div>
+        <div data-stat="3"><span>DEX</span><button type="button" data-change="-1" aria-label="Remove DEX point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add DEX point">+</button></div>
+        <div data-stat="4"><span>INT</span><button type="button" data-change="-1" aria-label="Remove INT point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add INT point">+</button></div>
+        <div data-stat="5"><span>Maximum MP</span><button type="button" data-change="-1" aria-label="Remove MP point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add MP point">+</button></div>
+        <button type="submit" disabled>Apply five points</button>
+      </form>
       <div class="battle-actions">
         <button id="attack" type="button" disabled>Attack</button>
         <button id="flee" type="button" disabled>Flee</button>

@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Solo recovered rules](2026-12-19-solo-recovered-rules.md) — Apply recovered combat, fleeing, rewards, allocation and defeat exit to browser solo play while preserving connected mode.
 - [Quest restart and allocation lifecycle recovery](2026-12-19-quest-restart-recovery.md) — Trace client-local defeat-exit HP/MP restoration, the Leave Area choice and allocation descriptor erasure.
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.

@@ -36,5 +36,8 @@ dialog::backdrop { background: rgb(0 0 0 / 75%); }
 }
 .battle-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .battle-actions button { width: auto; min-width: 7rem; }
+#stat-allocation { margin-bottom: 1rem; }
+#stat-allocation [data-stat] { display: grid; grid-template-columns: minmax(6rem, 1fr) 3rem 2rem 3rem; gap: .4rem; align-items: center; }
+#stat-allocation output { text-align: center; }
 #monster-image { max-width: 100%; max-height: 180px; display: block; }
 [hidden] { display: none !important; }
