@@ -1,5 +1,7 @@
 # Runbooks
 
+- [F06 inventory and equipment recovery](2026-12-19-f06-inventory-recovery.md) — Trace item and equipment behavior before implementing browser inventory.
+
 - [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.

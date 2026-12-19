@@ -1,10 +1,12 @@
 # F06: Inventory and equipment
 
-**Status:** No usable inventory/equipment implementation. [Roadmap](../README.md).
+**Status:** Informational backpack view only; no usable inventory/equipment model. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
 [Attack recovery](../../runbooks/2026-12-19-quest-attack-recovery.md) identifies equipment attack aggregation and weapon power. [Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) identifies armor/equipment mitigation. Individual equipment-field meanings remain incomplete; solo contributes zero equipment power.
+
+[F06 recovery](../../runbooks/2026-12-19-f06-inventory-recovery.md) directly decompiled the previously analyzed installed client's backpack loader, renderer, equipment checks and item detail parser. Its equivalence to the archived installer remains unverified. The view shows five display positions as unavailable, not as empty items or a universal capacity. Identity and field recovery, equipment behavior, and atomic operations remain tracked separately.
 
 ## Objective and scope
 
