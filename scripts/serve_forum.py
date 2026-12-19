@@ -19,11 +19,12 @@ SUBJECT = re.compile(r'id="subject_(\d+)"[^>]*>\s*<a [^>]*href="[^"]*?topic[,=](
 PAGE = re.compile(r'Pages:.*?\[<(?:b|strong)>(\d+)</', re.I)
 ROUTE = re.compile(r'/forum/index\.php[/?](topic|board)[,=](\d+)\.(msg\d+|\d+)(?:\.html)?')
 LINK = re.compile(r'(<a\b[^>]*?\bhref=")(/forum/index\.php[/?](?:topic|board)[,=]\d+\.(?:msg)?\d+(?:\.html)?)(#[^"]*)?("[^>]*>)(.*?)</a>', re.I | re.S)
-NAV = '<nav aria-label="Archive navigation"><a href="/forum/">Forum home</a> · <a href="/forum/topics">Browse saved topics</a> · <button type="button" id="theme-toggle">Theme: System</button></nav>'
+NAV = '<nav aria-label="Archive navigation"><a href="/forum/">Forum home</a> <a href="/forum/topics">Browse saved topics</a> <button type="button" id="theme-toggle">Theme: Light</button></nav>'
 THEME_SCRIPT = '''(() => {
-  const modes = ['system', 'light', 'dark'];
-  let mode = localStorage.getItem('forum-theme');
-  if (!modes.includes(mode)) mode = 'system';
+  const savedMode = localStorage.getItem('forum-theme');
+  let mode = ['light', 'dark'].includes(savedMode)
+    ? savedMode
+    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   const apply = () => {
     document.documentElement.dataset.theme = mode;
     const button = document.getElementById('theme-toggle');
@@ -33,7 +34,7 @@ THEME_SCRIPT = '''(() => {
   document.addEventListener('DOMContentLoaded', () => {
     apply();
     document.getElementById('theme-toggle').addEventListener('click', () => {
-      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      mode = mode === 'light' ? 'dark' : 'light';
       localStorage.setItem('forum-theme', mode);
       apply();
     });
