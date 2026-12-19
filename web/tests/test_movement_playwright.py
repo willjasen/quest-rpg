@@ -279,6 +279,37 @@ class SoloMovementTests(unittest.TestCase):
         button.tap()
         expect(panel).to_be_hidden()
 
+    def test_attribution_narrow_layout_with_wrapped_forum_label(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        page.add_style_tag(content="#forum-archive span { letter-spacing: .2em; }")
+        page.get_by_role("button", name="Attribution", exact=True).tap()
+        expect(page.locator("#attribution-panel")).to_be_visible()
+        bounds = page.evaluate("""() => {
+          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const button = document.querySelector("#attribution").getBoundingClientRect();
+          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
+          return {
+            forumHeight: forum.height, buttonHeight: button.height,
+            forumTop: forum.top, buttonTop: button.top,
+            separated: button.left >= forum.right,
+            buttonsFit: forum.left >= 0 && button.right <= innerWidth,
+            panelFits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertGreater(bounds["forumHeight"], bounds["buttonHeight"] + 4)
+        self.assertTrue(bounds["separated"], bounds)
+        self.assertAlmostEqual(bounds["forumTop"], bounds["buttonTop"], delta=2, msg=bounds)
+        self.assertTrue(bounds["buttonsFit"], bounds)
+        self.assertTrue(bounds["panelFits"], bounds)
+        self.assertTrue(bounds["noOverflow"], bounds)
+
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
         expect(self.page.locator('meta[name="description"]')).to_have_attribute(
