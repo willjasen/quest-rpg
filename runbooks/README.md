@@ -1,7 +1,9 @@
 # Runbooks
 
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
+- [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
+- [F02 location transitions](2026-12-19-f02-location-transitions.md) — Record verified destination panels, browser transition state, explicit unresolved entrances and the native exit-coordinate boundary.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
