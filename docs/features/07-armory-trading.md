@@ -2,6 +2,8 @@
 
 **Status:** Informational panel only; transaction/data recovery needed. [Roadmap](../README.md).
 
+[Transaction completion review](../../runbooks/2026-12-19-f07-transaction-completion.md) for [issue #85](https://github.com/willjasen/quest-rpg/issues/85) records the current request/response evidence and the proposed atomic solo contract. Native acknowledgement, rollback, quote lifetime and update ordering remain unverified, so the panel must not treat an optimistic debit or generic refresh as completion.
+
 ## Existing behavior and evidence
 
 [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) resolves Armory `0x4AC0F0`, its `open_store` request and stock loader `0x4AE6E0`. The loader distributes supplied category data; it is not a fixed-price catalog recovered from the executable.
