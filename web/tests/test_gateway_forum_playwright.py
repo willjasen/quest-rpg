@@ -59,7 +59,7 @@ class GatewayForumTest(unittest.TestCase):
                         wasm_statuses = []
                         archive.on("response", lambda response: wasm_statuses.append(response.status)
                                    if response.url.endswith("/forum/docfind_bg.wasm") else None)
-                        archive.route("**/forum/literal?*", lambda route: route.fulfill(
+                        archive.route("**/forum/posts.json", lambda route: route.fulfill(
                             status=200, content_type="application/json", body="[]"))
                         archive.goto(f"http://127.0.0.1:{port}/forum/topics?q=meditation")
                         expect(archive.locator("#results")).to_contain_text("meditation")

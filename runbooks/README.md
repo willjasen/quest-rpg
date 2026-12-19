@@ -1,5 +1,13 @@
 # Runbooks
 
+- [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
+- [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
+- [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
+- [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
+- [F05 combat scheduling](2026-12-19-f05-combat-scheduling.md) — Replace fixed solo alternation with a cancelable logical gauge scheduler and stale-turn cancellation.
+- [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).
+- [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
+- [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
 - [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
@@ -15,8 +23,13 @@
 - [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.
 - [F03 character and enemy data](2026-12-19-f03-character-enemy-data.md) - Define stable, validated fixture records and supported encounter selection boundaries.
+- [F03 decompilation evidence](2026-12-19-f03-decompilation-evidence.md) — Record character-record and encounter-handler findings from the 69-routine client decompilation and distinguish them from unresolved server data.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
 - [F02 location transitions](2026-12-19-f02-location-transitions.md) — Record verified destination panels, browser transition state, explicit unresolved entrances and the native exit-coordinate boundary.
+- [F02 native exit decompilation](2026-12-19-f02-native-exit-decompilation.md) — Recover location-specific native raw exit positions from the exact Beta 4.4.1 client, cross-check them in assembly and document why browser coordinate conversion remains unresolved.
+- [F02 map transition recovery](2026-12-19-f02-map-transition-recovery.md) — Trace the 23/33 tile callback to skill-menu state, document map-load branches and avoid naming an unconfirmed building.
+- [F02 chest control recovery](2026-12-19-f02-chest-control-recovery.md) — Map the 23/33 tile controls to a chest panel, list and gold display; retain storage and transition limitations.
+- [F02 native viewport recovery](2026-12-19-f02-native-viewport-recovery.md) — Trace main-form viewport dimensions against F01's probe formula without applying unverified coordinate conversion.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.

@@ -2,7 +2,7 @@
 
 ## Objective and initial state
 
-Continue the [attack recovery](2026-12-19-quest-attack-recovery.md) by tracing the separate ranged handler. The current Ghidra export covers 69 candidate routines for the hash-verified Quest Beta 4.4.1 client. Starter values, server-selected enemy data and browser combat remain provisional. The worktree was fast-forwarded to current `origin/main` before this investigation.
+Continue the [attack recovery](2026-12-19-quest-attack-recovery.md) by tracing the separate ranged handler. The Ghidra export at the time covered 69 candidate routines for the hash-verified Quest Beta 4.4.1 client. Starter values, server-selected enemy data and browser combat remain provisional. The worktree was fast-forwarded to current `origin/main` before this investigation.
 
 ## Actions and reproducible commands
 
