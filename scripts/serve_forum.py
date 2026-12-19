@@ -1,5 +1,10 @@
 """Index the saved Quest forum. Pass --apply to serve on loopback."""
 import argparse
+import json
+from functools import lru_cache
+import subprocess
+import tempfile
+from html.parser import HTMLParser
 from html import escape, unescape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import mimetypes
@@ -15,10 +20,71 @@ LINK = re.compile(r'(<a\b[^>]*?\bhref=")(/forum/index\.php[/?](?:topic|board)[,=
 NAV = '<nav style="padding:12px;background:#fff;color:#222;font:16px sans-serif"><a href="/">Forum home</a> · <a href="/topics">Browse saved topics</a></nav>'
 
 
+SEARCH_FORM = re.compile(r'<form\b[^>]*action="[^"]*action=search2[^"]*"[^>]*>.*?</form>', re.I | re.S)
+SEARCH_LINK = re.compile(r'href="/forum/index\.php\?[^"]*action=search[^"]*"', re.I)
+
+
+def search_form(query=''):
+    return ('<form action="/topics" method="get" role="search">'
+            f'<input type="search" name="q" aria-label="Search saved forum" value="{escape(query)}" '
+            'placeholder="Search posts, titles or topic numbers"> <button>Search</button></form>')
+
+
+class PostText(HTMLParser):
+    """Capture only the post div, including text within nested formatting."""
+
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'div' and (self.depth or dict(attrs).get('class') == 'post'):
+            self.depth += 1
+
+    def handle_endtag(self, tag):
+        if tag == 'div' and self.depth:
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.parts.append(data)
+
+
+def build_search(archive):
+    cached_page = lru_cache(maxsize=32)(read_page)
+    documents = []
+    for key, path in archive.routes.items():
+        kind, topic, target = key
+        if kind != 'topic' or not target.startswith('msg'):
+            continue
+        message = target[3:]
+        fragment = cached_page(path).split(f'id="subject_{message}"', 1)[1].split('id="subject_', 1)[0]
+        parser = PostText()
+        parser.feed(fragment)
+        body = ' '.join(' '.join(parser.parts).split())
+        if body:
+            documents.append(dict(title=archive.titles[topic], category='Forum',
+                                  href=f'/forum/index.php/topic,{topic}.{target}.html#subject_{message}',
+                                  body=body))
+    archive.documents = documents
+    if not documents:
+        return {}
+    print(f'Building DocFind index for {len(documents)} posts', flush=True)
+    with tempfile.TemporaryDirectory() as temp:
+        source = Path(temp) / 'posts.json'
+        output = Path(temp) / 'index'
+        source.write_text(json.dumps(documents, ensure_ascii=False), encoding='utf-8')
+        subprocess.run(['docfind', source, output], check=True)
+        return {'/docfind.js': ((output / 'docfind.js').read_bytes(), 'text/javascript'),
+                '/docfind_bg.wasm': ((output / 'docfind_bg.wasm').read_bytes(), 'application/wasm'),
+                '/search.js': (Path(__file__).with_name('forum_search.js').read_bytes(), 'text/javascript')}
+
+
 def document(title, content):
     return (f'<!doctype html><meta charset="utf-8"><title>{title}</title>'
             '<style>body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:17px/1.6 system-ui}'
-            'a{color:#174b87} input,button{font:inherit}</style>'
+            'a{color:#174b87} input,button{font:inherit} input{width:min(65%,30rem)} ol li{margin-bottom:1rem;overflow-wrap:anywhere}</style>'
             f'{NAV}<h1>{title}</h1>{content}')
 
 
@@ -37,6 +103,7 @@ class Archive:
         self.pages = {}
         self.aliases = {}
         self.messages = set()
+        self.documents = []
         for snapshot in ('latest', 'earlier-2006-2015-partial'):
             for host in ('www.questrpg.org', 'questrpg.org'):
                 root = directory / snapshot / host / 'forum'
@@ -101,11 +168,13 @@ class Archive:
             title = self.titles[topic]
             if query.casefold() in f'{topic} {title}'.casefold():
                 items.append(f'<li>{escape(title)} · {self.page_links(topic)}</li>')
-        return document('Saved forum topics',
-                        f'<form><input name="q" aria-label="Title or topic number" '
-                        f'placeholder="Title or topic number" value="{escape(query)}"> '
-                        f'<button>Search</button></form><p>{len(items)} matching topics</p>'
-                        f'<ul>{"".join(items)}</ul>')
+        results = ''
+        if query:
+            results = ('<section><h2>Matching posts</h2><p role="status">Searching saved posts…</p>'
+                       '<ol id="results"></ol></section><script type="module" src="/search.js"></script>'
+                       '<h2>Matching titles and topic numbers</h2>')
+        return document('Saved forum topics', search_form(query) + results +
+                        f'<p>{len(items)} matching topics</p><ul>{"".join(items)}</ul>')
 
     def missing(self, route):
         match = ROUTE.fullmatch(route)
@@ -134,8 +203,24 @@ class Handler(BaseHTTPRequestHandler):
         request = urlsplit(self.path)
         route = unquote(request.path)
         archive = self.server.archive
+        if route in self.server.assets:
+            return self.reply(*self.server.assets[route], 200)
+        if route == '/forum/index.php' and 'action=search' in request.query:
+            self.send_response(302)
+            self.send_header('Location', '/topics')
+            self.end_headers()
+            return
+        if route == '/literal':
+            query = parse_qs(request.query).get('q', [''])[0].strip().casefold()
+            matches = []
+            for post in archive.documents:
+                if query and query in post['body'].casefold():
+                    matches.append(post)
+                    if len(matches) == 50:
+                        break
+            return self.reply(json.dumps(matches).encode(), 'application/json', 200)
         if route == '/topics':
-            return self.html(archive.catalog(parse_qs(request.query).get('q', [''])[0]))
+            return self.html(archive.catalog(parse_qs(request.query).get('q', [''])[0].strip()))
         if route == '/forum/index.php' and request.query:
             route += '?' + unquote(request.query)
         path = archive.resolve(route)
@@ -143,6 +228,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.html(archive.missing(route), 404)
         if 'index.php' in path.parts or path.name.startswith('index.php?') or path.suffix == '.html':
             page = LINK.sub(archive.annotate, read_page(path))
+            page = SEARCH_FORM.sub('<archive-search></archive-search>', page)
+            page = re.sub(r'<(input|button|select|textarea)\b', r'<\1 disabled', page, flags=re.I)
+            page = page.replace('<archive-search></archive-search>', search_form())
+            page = SEARCH_LINK.sub('href="/topics"', page)
             nav = NAV
             match = ROUTE.fullmatch(route)
             if match and match.groups() in archive.aliases and match.groups() not in archive.routes:
@@ -159,10 +248,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
-        forms = "'self'" if urlsplit(self.path).path == '/topics' else "'none'"
+        scripts = "'self' 'wasm-unsafe-eval'" if urlsplit(self.path).path == '/topics' else "'none'"
         self.send_header('Content-Security-Policy',
                          "default-src 'self'; style-src 'self' 'unsafe-inline'; "
-                         f"script-src 'none'; form-action {forms}; base-uri 'none'")
+                         f"script-src {scripts}; form-action 'self'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(body)
 
@@ -178,8 +267,13 @@ def main():
     archive = Archive(directory)
     print(f'{len(archive.pages)} topics, {len(archive.messages)} distinct post IDs', flush=True)
     if args.apply:
+        try:
+            assets = build_search(archive)
+        except (OSError, subprocess.CalledProcessError) as error:
+            parser.error(f'Cannot build forum search. Check docfind on PATH and script files. {error}')
         with ThreadingHTTPServer(('127.0.0.1', 8080), Handler) as server:
             server.archive = archive
+            server.assets = assets
             print('Serving http://127.0.0.1:8080/topics', flush=True)
             server.serve_forever()
 
