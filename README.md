@@ -38,15 +38,16 @@ The server listens on TCP port `16161`. Compose publishes it only on host loopba
 
 ### Download an archived website from the Wayback Machine
 
-Docker is also configured for the Wayback Machine Downloader. Preview the Quest forum captures from 2006–2015 with:
+The downloader image is available through Docker. Its built-in listing API returns HTTP 400 for this forum, so CDX inventory was used to locate the latest usable crawl. The 11 HTML pages from June 2, 2015 are already downloaded locally. To fetch an individual archived page with the pinned image, for example the homepage:
 
 ```sh
-WAYBACK_URL=http://www.questrpg.org docker compose --profile wayback run --rm --entrypoint wayback_machine_downloader wayback-downloader http://www.questrpg.org --from 2006 --to 2015 --only /forum/ --list --directory /downloads
+mkdir -p wayback-downloads/latest/www.questrpg.org/forum
+docker run --rm -v "$PWD/wayback-downloads:/downloads" --entrypoint curl docker.io/hartator/wayback-machine-downloader@sha256:9aace3295188e6993d5af0c3487e2167dd2f60106502e942915e2b0ea3d4ed11 -LfsS "https://web.archive.org/web/20150602001907id_/http://www.questrpg.org/forum/" -o /downloads/latest/www.questrpg.org/forum/index.html
 ```
 
-After reviewing the inventory, download the forum files by removing `--list` from that command. Files go into the local `wayback-downloads/` folder, which is ignored by Git. The previous conversation suggests also researching `quest.dfxwebs.com` because older captures may exist there. See the [Wayback downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for details. The downloader image is pinned by digest for repeatable pulls.
+The previous conversation suggests also researching `quest.dfxwebs.com` because older captures may exist there. See the [Wayback downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for details. The downloader image is pinned by digest for repeatable pulls.
 
-The container's listing mode currently returns HTTP 400 for this forum. A CDX API inventory of forum URLs from 2006–2015 is saved locally at `wayback-downloads/quest-forum-cdx-2006-2015.json`; this file and future downloads are ignored by Git.
+The latest usable forum HTML crawl is June 2, 2015. Its 11 pages are downloaded under `wayback-downloads/latest/www.questrpg.org/forum/`; later captures through August 2024 are theme assets. A partial set of earlier pages is kept separately under `wayback-downloads/earlier-2006-2015-partial/`. CDX inventories and manifests are local under `wayback-downloads/`. All downloaded content and indexes are ignored by Git. See the [Wayback downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for scope and limitations.
 
 The container runs as an unprivileged user. For local password setup, first create a character through the client, then run:
 
