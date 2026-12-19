@@ -8,10 +8,13 @@ import ghidra.program.model.listing.FunctionIterator;
 import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.ParameterImpl;
 import ghidra.program.model.listing.ReturnParameterImpl;
+import ghidra.program.model.listing.VariableStorage;
 import ghidra.program.model.data.DataType;
+import ghidra.program.model.data.DoubleDataType;
 import ghidra.program.model.data.FloatDataType;
 import ghidra.program.model.data.Float10DataType;
 import ghidra.program.model.data.IntegerDataType;
+import ghidra.program.model.data.LongLongDataType;
 import ghidra.program.model.data.PointerDataType;
 import ghidra.program.model.data.ShortDataType;
 import ghidra.program.model.symbol.Reference;
@@ -46,15 +49,39 @@ public class QuestDecompile extends GhidraScript {
 
     private void annotateX87Conversion(Function function) throws Exception {
         String name = function.getName();
+        boolean integer = name.equals("__vbaFpI4") || name.equals("__vbaR8IntI4");
+        boolean currency = name.equals("__vbaFpCy");
         DataType result = name.equals("__vbaFPInt") ? Float10DataType.dataType :
-            name.equals("__vbaFpI4") ? IntegerDataType.dataType : ShortDataType.dataType;
+            integer ? IntegerDataType.dataType :
+            currency ? LongLongDataType.dataType : ShortDataType.dataType;
         String register = name.equals("__vbaFPInt") ? "ST0" :
-            name.equals("__vbaFpI4") ? "EAX" : "AX";
+            integer ? "EAX" : "AX";
+        ReturnParameterImpl returned = currency ?
+            new ReturnParameterImpl(result, new VariableStorage(currentProgram,
+                currentProgram.getRegister("EDX"), currentProgram.getRegister("EAX")), currentProgram) :
+            new ReturnParameterImpl(result, currentProgram.getRegister(register), currentProgram);
         function.updateFunction("__cdecl",
-            new ReturnParameterImpl(result, currentProgram.getRegister(register), currentProgram),
+            returned,
             Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.USER_DEFINED,
             new ParameterImpl("number", Float10DataType.dataType,
                 currentProgram.getRegister("ST0"), currentProgram));
+    }
+
+    private void annotateDivision(long entry, DataType denominator) throws Exception {
+        Function function = getFunctionAt(toAddr(entry));
+        if (function != null && function.isThunk()) {
+            function = function.getThunkedFunction(true);
+        }
+        if (function == null) {
+            throw new IllegalStateException("Expected compatibility-division thunk target was not identified.");
+        }
+        function.updateFunction("__stdcall",
+            new ReturnParameterImpl(Float10DataType.dataType,
+                currentProgram.getRegister("ST0"), currentProgram),
+            Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.USER_DEFINED,
+            new ParameterImpl("numerator", Float10DataType.dataType,
+                currentProgram.getRegister("ST0"), currentProgram),
+            new ParameterImpl("denominator", denominator, 4, currentProgram));
     }
 
     private void annotateNumericHelpers() throws Exception {
@@ -78,8 +105,18 @@ public class QuestDecompile extends GhidraScript {
             true, SourceType.USER_DEFINED,
             new ParameterImpl("dexterity_override", new PointerDataType(IntegerDataType.dataType), currentProgram),
             new ParameterImpl("player_level_override", new PointerDataType(ShortDataType.dataType), currentProgram));
+        Function experience = getFunctionAt(toAddr(0x45e320L));
+        if (experience == null) {
+            throw new IllegalStateException("Expected experience-threshold helper was not identified.");
+        }
+        experience.updateFunction("__stdcall",
+            new ReturnParameterImpl(Float10DataType.dataType,
+                currentProgram.getRegister("ST0"), currentProgram),
+            Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.USER_DEFINED,
+            new ParameterImpl("level_override", new PointerDataType(ShortDataType.dataType), 4, currentProgram));
         FunctionIterator imports = currentProgram.getFunctionManager().getExternalFunctions();
         boolean randomImportFound = false;
+        boolean powerImportFound = false;
         int conversionsFound = 0;
         while (imports.hasNext()) {
             Function imported = imports.next();
@@ -90,17 +127,29 @@ public class QuestDecompile extends GhidraScript {
                 imported.replaceParameters(Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS,
                     true, SourceType.USER_DEFINED,
                     new ParameterImpl("number", new PointerDataType(), currentProgram));
+            } else if (imported.getName().equals("__vbaPowerR8")) {
+                powerImportFound = true;
+                imported.setCallingConvention("__stdcall");
+                imported.setReturnType(DoubleDataType.dataType, SourceType.USER_DEFINED);
+                imported.replaceParameters(Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS,
+                    true, SourceType.USER_DEFINED,
+                    new ParameterImpl("base", DoubleDataType.dataType, currentProgram),
+                    new ParameterImpl("exponent", DoubleDataType.dataType, currentProgram));
             } else if (imported.getName().equals("__vbaFPInt") ||
                     imported.getName().equals("__vbaFpI4") ||
                     imported.getName().equals("__vbaFpI2") ||
-                    imported.getName().equals("__vbaR8IntI2")) {
+                    imported.getName().equals("__vbaR8IntI2") ||
+                    imported.getName().equals("__vbaR8IntI4") ||
+                    imported.getName().equals("__vbaFpCy")) {
                 annotateX87Conversion(imported);
                 conversionsFound++;
             }
         }
-        if (!randomImportFound || conversionsFound != 4) {
-            throw new IllegalStateException("Expected VB random and x87 conversion imports were not identified.");
+        if (!randomImportFound || !powerImportFound || conversionsFound != 6) {
+            throw new IllegalStateException("Expected VB random, power and x87 conversion imports were not identified.");
         }
+        annotateDivision(0x404c24L, DoubleDataType.dataType);
+        annotateDivision(0x404c1eL, IntegerDataType.dataType);
         annotateSharedReturn(0x4612f0L, 0x461362L, 0x461373L, 0x461374L, 0x461389L);
         annotateSharedReturn(0x4805d0L, 0x48074cL, 0x480767L, 0x480768L, 0x48077dL);
     }
@@ -126,13 +175,16 @@ public class QuestDecompile extends GhidraScript {
             "dexterity_ratio", "disable_battle_timers", "player_gauge_update", "turn_scheduler",
             "turn_dispatch", "gauge_setup", "attack_action_candidate",
             "battle_action_candidate_a", "battle_action_candidate_b", "character_record",
-            "battle_control_setup", "ranged_attack_candidate", "enable_battle_actions",
+            "allocation_control_setup", "ranged_attack_candidate", "enable_battle_actions",
             "melee_attack_candidate", "skill_multiplier_candidate",
             "equipment_attack_aggregate", "equipment_defense_aggregate",
             "intelligence_ratio_candidate", "skill_progress_candidate",
             "skill_names", "skill_threshold", "skill_increase_candidate",
             "enemy_gauge_update", "battle_message_update", "sleep_thunk",
-            "timing_writer_a", "timing_writer_b"
+            "timing_writer_a", "timing_writer_b", "experience_threshold",
+            "post_victory_controls", "position_x_setter", "position_y_setter",
+            "allocation_increase", "allocation_decrease", "allocation_apply",
+            "battle_ui_cleanup", "allocation_display"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -146,7 +198,10 @@ public class QuestDecompile extends GhidraScript {
             0x480380L, 0x480360L, 0x4803c0L, 0x487080L,
             0x486ec0L, 0x487050L, 0x487bb0L,
             0x4d88c0L, 0x4d9d20L, 0x416e20L,
-            0x455b20L, 0x4e7920L
+            0x455b20L, 0x4e7920L, 0x45e320L,
+            0x4de6a0L, 0x486b10L, 0x486b40L,
+            0x4cdd00L, 0x4cde60L, 0x4cdfc0L,
+            0x4de880L, 0x4df4f0L
         };
         DecompInterface decompiler = new DecompInterface();
         decompiler.toggleCCode(true);
@@ -165,7 +220,9 @@ public class QuestDecompile extends GhidraScript {
             globals.println("global_address\treference_from\treference_type\tcontaining_function");
             for (long global : new long[] {
                     0x4ef0b8L, 0x4ef861L, 0x4ef834L, 0x4ef418L,
-                    0x4ef83cL, 0x4ef836L, 0x4ef838L}) {
+                    0x4ef83cL, 0x4ef836L, 0x4ef838L, 0x4ef130L,
+                    0x4ef420L, 0x4ef830L, 0x4ef7bcL, 0x4ef840L,
+                    0x4ef0b0L, 0x4ef124L, 0x4ef128L, 0x4ef430L, 0x4ef434L, 0x4ef854L}) {
                 for (Reference reference : getReferencesTo(toAddr(global))) {
                     Function caller = getFunctionContaining(reference.getFromAddress());
                     globals.printf("%x\t%s\t%s\t%s%n", global, reference.getFromAddress(),
