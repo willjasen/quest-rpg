@@ -190,9 +190,12 @@ class SoloMovementTests(unittest.TestCase):
           const button = document.querySelector("#forum-archive").getBoundingClientRect();
           const links = document.querySelector(".forum-link").getBoundingClientRect();
           const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          const about = document.querySelector("#about").getBoundingClientRect();
           return {
             belowPanel: button.top >= panel.bottom,
             centered: Math.abs((links.left + links.width / 2) - (window.innerWidth / 2)) < 2,
+            aboutOnLeft: about.right <= button.left &&
+                Math.abs(about.top - button.top) < 2,
             attributionOnRight: attribution.left >= button.right &&
                 Math.abs(attribution.top - button.top) < 2
           };
@@ -200,12 +203,119 @@ class SoloMovementTests(unittest.TestCase):
         colors = self.page.evaluate("""() => ({
           forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
           play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor,
+          about: getComputedStyle(document.querySelector("#about")).backgroundColor,
           attribution: getComputedStyle(document.querySelector("#attribution")).backgroundColor
         })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
+        self.assertTrue(position["aboutOnLeft"])
         self.assertTrue(position["attributionOnRight"])
-        self.assertEqual(len(set(colors.values())), 3, colors)
+        self.assertEqual(len(set(colors.values())), 4, colors)
+
+    def test_about_hover_overview_and_dismissal(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="About", exact=True)
+        panel = self.page.get_by_role("region", name="About Quest RPG")
+        expect(panel).to_be_hidden()
+        expect(button).to_have_attribute("aria-controls", "about-panel")
+        button.hover()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(panel).to_contain_text("unofficial browser-native solo prototype")
+        expect(panel).to_contain_text("No Quest server, account or password")
+        expect(panel).to_contain_text("not across devices")
+        expect(panel).to_contain_text("others remain provisional")
+        expect(panel).to_contain_text("Inventory, equipment, trading and spells are not implemented")
+        expect(panel).to_contain_text("requires the bundled game assets")
+        panel.get_by_role("heading").hover()
+        expect(panel).to_be_visible()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_hidden()
+        expect(button).to_have_attribute("aria-expanded", "false")
+
+        button.click()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.click()
+        expect(panel).to_be_hidden()
+        self.page.mouse.move(4, 4)
+        button.hover()
+        panel.get_by_role("button", name="Close about").focus()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.focus()
+        self.page.keyboard.press("Tab")
+        self.page.keyboard.press("Tab")
+        expect(panel).to_be_hidden()
+
+    def test_about_keyboard_close_and_popup_switching(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="About", exact=True)
+        panel = self.page.locator("#about-panel")
+        button.focus()
+        button.press("Enter")
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Tab")
+        close = self.page.get_by_role("button", name="Close about")
+        expect(close).to_be_focused()
+        self.page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        expect(button).to_have_attribute("aria-expanded", "false")
+        button.press("Space")
+        self.page.keyboard.press("Tab")
+        close.press("Enter")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        button.press("Enter")
+        self.page.mouse.click(4, 4)
+        expect(panel).to_be_hidden()
+
+        button.click()
+        self.page.get_by_role("button", name="Attribution", exact=True).click()
+        expect(panel).to_be_hidden()
+        expect(self.page.locator("#attribution-panel")).to_be_visible()
+        button.click()
+        expect(panel).to_be_visible()
+        expect(self.page.locator("#attribution-panel")).to_be_hidden()
+
+    def test_about_touch_and_narrow_layout(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        button = page.get_by_role("button", name="About", exact=True)
+        panel = page.locator("#about-panel")
+        button.tap()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        bounds = page.evaluate("""() => {
+          const panel = document.querySelector("#about-panel").getBoundingClientRect();
+          const about = document.querySelector("#about").getBoundingClientRect();
+          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          return {
+            fits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            ordered: about.right <= forum.left && forum.right <= attribution.left,
+            aligned: Math.abs(about.top - forum.top) < 2 &&
+                Math.abs(attribution.top - forum.top) < 2,
+            buttonsFit: about.left >= 0 && attribution.right <= innerWidth,
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertTrue(all(bounds.values()), bounds)
+        page.get_by_role("button", name="Close about").tap()
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        button.tap()
+        expect(panel).to_be_visible()
+        button.tap()
+        expect(panel).to_be_hidden()
 
     def test_attribution_hover_credits_and_dismissal(self):
         self.page.evaluate("localStorage.clear()")

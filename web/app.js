@@ -640,55 +640,59 @@ document.querySelector("#forum-archive").addEventListener("click", () => {
   window.open("/forum/", "_blank", "noopener,noreferrer");
 });
 
-const attributionControl = document.querySelector("#attribution-control");
-const attributionButton = document.querySelector("#attribution");
-const attributionPanel = document.querySelector("#attribution-panel");
-let attributionPinned = false;
-let attributionHovered = false;
+function setupInfoPopup(id) {
+  const control = document.querySelector(`#${id}-control`);
+  const button = document.querySelector(`#${id}`);
+  const panel = document.querySelector(`#${id}-panel`);
+  let pinned = false;
+  let hovered = false;
 
-function showAttribution() {
-  attributionPanel.hidden = false;
-  attributionButton.setAttribute("aria-expanded", "true");
+  function show() {
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+  }
+
+  function hide() {
+    pinned = false;
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    if (panel.contains(document.activeElement)) button.focus();
+  }
+
+  control.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hovered = true;
+    show();
+  });
+  control.addEventListener("pointerleave", () => {
+    hovered = false;
+    if (!pinned && !panel.contains(document.activeElement)) hide();
+  });
+  button.addEventListener("click", () => {
+    if (pinned) {
+      hide();
+    } else {
+      pinned = true;
+      show();
+    }
+  });
+  control.addEventListener("focusout", (event) => {
+    if (!pinned && !hovered && !control.contains(event.relatedTarget)) hide();
+  });
+  document.querySelector(`#close-${id}`).addEventListener("click", hide);
+  document.addEventListener("click", (event) => {
+    if (!control.contains(event.target)) hide();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      event.preventDefault();
+      hide();
+    }
+  });
 }
 
-function hideAttribution() {
-  attributionPinned = false;
-  attributionPanel.hidden = true;
-  attributionButton.setAttribute("aria-expanded", "false");
-  if (attributionPanel.contains(document.activeElement)) attributionButton.focus();
-}
-
-attributionControl.addEventListener("pointerenter", (event) => {
-  if (event.pointerType !== "mouse") return;
-  attributionHovered = true;
-  showAttribution();
-});
-attributionControl.addEventListener("pointerleave", () => {
-  attributionHovered = false;
-  if (!attributionPinned && !attributionPanel.contains(document.activeElement)) hideAttribution();
-});
-attributionButton.addEventListener("click", () => {
-  if (attributionPinned) {
-    hideAttribution();
-  } else {
-    attributionPinned = true;
-    showAttribution();
-  }
-});
-attributionControl.addEventListener("focusout", (event) => {
-  if (!attributionPinned && !attributionHovered &&
-      !attributionControl.contains(event.relatedTarget)) hideAttribution();
-});
-document.querySelector("#close-attribution").addEventListener("click", hideAttribution);
-document.addEventListener("click", (event) => {
-  if (!attributionControl.contains(event.target)) hideAttribution();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !attributionPanel.hidden) {
-    event.preventDefault();
-    hideAttribution();
-  }
-});
+setupInfoPopup("about");
+setupInfoPopup("attribution");
 
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelector("#map-controls").addEventListener("click", (event) => {
