@@ -15,3 +15,5 @@ Recovery: revert this branch's commit to remove the stylesheet and its injection
 The live preview exposed missing SMF theme images, which the browser showed as broken icons and alt text. The server now removes image tags whose local path is absent from the archive, including image-only links, while preserving archived images that resolve. The stylesheet uses system color preference by default. A three-state System/Light/Dark control stores the user's choice in local storage across pages. Its inline script is allowed by an exact CSP hash; archived scripts remain blocked.
 
 Playwright passed after adding a missing image and a saved image to the fixture. It confirmed only the saved image remains, checked system dark colors, cycled both overrides, and verified the choice after navigation. The changes are part of [issue #55](https://github.com/willjasen/quest-rpg/issues/55) and its draft PR.
+
+Before the requested merge to `main`, the PR conflicted with newer entries in `runbooks/README.md`. Resolved the index by retaining all entries from both branches, then reran the forum Playwright test.

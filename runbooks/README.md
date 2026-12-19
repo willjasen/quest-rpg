@@ -1,6 +1,11 @@
 # Runbooks
 
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
+- [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
+- [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
+
+- [Forum Archive homepage link](2026-12-19-forum-archive-home-link.md) — Link the web homepage to the dated public forum capture and verify its destination.
+
 - [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.
 - [Quest installer archive](2026-12-19-quest-installer-archive.md) — Preserve the original Beta 4.4.1 installer, record provenance and inspect it without execution.
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
