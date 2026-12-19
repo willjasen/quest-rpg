@@ -18,4 +18,10 @@ the fetched base was `0972c67`.
 ## Verification and final state
 
 - The merged solo Playwright suite passed all 21 cases after the first merge.
-- The base advanced during validation; a second merge incorporates its new commits.
+- The base advanced during validation; the second merge incorporates the forum
+  button and preserves the landing-page layout check with an empty save.
+- The combined browser suite initially lacked the declared web dependencies;
+  after installing `requirements-web.txt` into the private Playwright environment,
+  all 23 game, gateway-forum and static-forum tests passed.
+- The base advanced again during validation; incorporate its narrower landing
+  panel before completing the sync.

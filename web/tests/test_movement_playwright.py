@@ -118,11 +118,22 @@ class SoloMovementTests(unittest.TestCase):
             f"Exploring Llirrem: {position} - {terrain}")
 
     def test_homepage_links_to_forum_archive(self):
-        link = self.page.get_by_role("link", name="Forum Archive", exact=True)
-        expect(link).to_be_visible()
-        expect(link).to_have_attribute(
-            "href", "/forum/")
-        expect(link).to_have_attribute("target", "_blank")
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="Forum Archive", exact=True)
+        expect(button).to_be_visible()
+        panel = self.page.locator("#play-modes")
+        expect(panel).to_be_visible()
+        position = self.page.evaluate("""() => {
+          const panel = document.querySelector("#play-modes").getBoundingClientRect();
+          const button = document.querySelector("#forum-archive").getBoundingClientRect();
+          return {
+            belowPanel: button.top >= panel.bottom,
+            centered: Math.abs((button.left + button.width / 2) - (window.innerWidth / 2)) < 2
+          };
+        }""")
+        self.assertTrue(position["belowPanel"])
+        self.assertTrue(position["centered"])
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")

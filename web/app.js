@@ -539,6 +539,10 @@ document.querySelector("#solo-play").addEventListener("submit", (event) => {
   void startSolo();
 });
 
+document.querySelector("#forum-archive").addEventListener("click", () => {
+  window.open("/forum/", "_blank", "noopener,noreferrer");
+});
+
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelector("#map-controls").addEventListener("click", (event) => {
   const direction = event.target.closest("button")?.dataset.direction;
