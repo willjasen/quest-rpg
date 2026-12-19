@@ -1,0 +1,724 @@
+{
+  "portraits": [
+    {
+      "level": 1,
+      "name": "Arana",
+      "src": "./game-assets/monsters/level1/Arana.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Baby Bear",
+      "src": "./game-assets/monsters/level1/Baby Bear.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Baby Gargoyle",
+      "src": "./game-assets/monsters/level1/Baby Gargoyle.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Chick",
+      "src": "./game-assets/monsters/level1/Chick.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Dragonfly",
+      "src": "./game-assets/monsters/level1/Dragonfly.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Earthworm",
+      "src": "./game-assets/monsters/level1/Earthworm.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Fawn",
+      "src": "./game-assets/monsters/level1/Fawn.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Giant Rat",
+      "src": "./game-assets/monsters/level1/Giant Rat.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Large Snake",
+      "src": "./game-assets/monsters/level1/Large Snake.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Mushroom",
+      "src": "./game-assets/monsters/level1/Mushroom.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Praying Mantis",
+      "src": "./game-assets/monsters/level1/Praying Mantis.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Raccoon",
+      "src": "./game-assets/monsters/level1/Raccoon.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Salamander",
+      "src": "./game-assets/monsters/level1/Salamander.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Scorpion",
+      "src": "./game-assets/monsters/level1/Scorpion.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Slime",
+      "src": "./game-assets/monsters/level1/Slime.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Squirrel",
+      "src": "./game-assets/monsters/level1/Squirrel.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Venus Flytrap",
+      "src": "./game-assets/monsters/level1/Venus Flytrap.jpg"
+    },
+    {
+      "level": 1,
+      "name": "Wasp",
+      "src": "./game-assets/monsters/level1/Wasp.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Anaconda",
+      "src": "./game-assets/monsters/level2/Anaconda.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Baboon",
+      "src": "./game-assets/monsters/level2/Baboon.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Baby Cougar",
+      "src": "./game-assets/monsters/level2/Baby Cougar.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Black Bear",
+      "src": "./game-assets/monsters/level2/Black Bear.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Dwarf",
+      "src": "./game-assets/monsters/level2/Dwarf.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Evil Cat",
+      "src": "./game-assets/monsters/level2/Evil Cat.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Ghoul",
+      "src": "./game-assets/monsters/level2/Ghoul.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Gnoll",
+      "src": "./game-assets/monsters/level2/Gnoll.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Gnome",
+      "src": "./game-assets/monsters/level2/Gnome.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Goblin",
+      "src": "./game-assets/monsters/level2/Goblin.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Gremlin",
+      "src": "./game-assets/monsters/level2/Gremlin.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Imp",
+      "src": "./game-assets/monsters/level2/Imp.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Lesser Demon",
+      "src": "./game-assets/monsters/level2/Lesser Demon.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Lion Cub",
+      "src": "./game-assets/monsters/level2/Lion Cub.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Smeagol",
+      "src": "./game-assets/monsters/level2/Smeagol.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Squig",
+      "src": "./game-assets/monsters/level2/Squig.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Swarm of Bats",
+      "src": "./game-assets/monsters/level2/Swarm of Bats.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Thief",
+      "src": "./game-assets/monsters/level2/Thief.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Tiger Cub",
+      "src": "./game-assets/monsters/level2/Tiger Cub.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Troll",
+      "src": "./game-assets/monsters/level2/Troll.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Ungoliant",
+      "src": "./game-assets/monsters/level2/Ungoliant.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Warrior",
+      "src": "./game-assets/monsters/level2/Warrior.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Wild Dog",
+      "src": "./game-assets/monsters/level2/Wild Dog.jpg"
+    },
+    {
+      "level": 2,
+      "name": "Wizard",
+      "src": "./game-assets/monsters/level2/Wizard.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Battle Angel",
+      "src": "./game-assets/monsters/level3/Battle Angel.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Beholder",
+      "src": "./game-assets/monsters/level3/Beholder.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Dark Mage",
+      "src": "./game-assets/monsters/level3/Dark Mage.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Dragon",
+      "src": "./game-assets/monsters/level3/Dragon.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Drow",
+      "src": "./game-assets/monsters/level3/Drow.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Dryad",
+      "src": "./game-assets/monsters/level3/Dryad.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Griffin",
+      "src": "./game-assets/monsters/level3/Griffin.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Halfling",
+      "src": "./game-assets/monsters/level3/Halfling.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Ki-Rin",
+      "src": "./game-assets/monsters/level3/Ki-Rin.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Large Hawk",
+      "src": "./game-assets/monsters/level3/Large Hawk.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Mad Troll",
+      "src": "./game-assets/monsters/level3/Mad Troll.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Ogre",
+      "src": "./game-assets/monsters/level3/Ogre.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Orc",
+      "src": "./game-assets/monsters/level3/Orc.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Orc Giant",
+      "src": "./game-assets/monsters/level3/Orc Giant.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Small Gnome",
+      "src": "./game-assets/monsters/level3/Small Gnome.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Storm Giant",
+      "src": "./game-assets/monsters/level3/Storm Giant.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Wandering Dwarf",
+      "src": "./game-assets/monsters/level3/Wandering Dwarf.jpg"
+    },
+    {
+      "level": 3,
+      "name": "Wyvern",
+      "src": "./game-assets/monsters/level3/Wyvern.jpg"
+    },
+    {
+      "level": 4,
+      "name": "4-headed-lion",
+      "src": "./game-assets/monsters/level4/4-headed-lion.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Bezerker",
+      "src": "./game-assets/monsters/level4/Bezerker.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Chimera",
+      "src": "./game-assets/monsters/level4/Chimera.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Crossbow Sniper",
+      "src": "./game-assets/monsters/level4/Crossbow Sniper.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Demon",
+      "src": "./game-assets/monsters/level4/Demon.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Earth Elemental",
+      "src": "./game-assets/monsters/level4/Earth Elemental.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Executioner",
+      "src": "./game-assets/monsters/level4/Executioner.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Fire Elemental",
+      "src": "./game-assets/monsters/level4/Fire Elemental.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Inferno Mage",
+      "src": "./game-assets/monsters/level4/Inferno Mage.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Mummy",
+      "src": "./game-assets/monsters/level4/Mummy.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Nazgul",
+      "src": "./game-assets/monsters/level4/Nazgul.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Pharoah",
+      "src": "./game-assets/monsters/level4/Pharoah.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Skeleton Warrior",
+      "src": "./game-assets/monsters/level4/Skeleton Warrior.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Sphinx",
+      "src": "./game-assets/monsters/level4/Sphinx.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Stone Golem",
+      "src": "./game-assets/monsters/level4/Stone Golem.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Wurm",
+      "src": "./game-assets/monsters/level4/Wurm.jpg"
+    },
+    {
+      "level": 4,
+      "name": "Zombie",
+      "src": "./game-assets/monsters/level4/Zombie.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Amazon",
+      "src": "./game-assets/monsters/level5/Amazon.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Assassin",
+      "src": "./game-assets/monsters/level5/Assassin.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Barbarian",
+      "src": "./game-assets/monsters/level5/Barbarian.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Blood Knight",
+      "src": "./game-assets/monsters/level5/Blood Knight.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Centaur",
+      "src": "./game-assets/monsters/level5/Centaur.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Ent",
+      "src": "./game-assets/monsters/level5/Ent.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Flaming Dead",
+      "src": "./game-assets/monsters/level5/Flaming Dead.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Giant Goul",
+      "src": "./game-assets/monsters/level5/Giant Goul.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Greater Demon",
+      "src": "./game-assets/monsters/level5/Greater Demon.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Greater Knight",
+      "src": "./game-assets/monsters/level5/Greater Knight.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Greater Skeleton",
+      "src": "./game-assets/monsters/level5/Greater Skeleton.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Greater Zombie",
+      "src": "./game-assets/monsters/level5/Greater Zombie.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Kenku",
+      "src": "./game-assets/monsters/level5/Kenku.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Mad Guard",
+      "src": "./game-assets/monsters/level5/Mad Guard.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Mutant",
+      "src": "./game-assets/monsters/level5/Mutant.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Undead Draconian",
+      "src": "./game-assets/monsters/level5/Undead Draconian.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Undead Mage",
+      "src": "./game-assets/monsters/level5/Undead Mage.jpg"
+    },
+    {
+      "level": 5,
+      "name": "Wicked Witch",
+      "src": "./game-assets/monsters/level5/Wicked Witch.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Behemoth",
+      "src": "./game-assets/monsters/level6/Behemoth.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Cerberus",
+      "src": "./game-assets/monsters/level6/Cerberus.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Dark Elder",
+      "src": "./game-assets/monsters/level6/Dark Elder.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Death Knight",
+      "src": "./game-assets/monsters/level6/Death Knight.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Demon Spawn",
+      "src": "./game-assets/monsters/level6/Demon Spawn.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Demon Sword",
+      "src": "./game-assets/monsters/level6/Demon Sword.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Drow",
+      "src": "./game-assets/monsters/level6/Drow.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Drow Priest",
+      "src": "./game-assets/monsters/level6/Drow Priest.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Gargoyal",
+      "src": "./game-assets/monsters/level6/Gargoyal.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Hell Servant",
+      "src": "./game-assets/monsters/level6/Hell Servant.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Iron Golem",
+      "src": "./game-assets/monsters/level6/Iron Golem.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Lloth",
+      "src": "./game-assets/monsters/level6/Lloth.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Mad Fool",
+      "src": "./game-assets/monsters/level6/Mad Fool.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Mercenary",
+      "src": "./game-assets/monsters/level6/Mercenary.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Necromancer",
+      "src": "./game-assets/monsters/level6/Necromancer.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Poltergeist",
+      "src": "./game-assets/monsters/level6/Poltergeist.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Shadow",
+      "src": "./game-assets/monsters/level6/Shadow.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Skeleton",
+      "src": "./game-assets/monsters/level6/Skeleton.jpg"
+    },
+    {
+      "level": 6,
+      "name": "Unholy Mage",
+      "src": "./game-assets/monsters/level6/Unholy Mage.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Cyclops",
+      "src": "./game-assets/monsters/level7/Cyclops.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Dryad",
+      "src": "./game-assets/monsters/level7/Dryad.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Fishman",
+      "src": "./game-assets/monsters/level7/Fishman.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Giant Balrog",
+      "src": "./game-assets/monsters/level7/Giant Balrog.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Gorgon",
+      "src": "./game-assets/monsters/level7/Gorgon.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Hell Spawn",
+      "src": "./game-assets/monsters/level7/Hell Spawn.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Homraid Warrior",
+      "src": "./game-assets/monsters/level7/Homraid Warrior.jpg"
+    },
+    {
+      "level": 7,
+      "name": "IFRIT",
+      "src": "./game-assets/monsters/level7/IFRIT.jpg"
+    },
+    {
+      "level": 7,
+      "name": "LEVIATHAN",
+      "src": "./game-assets/monsters/level7/LEVIATHAN.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Merman",
+      "src": "./game-assets/monsters/level7/Merman.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Minotaur",
+      "src": "./game-assets/monsters/level7/Minotaur.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Outsider",
+      "src": "./game-assets/monsters/level7/Outsider.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Pirate",
+      "src": "./game-assets/monsters/level7/Pirate.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Snake Man",
+      "src": "./game-assets/monsters/level7/Snake Man.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Sorceress",
+      "src": "./game-assets/monsters/level7/Sorceress.jpg"
+    },
+    {
+      "level": 7,
+      "name": "Succubus",
+      "src": "./game-assets/monsters/level7/Succubus.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Blood Dragon",
+      "src": "./game-assets/monsters/level8/Blood Dragon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Death",
+      "src": "./game-assets/monsters/level8/Death.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Demon Knight",
+      "src": "./game-assets/monsters/level8/Demon Knight.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Demoness",
+      "src": "./game-assets/monsters/level8/Demoness.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Fire Dragon",
+      "src": "./game-assets/monsters/level8/Fire Dragon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Firedrake",
+      "src": "./game-assets/monsters/level8/Firedrake.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Green Dragon",
+      "src": "./game-assets/monsters/level8/Green Dragon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Ice Demon",
+      "src": "./game-assets/monsters/level8/Ice Demon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Jade Dragon",
+      "src": "./game-assets/monsters/level8/Jade Dragon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Mist Dragon",
+      "src": "./game-assets/monsters/level8/Mist Dragon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Phoenix",
+      "src": "./game-assets/monsters/level8/Phoenix.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Satan",
+      "src": "./game-assets/monsters/level8/Satan.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Shadow Demon",
+      "src": "./game-assets/monsters/level8/Shadow Demon.jpg"
+    },
+    {
+      "level": 8,
+      "name": "Wyrm",
+      "src": "./game-assets/monsters/level8/Wyrm.jpg"
+    }
+  ]
+}

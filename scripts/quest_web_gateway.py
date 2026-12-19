@@ -94,6 +94,22 @@ async def sprite_asset(request: web.Request) -> web.Response:
     })
 
 
+async def monster_asset(request: web.Request) -> web.FileResponse:
+    relative = Path(request.match_info["tail"])
+    if (relative.is_absolute() or ".." in relative.parts or
+            not (relative.name == "manifest.json" or
+                 (len(relative.parts) == 2 and relative.parts[0] in {f"level{i}" for i in range(1, 9)}
+                  and relative.suffix.lower() == ".jpg"))):
+        raise web.HTTPNotFound()
+    path = WEB_ROOT / "game-assets" / "monsters" / relative
+    if path.is_symlink() or not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
 async def forum_asset(request: web.Request) -> web.Response:
     archive = request.app["forum_archive"]
     if archive is None:
@@ -231,6 +247,7 @@ def main() -> None:
     for path in GAME_ASSETS:
         app.router.add_get(path, game_asset)
     app.router.add_get("/game-assets/sprites.bmp", sprite_asset)
+    app.router.add_get("/game-assets/monsters/{tail:.*}", monster_asset)
     app.router.add_get("/ws", websocket)
     app.router.add_get("/forum", forum_asset)
     app.router.add_get("/forum/{tail:.*}", forum_asset)
