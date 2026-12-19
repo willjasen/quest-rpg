@@ -11,6 +11,7 @@ Serve the saved forum under `/forum/` on the web app's origin and open it in a n
 - Changed the homepage link to `/forum/` with a new-tab target and `noopener`.
 - Updated the README and script index.
 - Reapplied the task on current `main` after concurrent solo-only browser changes. Kept the solo-only homepage and README instructions while resolving the resulting conflicts.
+- Reapplied it again after forum styling landed on `main`; kept the theme toggle, stylesheet, and missing-image filtering on both forum-serving paths.
 
 ## Verification and final state
 
