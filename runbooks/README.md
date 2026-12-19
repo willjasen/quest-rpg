@@ -39,6 +39,7 @@
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
 - [Quest ranged-attack recovery](2026-12-19-quest-ranged-recovery.md) — Trace the ranged handler's Throw/Bowshot checks, HP-scaled damage and unresolved intermediate-zero overwrite against native instructions.
+- [Issue 95 Ghidra reproduction](2026-12-19-issue-95-ghidra-reproduction.md) — Sync the issue branch, use a compatible Ghidra/JDK pair, analyze the archived installer stub, and document the unresolved embedded-client extraction and follow-ups.
 - [Ranged control identity and miss verification](2026-12-19-ranged-control-miss-verification.md) — Record native miss-flow evidence, control-identity blockers and the required safe runtime observations.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
 - [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
