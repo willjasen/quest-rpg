@@ -69,7 +69,7 @@ const soloLocations = {
     description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet.",
     destination: "The Mines", destinationKind: "interior" },
   armory: { name: "Armory", automatic: true,
-    description: "The native client opens the Armory here. Inventory and equipment operations are guarded by this browser foundation; trading, stock and prices remain unimplemented.",
+    description: "The native client opens the Armory here. Trading, equipment and prices are not implemented yet.",
     destination: "Armory service view", destinationKind: "service" },
   witch: { name: "Witch", automatic: true,
     description: "The Witch offers appearance changes, not a recovered spell shop. Appearance eligibility, selection and confirmation are not implemented in solo play yet.",
@@ -104,10 +104,6 @@ const SUPPORTED_SOLO_ENEMIES = Object.freeze({
     fixtureSource: "solo-recovered-rules",
   }),
 });
-// No item or equipment records have been recovered yet. Keep the catalog empty
-// rather than assigning guessed IDs, slots, prices or combat effects.
-const SUPPORTED_SOLO_ITEMS = Object.freeze({});
-const SOLO_INVENTORY_CAPACITY = null;
 const enemyTurnDelay = 550;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
@@ -156,157 +152,7 @@ function createSoloCharacter(nickname) {
     parry: record.parry,
     allocations: [0, 0, 0, 0, 0, 0],
     points: 0,
-    inventory: { items: [], equipment: {} },
-    derivedStats: {
-      attackBonus: 0,
-      defenseBonus: 0,
-      equipmentAttack: 0,
-      equipmentDefense: 0,
-    },
   };
-}
-
-function cloneSoloInventory(character) {
-  if (!character?.inventory || !Array.isArray(character.inventory.items) ||
-      !character.inventory.equipment || typeof character.inventory.equipment !== "object") {
-    throw new Error("Unsupported solo inventory state.");
-  }
-  return {
-    items: character.inventory.items.map((entry) => ({ itemId: entry.itemId, quantity: entry.quantity })),
-    equipment: { ...character.inventory.equipment },
-  };
-}
-
-function validateSoloItemRecord(item) {
-  if (!item || typeof item !== "object" ||
-      typeof item.id !== "string" || item.id.length === 0 ||
-      typeof item.name !== "string" || item.name.length === 0 ||
-      typeof item.itemClass !== "string" || item.itemClass.length === 0 ||
-      !item.recoverableRecord) {
-    return null;
-  }
-  return item;
-}
-
-function recomputeSoloDerivedStats(character) {
-  if (!character) throw new Error("Solo character unavailable.");
-  let equipmentAttack = 0;
-  let equipmentDefense = 0;
-  for (const itemId of Object.values(character.inventory.equipment)) {
-    const item = SUPPORTED_SOLO_ITEMS[itemId];
-    const record = validateSoloItemRecord(item);
-    if (!record) throw new Error("Unknown equipped item.");
-    if (record.attackBonus !== undefined) {
-      if (!Number.isSafeInteger(record.attackBonus)) throw new Error("Invalid equipment attack bonus.");
-      equipmentAttack += record.attackBonus;
-    }
-    if (record.defenseBonus !== undefined) {
-      if (!Number.isSafeInteger(record.defenseBonus)) throw new Error("Invalid equipment defense bonus.");
-      equipmentDefense += record.defenseBonus;
-    }
-  }
-  character.derivedStats = {
-    attackBonus: equipmentAttack,
-    defenseBonus: equipmentDefense,
-    equipmentAttack,
-    equipmentDefense,
-  };
-  return character.derivedStats;
-}
-
-function getSoloInventorySnapshot(character = soloCharacter) {
-  if (!character) return null;
-  return {
-    schemaVersion: 1,
-    capacity: SOLO_INVENTORY_CAPACITY,
-    quantities: "integer",
-    inventory: character.inventory.items.map((entry) => ({ ...entry })),
-    equipment: { ...character.inventory.equipment },
-    derivedStats: { ...character.derivedStats },
-    provenance: {
-      items: "none-recovered",
-      slots: "none-recovered",
-      prices: "none-recovered",
-      effects: "none-recovered",
-    },
-  };
-}
-
-function addSoloInventoryItem(character, itemId, quantity = 1) {
-  if (!character) throw new Error("Solo character unavailable.");
-  if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error("Invalid item quantity.");
-  const item = validateSoloItemRecord(SUPPORTED_SOLO_ITEMS[itemId]);
-  if (!item) throw new Error("Unknown or unsupported item.");
-  const next = cloneSoloInventory(character);
-  const existing = next.items.find((entry) => entry.itemId === itemId);
-  if (existing) {
-    const combined = existing.quantity + quantity;
-    if (!Number.isSafeInteger(combined) || combined < 1) throw new Error("Invalid item quantity.");
-    existing.quantity = combined;
-  } else {
-    next.items.push({ itemId, quantity });
-  }
-  character.inventory = next;
-  recomputeSoloDerivedStats(character);
-  updateInventoryView();
-  return getSoloInventorySnapshot(character);
-}
-
-function removeSoloInventoryItem(character, itemId, quantity = 1) {
-  if (!character) throw new Error("Solo character unavailable.");
-  if (!Number.isSafeInteger(quantity) || quantity < 1) throw new Error("Invalid item quantity.");
-  const next = cloneSoloInventory(character);
-  const index = next.items.findIndex((entry) => entry.itemId === itemId);
-  if (index === -1) throw new Error("Item is not in inventory.");
-  const remaining = next.items[index].quantity - quantity;
-  if (remaining < 0) throw new Error("Cannot remove more items than carried.");
-  if (remaining === 0) {
-    next.items.splice(index, 1);
-    for (const [slot, equippedItemId] of Object.entries(next.equipment)) {
-      if (equippedItemId === itemId) delete next.equipment[slot];
-    }
-  } else {
-    next.items[index].quantity = remaining;
-  }
-  character.inventory = next;
-  recomputeSoloDerivedStats(character);
-  updateInventoryView();
-  return getSoloInventorySnapshot(character);
-}
-
-function equipSoloItem(character, itemId) {
-  if (!character) throw new Error("Solo character unavailable.");
-  const item = validateSoloItemRecord(SUPPORTED_SOLO_ITEMS[itemId]);
-  if (!item) throw new Error("Unknown or unsupported item.");
-  const entry = character.inventory.items.find((candidate) => candidate.itemId === itemId);
-  if (!entry || entry.quantity < 1) throw new Error("Item is not carried.");
-  if (typeof item.slot !== "string" || item.slot.length === 0 ||
-      item.attackBonus === undefined && item.defenseBonus === undefined) {
-    throw new Error("Item has no recovered compatible equipment slot or effects.");
-  }
-  const next = cloneSoloInventory(character);
-  next.equipment[item.slot] = itemId;
-  character.inventory = next;
-  recomputeSoloDerivedStats(character);
-  updateInventoryView();
-  return getSoloInventorySnapshot(character);
-}
-
-function unequipSoloItem(character, itemId) {
-  if (!character) throw new Error("Solo character unavailable.");
-  const next = cloneSoloInventory(character);
-  let removed = false;
-  for (const [slot, equippedItemId] of Object.entries(next.equipment)) {
-    if (equippedItemId === itemId) {
-      delete next.equipment[slot];
-      removed = true;
-    }
-  }
-  if (!removed) throw new Error("Item is not equipped.");
-  character.inventory = next;
-  recomputeSoloDerivedStats(character);
-  updateInventoryView();
-  return getSoloInventorySnapshot(character);
 }
 
 function selectSoloEncounter(character, terrainEligible) {
@@ -322,8 +168,7 @@ function soloEnemyName() {
 }
 
 function soloAttackDamage() {
-  const power = 2.25 * soloCharacter.dexterity + 1.75 * soloCharacter.strength +
-    soloCharacter.derivedStats.attackBonus;
+  const power = 2.25 * soloCharacter.dexterity + 1.75 * soloCharacter.strength;
   let damage = Math.floor(
     Math.min(playerHealth.current, playerHealth.max) / playerHealth.max * power);
   if (damage === 0) damage = 1;
@@ -335,7 +180,7 @@ function soloAttackDamage() {
 }
 
 function soloEnemyDamage() {
-  const mitigation = Math.min((soloCharacter.defense + soloCharacter.derivedStats.defenseBonus) / 3, 95);
+  const mitigation = Math.min(soloCharacter.defense / 3, 95);
   let damage = Math.max(1, roundEven(
     monsterHealth.current / monsterHealth.max * soloBattle.power * (1 - mitigation / 100)));
   if (randomInteger(1, 9) === 1) damage = 0;
@@ -611,7 +456,6 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.maxHp };
   soloCharacter = createSoloCharacter(name);
   updateHealth();
-  updateInventoryView();
   document.querySelector("#character").textContent = nickname;
   document.querySelector("#motd").textContent = "Solo play: explore, fight Slimes, earn XP and gold, and allocate level-up points. Progress lasts until reload; no server or saved character data is used.";
   document.querySelector("#play-modes").hidden = true;
@@ -715,41 +559,6 @@ allocationForm.addEventListener("submit", (event) => {
   updateHealth();
   leaveEncounter.focus();
 });
-
-function updateInventoryView() {
-  if (!soloCharacter) return;
-  const snapshot = getSoloInventorySnapshot(soloCharacter);
-  const inventoryList = document.querySelector("#inventory-items");
-  const equipmentList = document.querySelector("#equipment-items");
-  inventoryList.replaceChildren();
-  equipmentList.replaceChildren();
-  if (snapshot.inventory.length === 0) {
-    const empty = document.createElement("li");
-    empty.textContent = "No supported items carried.";
-    inventoryList.append(empty);
-  } else {
-    for (const entry of snapshot.inventory) {
-      const item = SUPPORTED_SOLO_ITEMS[entry.itemId];
-      const line = document.createElement("li");
-      line.textContent = `${item?.name || entry.itemId} x${entry.quantity}`;
-      inventoryList.append(line);
-    }
-  }
-  if (Object.keys(snapshot.equipment).length === 0) {
-    const empty = document.createElement("li");
-    empty.textContent = "No equipment equipped.";
-    equipmentList.append(empty);
-  } else {
-    for (const [slot, itemId] of Object.entries(snapshot.equipment)) {
-      const item = SUPPORTED_SOLO_ITEMS[itemId];
-      const line = document.createElement("li");
-      line.textContent = `${slot}: ${item?.name || itemId}`;
-      equipmentList.append(line);
-    }
-  }
-  document.querySelector("#inventory-contract").textContent =
-    "Snapshot v1: quantities are integers; item IDs and effects come only from recovered records. No capacity, stacking, slot, price or effect has been guessed.";
-}
 
 function addBattleLog(message) {
   const line = document.createElement("p");
