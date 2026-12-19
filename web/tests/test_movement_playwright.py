@@ -154,8 +154,11 @@ class SoloMovementTests(unittest.TestCase):
 
     def test_homepage_is_solo_only(self):
         self.page.reload()
+        expect(self.page.locator("body")).not_to_contain_text("Local web prototype")
+        expect(self.page.locator("body")).not_to_contain_text("Ready to play solo.")
         expect(self.page.locator("#play-modes")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_contain_text("Solo play")
+        expect(self.page.locator('input[name="nickname"]')).to_have_value("Quester")
         expect(self.page.locator("#play-modes")).not_to_contain_text("Connected play")
         expect(self.page.locator("#connect-online")).to_have_count(0)
         expect(self.page.locator("#account")).to_have_count(0)

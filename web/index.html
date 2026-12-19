@@ -21,17 +21,16 @@
   <main>
     <header>
       <p class="eyebrow">Quest RPG</p>
-      <h1>Local web prototype</h1>
       <p>Browser-native solo Quest prototype.</p>
       <p><a href="/forum/" target="_blank" rel="noopener">Forum Archive</a></p>
-      <p id="status" role="status">Ready to play solo.</p>
+      <div id="status" role="status"></div>
     </header>
     <section id="play-modes" class="panel">
       <h2>Solo play</h2>
       <p>No Quest server, account, or password required. The web app loads its bundled assets
         automatically. Combat, XP, gold and level-up allocations are session-only and reset on reload.</p>
       <form id="solo-play">
-        <label>Character name <input name="nickname" maxlength="20" value="SoloHero" required></label>
+        <label>Character name <input name="nickname" maxlength="20" value="Quester" required></label>
         <button type="submit">Play solo</button>
       </form>
     </section>
