@@ -9,6 +9,12 @@ Keep indexes current when their subjects change: update [`scripts/README.md`](sc
 ## Research and implementation
 
 - Only one Quest app can run at a time; do not load more than one Quest app.
+- On this Intel MacBook Pro, access Ghidra through Homebrew:
+  - Install it with `brew install ghidra` (Ghidra 12.2 requires JDK 25 or newer; the formula installs the required JDK).
+  - Set `JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"` and prepend `$JAVA_HOME/bin` to `PATH`.
+  - Verify with `uname -m`, `"$JAVA_HOME/bin/java" -version`, `brew --prefix ghidra`, and `test -x "$(brew --prefix ghidra)/support/analyzeHeadless"`.
+  - Run headless Ghidra with `$(brew --prefix ghidra)/support/analyzeHeadless`; do not assume `/opt/ghidra`, an Applications folder, or `java` on `PATH`.
+  - If Java 8/21 is selected, Homebrew Ghidra is missing, or `analyzeHeadless` is not executable, stop and report the environment blocker. Do not substitute another decompiler or existing pseudocode.
 - Treat conclusions from static strings, archived files, and observed client traffic as evidence with stated limits. Mark hypotheses and unresolved protocol details clearly; do not present them as established behavior.
 - Before Quest-behavior research or implementation that involves decompilation or claims native fidelity, consult the [Quest decompilation guide](docs/quest-decompilation-guide.md) and relevant current feature evidence. This does not require decompilation for unrelated documentation or UI work.
 - Before implementing, revising, or claiming fidelity for a web feature intended to reflect Quest behavior, decompile the relevant Quest client routine(s). Record the routines, evidence, and limitations; if decompilation is unavailable or inconclusive, keep the behavior explicitly provisional and do not claim native accuracy.
