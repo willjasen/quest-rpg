@@ -24,9 +24,14 @@ The local loopback server already identified `lc` and `corpselist` as observed b
 
 The repository now explicitly tests the no-reply behavior for `corpselist`. It does not claim that `corpselist` controls the loading label or that the native flee exchange has been captured.
 
+The task branch was synchronized with `origin/main`. The archived installer still hashes to `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`. Its `client.exe` payload was extracted only into private session storage and hashes to `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`, matching the exact client recorded by the decompilation guide.
+
+The trusted Homebrew formula for Ghidra 12.2 was inspected. Installation is blocked on this Intel macOS host because the Java 25 dependency requires arm64; no Ghidra project or decompilation output was committed.
+
 ## Remaining work
 
-- Capture loopback traffic from an encounter through flee and return to the map.
+- Complete an Intel-compatible Ghidra/JDK setup and decompile the loading-label visibility and encounter/flee routines; track this in issue #120.
+- Capture loopback traffic from an encounter through flee and return to the map; track this in issue #121.
 - Correlate the first relevant flee command and receive transition against `corpselist`, `126`, `79`, `56`, and `set_stats_run_battle`.
 - Inspect the client parser branch before implementing any response.
 - Do not send a guessed reply or change protocol behavior.
