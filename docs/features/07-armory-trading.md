@@ -1,10 +1,12 @@
 # F07: Armory stock, buying and selling
 
-**Status:** Informational panel only; transaction/data recovery needed. [Roadmap](../README.md).
+**Status:** Browser panel only; native purchase request is partly recovered, but trading remains unsupported pending stock and transaction recovery. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
 [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) resolves Armory `0x4AC0F0`, its `open_store` request and stock loader `0x4AE6E0`. The loader distributes supplied category data; it is not a fixed-price catalog recovered from the executable.
+
+A bounded [transaction decompilation](../../runbooks/2026-12-19-f07-armory-decompilation.md) identifies ten stock categories, the item-detail `Cost` field, and a purchase request shaped as `<type>:<category>:<item-name>:<quantity>`. The client checks capacity and funds, prompts for confirmation, then debits its wallet before sending. This is optimistic local behavior; it does not establish server acceptance, rollback or exactly-once handling. A fixed catalog, authoritative stock quantities and sale flow remain unrecovered.
 
 ## Objective and scope
 
@@ -13,14 +15,14 @@ Make the Armory usable in solo through documented local stock and transaction ru
 ## Dependencies and unresolved decisions
 
 - Requires F06 inventory operations and its F04 money contract.
-- Recover supplied stock format, item identity, prices, quantity limits, buy/sell handlers and confirmations. If server-owned rules/data are unavailable, obtain an explicitly approved offline adaptation or leave transactions unsupported.
+- Recover an authoritative stock source, item/response semantics, quantity and capacity limits, sale handler/proceeds and confirmation/rollback flow. If server-owned rules/data are unavailable, obtain an explicitly approved offline adaptation or leave transactions unsupported.
 
 ## Implementation plan
 
-1. Trace category/stock parsing and purchase/sale event handlers through outbound requests and confirmation callbacks.
-2. Define a local stock source with provenance and supported transaction schema; do not treat display text as an authoritative price.
-3. Replace the panel with stock/category, quantity, affordability and inventory controls. Validate the whole operation before changing either gold or items.
-4. Commit each transaction once, surface rejection reasons, and expose persistence hooks to F16. Keep connected authoritative transactions separate through F19.
+1. Trace category/stock parsing and purchase/sale event handlers through outbound requests and response callbacks. Purchase request construction and pre-send checks are partially recovered; sale and authoritative completion are not.
+2. Establish the stock source and transaction schema with provenance; do not treat display text or optimistic client wallet changes as authoritative server results.
+3. Implement stock/category, quantity, affordability and inventory controls only for supported data. Validate the complete operation and server outcome before reporting a committed transaction.
+4. Surface rejection/rollback behavior and expose persistence hooks to F16 once transaction semantics are established. Keep connected authoritative transactions separate through F19.
 
 ## Acceptance criteria
 
@@ -28,3 +30,5 @@ Make the Armory usable in solo through documented local stock and transaction ru
 - Sales remove owned items and credit documented proceeds together; insufficient funds/stock/items cause no partial mutation.
 - Unknown prices or unsupported item classes cannot be purchased.
 - Solo transactions require no Quest server and are clearly distinguished from native server approval.
+
+The current native evidence does not meet these implementation criteria: a local pre-send wallet deduction and request do not prove purchase completion, and no sale behavior is established.
