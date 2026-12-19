@@ -141,7 +141,13 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(self.sockets, [])
 
     def assert_position(self, position, terrain):
-        expect(self.page.locator("#map-status")).to_have_count(0)
+        x, y = (int(value) for value in position.split(", "))
+        self.page.wait_for_function(
+            "([x, y]) => mapX === x && mapY === y && walking === null",
+            arg=[x, y])
+        actual_terrain = self.page.evaluate(
+            "soloEncounterTerrainReady() ? 'encounter terrain' : 'safe terrain'")
+        self.assertEqual(actual_terrain, terrain)
 
     def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
         self.page.evaluate("localStorage.clear()")
@@ -798,7 +804,7 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#save-status")).to_contain_text("storage may be unavailable")
         expect(self.page.locator("main > header")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_be_visible()
-        expect(self.page.get_by_role("button", name="Reset saved game")).to_be_visible()
+        expect(self.page.get_by_role("button", name="reset game")).to_be_visible()
 
     def test_out_of_bounds_saved_position_shows_recovery(self):
         self.page.evaluate("""() => {

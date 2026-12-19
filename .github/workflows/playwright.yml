@@ -80,7 +80,14 @@ jobs:
         run: |
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
           commit_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" \
+            --state open --search "Playwright workflow failed in:title" \
+            --json number --jq '.[0].number')
           body=$(printf 'The Playwright workflow failed on main.\n\n- [Failed run](%s)\n- [Commit](%s)\n\nReview the run summary and logs to identify and address the failure.' "$run_url" "$commit_url")
-          gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "Playwright workflow failed (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)" \
-            --body "$body"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" \
+              --title "Playwright workflow failed (run $GITHUB_RUN_ID, attempt $GITHUB_RUN_ATTEMPT)" \
+              --body "$body"
+          fi
