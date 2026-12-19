@@ -57,6 +57,8 @@ The Wayback snapshot described below also uses port 8080. If it is running, choo
 
 #### Solo play
 
+The homepage links to the [June 2, 2015 Forum Archive](https://web.archive.org/web/20150602001907/http://www.questrpg.org/forum/).
+
 Package the web app once using the installed Quest assets. Build dependencies are in `requirements-web.txt`; Python and those packages are not needed by players using the resulting website.
 
 ```sh
