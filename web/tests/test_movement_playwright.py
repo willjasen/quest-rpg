@@ -130,8 +130,13 @@ class SoloMovementTests(unittest.TestCase):
             centered: Math.abs((button.left + button.width / 2) - (window.innerWidth / 2)) < 2
           };
         }""")
+        colors = self.page.evaluate("""() => ({
+          forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
+          play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor
+        })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
+        self.assertNotEqual(colors["forum"], colors["play"])
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
