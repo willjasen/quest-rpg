@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Map error branch main sync](2026-12-19-map-error-main-sync.md) — Merge main while preserving autosave protections and the map-error dialog.
+- [Map error pop-up](2026-12-19-map-error-popup.md) — Show solo map-loading failures in a dismissible dialog.
 - [Autosave branch main sync](2026-12-19-autosave-main-sync.md) — Merge current main while retaining landing-page updates and browser autosave.
 
 - [Browser solo autosave](2026-12-19-browser-autosave.md) — Preserve supported solo progress across reloads in browser-local storage.

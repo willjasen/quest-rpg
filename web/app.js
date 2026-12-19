@@ -485,6 +485,11 @@ async function loadMap() {
   }
 }
 
+document.querySelector("#map-error").addEventListener("close", () => {
+  const form = document.querySelector("#solo-play");
+  (form.querySelector("button").disabled ? form.elements.nickname : form.querySelector("button")).focus();
+});
+
 async function startSolo(saved = null) {
   if (playMode !== null) return;
   const form = document.querySelector("#solo-play");
@@ -501,9 +506,11 @@ async function startSolo(saved = null) {
   form.querySelector("button").disabled = true;
   status.textContent = "Loading the web app's assets...";
   if (!await loadMap()) {
-    status.textContent = document.querySelector("#map-status").textContent;
+    status.textContent = "";
     playMode = null;
     form.querySelector("button").disabled = !!saved;
+    document.querySelector("#map-error-message").textContent = document.querySelector("#map-status").textContent;
+    document.querySelector("#map-error").showModal();
     return;
   }
   if (saved && (saved.position.x >= worldMap.width || saved.position.y >= worldMap.height)) {
