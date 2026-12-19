@@ -210,8 +210,28 @@ function readSoloSave() {
   } catch (error) {
     saveError("Could not read the solo save. It may be damaged, incompatible, or browser storage may be unavailable; it has not been replaced.");
     document.querySelector("#solo-play button").disabled = true;
+    document.querySelector("#reset-save-home").hidden = false;
     return null;
   }
+}
+
+function openResetSaveDialog() {
+  document.querySelector("#reset-save-dialog").showModal();
+}
+
+function resetSoloSave() {
+  try {
+    localStorage.removeItem(saveKey);
+  } catch (error) {
+    saveError("Could not reset the solo save. The browser did not remove the saved data.");
+    document.querySelector("#reset-save-dialog").close();
+    return;
+  }
+  lastSave = null;
+  savingEnabled = true;
+  document.querySelector("#reset-save-home").hidden = true;
+  document.querySelector("#reset-save-dialog").close();
+  location.reload();
 }
 
 window.addEventListener("storage", (event) => {
@@ -483,6 +503,7 @@ function clearMovementInput() {
 
 async function loadSprites() {
   const message = document.querySelector("#sprite-status");
+  const status = document.querySelector("#asset-character");
   try {
     const image = new Image();
     image.src = "./game-assets/sprites.bmp";
@@ -503,15 +524,20 @@ async function loadSprites() {
     sheetContext.putImageData(pixels, 0, 0);
     sprites = sheet;
     if (spriteNumber) message.textContent = "";
+    status.textContent = "Available";
+    status.dataset.state = "ready";
     if (worldMap) drawMap();
     drawBattleCharacter();
   } catch (error) {
     message.textContent = "Character artwork is unavailable; using a dot. Include sprites.bmp in the static package, or check the gateway's installed client.exe.";
+    status.textContent = "Unavailable; using a dot";
+    status.dataset.state = "missing";
   }
 }
 
 async function loadMap() {
   const message = document.querySelector("#map-status");
+  const status = document.querySelector("#asset-map");
   try {
     const response = await fetch("./game-assets/llirrem.qmp");
     if (!response.ok) throw new Error("Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.");
@@ -551,11 +577,15 @@ async function loadMap() {
     canvas.hidden = false;
     document.querySelector("#map-controls").hidden = false;
     document.querySelector("#map-note").hidden = false;
+    status.textContent = "Available";
+    status.dataset.state = "ready";
     drawMap();
     updateEncounterButton();
     return true;
   } catch (error) {
     message.textContent = `Could not load Llirrem: ${error.message}`;
+    status.textContent = "Unavailable";
+    status.dataset.state = "missing";
     return false;
   }
 }
@@ -626,55 +656,59 @@ document.querySelector("#forum-archive").addEventListener("click", () => {
   window.open("/forum/", "_blank", "noopener,noreferrer");
 });
 
-const attributionControl = document.querySelector("#attribution-control");
-const attributionButton = document.querySelector("#attribution");
-const attributionPanel = document.querySelector("#attribution-panel");
-let attributionPinned = false;
-let attributionHovered = false;
+function setupInfoPopup(id) {
+  const control = document.querySelector(`#${id}-control`);
+  const button = document.querySelector(`#${id}`);
+  const panel = document.querySelector(`#${id}-panel`);
+  let pinned = false;
+  let hovered = false;
 
-function showAttribution() {
-  attributionPanel.hidden = false;
-  attributionButton.setAttribute("aria-expanded", "true");
+  function show() {
+    panel.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+  }
+
+  function hide() {
+    pinned = false;
+    panel.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+    if (panel.contains(document.activeElement)) button.focus();
+  }
+
+  control.addEventListener("pointerenter", (event) => {
+    if (event.pointerType !== "mouse") return;
+    hovered = true;
+    show();
+  });
+  control.addEventListener("pointerleave", () => {
+    hovered = false;
+    if (!pinned && !panel.contains(document.activeElement)) hide();
+  });
+  button.addEventListener("click", () => {
+    if (pinned) {
+      hide();
+    } else {
+      pinned = true;
+      show();
+    }
+  });
+  control.addEventListener("focusout", (event) => {
+    if (!pinned && !hovered && !control.contains(event.relatedTarget)) hide();
+  });
+  document.querySelector(`#close-${id}`).addEventListener("click", hide);
+  document.addEventListener("click", (event) => {
+    if (!control.contains(event.target)) hide();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      event.preventDefault();
+      hide();
+    }
+  });
 }
 
-function hideAttribution() {
-  attributionPinned = false;
-  attributionPanel.hidden = true;
-  attributionButton.setAttribute("aria-expanded", "false");
-  if (attributionPanel.contains(document.activeElement)) attributionButton.focus();
-}
-
-attributionControl.addEventListener("pointerenter", (event) => {
-  if (event.pointerType !== "mouse") return;
-  attributionHovered = true;
-  showAttribution();
-});
-attributionControl.addEventListener("pointerleave", () => {
-  attributionHovered = false;
-  if (!attributionPinned && !attributionPanel.contains(document.activeElement)) hideAttribution();
-});
-attributionButton.addEventListener("click", () => {
-  if (attributionPinned) {
-    hideAttribution();
-  } else {
-    attributionPinned = true;
-    showAttribution();
-  }
-});
-attributionControl.addEventListener("focusout", (event) => {
-  if (!attributionPinned && !attributionHovered &&
-      !attributionControl.contains(event.relatedTarget)) hideAttribution();
-});
-document.querySelector("#close-attribution").addEventListener("click", hideAttribution);
-document.addEventListener("click", (event) => {
-  if (!attributionControl.contains(event.target)) hideAttribution();
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !attributionPanel.hidden) {
-    event.preventDefault();
-    hideAttribution();
-  }
-});
+setupInfoPopup("about");
+setupInfoPopup("attribution");
 
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelector("#map-controls").addEventListener("click", (event) => {
@@ -1199,9 +1233,20 @@ function beginEnemyBattle(health) {
   updateHealth();
   const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
   const image = document.querySelector("#monster-image");
+  const assetStatus = document.querySelector("#asset-enemy");
   image.hidden = true;
-  image.onload = () => { image.hidden = false; };
-  image.onerror = () => { encounterStatus.textContent = `${enemyName} portrait unavailable; battle controls still work.`; };
+  assetStatus.textContent = "Loading";
+  delete assetStatus.dataset.state;
+  image.onload = () => {
+    image.hidden = false;
+    assetStatus.textContent = "Available";
+    assetStatus.dataset.state = "ready";
+  };
+  image.onerror = () => {
+    assetStatus.textContent = "Unavailable; battle controls still work";
+    assetStatus.dataset.state = "missing";
+    encounterStatus.textContent = `${enemyName} portrait unavailable; battle controls still work.`;
+  };
   image.src = "./game-assets/slime.jpg";
   battlePhase = "active";
   addBattleLog(`A ${enemyName} appeared!`);
@@ -1230,6 +1275,8 @@ function restoreBattle(battle) {
   soloBattle.enemy = SUPPORTED_SOLO_ENEMIES.slime;
   monsterHealth = battle.health;
   battlePhase = battle.phase;
+  const enemyImage = document.querySelector("#monster-image");
+  const enemyAssetStatus = document.querySelector("#asset-enemy");
   document.querySelector("#battle-player-name").textContent = nickname;
   document.querySelector("#monster-name").textContent = soloEnemyName();
   document.querySelector("#battle-rules").textContent =
@@ -1238,8 +1285,19 @@ function restoreBattle(battle) {
   battle.log.forEach(addBattleLog);
   drawBattleCharacter();
   updateHealth();
-  document.querySelector("#monster-image").src = "./game-assets/slime.jpg";
-  document.querySelector("#monster-image").hidden = false;
+  enemyAssetStatus.textContent = "Loading";
+  delete enemyAssetStatus.dataset.state;
+  enemyImage.onload = () => {
+    enemyImage.hidden = false;
+    enemyAssetStatus.textContent = "Available";
+    enemyAssetStatus.dataset.state = "ready";
+  };
+  enemyImage.onerror = () => {
+    enemyImage.hidden = true;
+    enemyAssetStatus.textContent = "Unavailable; battle controls still work";
+    enemyAssetStatus.dataset.state = "missing";
+  };
+  enemyImage.src = "./game-assets/slime.jpg";
   allocationForm.hidden = battlePhase !== "allocating";
   attack.disabled = battlePhase !== "active";
   flee.disabled = battlePhase !== "active";
@@ -1253,6 +1311,26 @@ function restoreBattle(battle) {
   updateEncounterButton();
   if (battlePhase === "enemy-turn") startEnemyTurn();
 }
+
+document.querySelector("#save-now").addEventListener("click", () => {
+  saveSolo();
+});
+
+document.querySelector("#load-save").addEventListener("click", () => {
+  const saved = readSoloSave();
+  if (!saved) {
+    document.querySelector("#save-status").textContent = "No valid solo save is available to load.";
+    return;
+  }
+  location.reload();
+});
+
+document.querySelector("#reset-save").addEventListener("click", openResetSaveDialog);
+document.querySelector("#reset-save-home").addEventListener("click", openResetSaveDialog);
+document.querySelector("#confirm-reset-save").addEventListener("click", resetSoloSave);
+document.querySelector("#cancel-reset-save").addEventListener("click", () => {
+  document.querySelector("#reset-save-dialog").close();
+});
 
 const existingSave = readSoloSave();
 if (existingSave) void startSolo(existingSave);

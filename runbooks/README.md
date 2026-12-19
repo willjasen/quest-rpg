@@ -1,6 +1,11 @@
 # Runbooks
 
 - [Issue #99 tile 23/33 region branch](2026-12-19-issue-99-tile-region-branch.md) — Confirm the region-4 chest-control disable branch and align the Llirrem browser without inventing a destination.
+- [About branch main sync](2026-12-19-about-main-sync.md) — Merge explicit save controls into the About popup branch while preserving both features.
+- [Homepage About popup](2026-12-19-about-popup.md) — Add a teal About control left of Forum Archive with shared floating-panel behavior.
+- [F16 explicit solo save controls](2026-12-19-f16-explicit-save-controls.md) — Add explicit save-now, load-saved-game and confirmed-reset controls for the browser-local solo slot.
+- [F18 browser asset status](2026-12-19-f18-asset-status.md) — Show consolidated map, character-art and portrait availability while preserving missing-art fallbacks.
+- [Issue #121 loading-label loopback capture](2026-12-19-issue-121-loading-label-loopback.md) — Record the live-client preflight, confirm the missing loopback capture, and preserve the protocol evidence boundary for issue #14.
 - [Issue #108 backpack identity and capacity recovery](2026-12-19-issue-108-backpack-recovery.md) — Record the exact-hash bounded RetDec pass, five-record loader boundary and unresolved identity, quantity, stacking and capacity evidence.
 - [Distinct attribution button color](2026-12-19-distinct-attribution-button-color.md) — Give Attribution a distinct lavender background and verify the homepage controls.
 - [Narrow attribution alignment](2026-12-19-attribution-narrow-alignment.md) — Reproduce and correct button alignment with wrapped label metrics on narrow screens.
