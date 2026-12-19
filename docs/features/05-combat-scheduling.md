@@ -1,10 +1,10 @@
 # F05: Combat scheduling and turn ownership
 
-**Status:** Recovered initiative, provisional alternating turns. [Roadmap](../README.md).
+**Status:** Recovered initiative and enemy tie priority; browser solo combat now uses a cancelable logical gauge scheduler, with unresolved native thresholds and elapsed pacing. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
-[Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) identifies gauge setup `0x4D8250`, scheduler `0x4DD420`, enemy tie priority and counter-based increment suppression. Requested Sleep delay defaults to 2ms; this does not establish elapsed pacing. Solo retains alternating 550ms turns after its initial actor choice.
+[Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) identifies gauge setup `0x4D8250`, scheduler `0x4DD420`, enemy tie priority and counter-based increment suppression. Requested Sleep delay defaults to 2ms; this does not establish elapsed pacing. Solo now uses a cancelable logical gauge scheduler, but native thresholds and elapsed pacing remain unresolved.
 
 ## Objective and scope
 
