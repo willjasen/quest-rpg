@@ -6,6 +6,8 @@
 
 [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) resolves Armory `0x4AC0F0`, its `open_store` request and stock loader `0x4AE6E0`. The loader distributes supplied category data; it is not a fixed-price catalog recovered from the executable.
 
+[Catalog source recovery](../../runbooks/2026-12-19-armory-catalog-source.md) found no validated native-compatible solo stock source. No item row is actionable: an F06 stable item ID, provenance, class, category, quantity semantics, price and eligibility must be independently established before a transaction is enabled. The ten display categories do not establish ten item classes. Stock depletion and restocking are unknown. An offline adaptation requires explicit approval.
+
 ## Objective and scope
 
 Make the Armory usable in solo through documented local stock and transaction rules, with inventory and gold changes applied together.
