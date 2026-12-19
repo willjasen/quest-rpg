@@ -9,6 +9,7 @@ The browser had only a generic Armory description. Full trading remains blocked 
 ## Actions and problems
 
 - Fetched `origin/main` and merged it into `willjasen-fix-issue-26` without rewriting history. Resolved README, F07 plan and runbook-index conflicts by retaining main's solo-only/SEO/coordinate/instruction updates and this branch's native recovery findings.
+- Main advanced concurrently with F05 scheduling work. Merged that update after committing the Armory subset, verified main ancestry, and reran the same three location/Armory cases successfully.
 - Directly ran the preserved exporters against the existing analyzed client through Ghidra 12.2 with `-process client.exe -noanalysis -readOnly`; all new outputs went to this session's private files directory, not Git.
 - Completed six Followup targets, three sale initiators and two completion-item callbacks. Added the bounded Dispatch `stock` selector and completed Armory entry `0x4AC0F0` (1,084 bytes) and stock loader `0x4AE6E0` (4,982 bytes). All thirteen function results reported completion without errors.
 - Independently checked the resulting literal report for `open_store` and all ten categories, including the previously misleading resource-pointer labels. The loader decompilation confirms supplied stock is distributed into indexed category controls. This is category/loader evidence, not a local item or price catalog.
@@ -29,7 +30,7 @@ The default Python lacked Playwright. Created the ignored `.venv`, installed `re
   web.tests.test_movement_playwright.SoloMovementTests.test_unresolved_entrance_requires_manual_action_and_escape_returns -v
 ```
 
-All three passed. The Armory case verifies ten category keys, changing categories, unavailable controls, unchanged character stats, paused encounters/movement, return and reopening, and hiding the panel on Mining entry. Synthetic assets and an ephemeral loopback server are used; no original Quest app or game server is executed. Git whitespace checks passed.
+All three passed before and after the final main sync. The Armory case verifies ten category keys, changing categories, unavailable controls, unchanged character stats, paused encounters/movement, return and reopening, and hiding the panel on Mining entry. Synthetic assets and an ephemeral loopback server are used; no original Quest app or game server is executed. Git whitespace checks passed. These direct completed runs supersede the earlier interrupted exporter-validation status; the supporting session itself remains stopped.
 
 ## Final state and remaining work
 
