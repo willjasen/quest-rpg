@@ -285,7 +285,11 @@ public class QuestDecompile extends GhidraScript {
             "witch_available_sprites", "store_stock", "witch_exit", "witch_change_request",
             "world_skill_menu_cycle", "world_actor_overlay_candidate",
             "chest_control_setup", "chest_equip_event", "chest_put_event",
-            "chest_take_event", "chest_list_event_a", "chest_list_event_b"
+            "chest_take_event", "chest_list_event_a", "chest_list_event_b",
+            "main_form_event_slot_10", "main_form_event_slot_12",
+            "main_form_event_slot_11", "main_form_event_slot_17",
+            "main_form_event_slot_9", "main_form_event_slot_7",
+            "main_form_event_slot_8"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -309,7 +313,8 @@ public class QuestDecompile extends GhidraScript {
             0x4ac0f0L, 0x4ac560L, 0x4ac570L, 0x4ae2a0L,
             0x4e5110L, 0x49b2c0L, 0x4ad890L, 0x4adae0L, 0x4ae6e0L, 0x4ad660L,
             0x49b920L, 0x49aa00L, 0x4c11a0L,
-            0x486770L, 0x495260L, 0x495410L, 0x495590L, 0x4b9bd0L, 0x4b9c40L
+            0x486770L, 0x495260L, 0x495410L, 0x495590L, 0x4b9bd0L, 0x4b9c40L,
+            0x4b1f00L, 0x4b2630L, 0x4b2720L, 0x4b27b0L, 0x4b3fb0L, 0x4b40a0L, 0x4b4110L
         };
         // These assembly-confirmed compact routines have no analyzed function boundaries.
         for (long entry : new long[]{0x4cbec0L, 0x4cbf40L, 0x4ac560L}) {
