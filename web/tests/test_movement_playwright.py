@@ -169,12 +169,13 @@ class SoloMovementTests(unittest.TestCase):
         }""")
         colors = self.page.evaluate("""() => ({
           forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
-          play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor
+          play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor,
+          attribution: getComputedStyle(document.querySelector("#attribution")).backgroundColor
         })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
         self.assertTrue(position["attributionOnRight"])
-        self.assertNotEqual(colors["forum"], colors["play"])
+        self.assertEqual(len(set(colors.values())), 3, colors)
 
     def test_attribution_hover_credits_and_dismissal(self):
         self.page.evaluate("localStorage.clear()")
