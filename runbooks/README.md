@@ -1,5 +1,15 @@
 # Runbooks
 
+- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
+- [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
+- [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
+- [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
+- [Forum on the web gateway](2026-12-19-forum-on-web-gateway.md) — Serve the saved archive at `/forum/` and open it from the web homepage in a new tab.
+
+- [Forum Archive homepage link](2026-12-19-forum-archive-home-link.md) — Link the web homepage to the dated public forum capture and verify its destination.
+
+- [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.
+- [Quest installer archive](2026-12-19-quest-installer-archive.md) — Preserve the original Beta 4.4.1 installer, record provenance and inspect it without execution.
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
 - [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.

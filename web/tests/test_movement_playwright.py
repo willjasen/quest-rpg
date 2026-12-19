@@ -114,6 +114,21 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#map-status")).to_have_text(
             f"Exploring Llirrem: {position} - {terrain}")
 
+    def test_homepage_links_to_forum_archive(self):
+        link = self.page.get_by_role("link", name="Forum Archive", exact=True)
+        expect(link).to_be_visible()
+        expect(link).to_have_attribute(
+            "href", "/forum/")
+        expect(link).to_have_attribute("target", "_blank")
+
+    def test_homepage_is_solo_only(self):
+        self.page.reload()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_contain_text("Solo play")
+        expect(self.page.locator("#play-modes")).not_to_contain_text("Connected play")
+        expect(self.page.locator("#connect-online")).to_have_count(0)
+        expect(self.page.locator("#account")).to_have_count(0)
+
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
 

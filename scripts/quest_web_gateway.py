@@ -7,11 +7,13 @@ import argparse
 import asyncio
 from pathlib import Path
 import struct
+import subprocess
 
 from aiohttp import WSMsgType, web
 import pefile
 
 from quest_registration_server import INVERT, MAX_FRAME, TERMINATOR, encode
+from serve_forum import Archive, THEME_HASH, build_search, forum_response
 
 HOST = "127.0.0.1"
 WEB_ROOT = Path(__file__).resolve().parent.parent / "web"
@@ -86,6 +88,24 @@ async def sprite_asset(request: web.Request) -> web.Response:
         raise web.HTTPNotFound(text="The installed Quest client.exe is needed for character sprites.")
     return web.Response(body=sprite, content_type="image/bmp", headers={
         "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+async def forum_asset(request: web.Request) -> web.Response:
+    archive = request.app["forum_archive"]
+    if archive is None:
+        raise web.HTTPNotFound(text="Start the gateway with --forum-dir pointing to wayback-downloads.")
+    body, content_type, status, location = forum_response(
+        archive, request.app["forum_assets"], request.path_qs)
+    if location:
+        raise web.HTTPFound(location)
+    scripts = ("'self' 'wasm-unsafe-eval' " if request.path == "/forum/topics" else "") + f"'sha256-{THEME_HASH}'"
+    return web.Response(body=body, status=status, headers={
+        "Content-Type": content_type,
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+                                   f"script-src {scripts}; form-action 'self'; base-uri 'none'",
         "X-Content-Type-Options": "nosniff",
     })
 
@@ -170,6 +190,7 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8080, help="loopback web port (default 8080)")
     parser.add_argument("--quest-port", type=int, default=16161, help="loopback Quest port (default 16161)")
     parser.add_argument("--assets-dir", type=Path, help="installed Quest directory containing maps and graphics")
+    parser.add_argument("--forum-dir", type=Path, help="local wayback-downloads directory to serve under /forum")
     args = parser.parse_args()
     if not 1024 <= args.port <= 65535 or not 1024 <= args.quest_port <= 65535:
         parser.error("ports must be between 1024 and 65535")
@@ -190,12 +211,27 @@ def main() -> None:
     app["quest_port"] = args.quest_port
     app["assets_dir"] = args.assets_dir
     app["sprite_sheet"] = sprites
+    archive = None
+    forum_assets = {}
+    if args.forum_dir is not None:
+        forum_dir = args.forum_dir.resolve()
+        if not (forum_dir / "latest/www.questrpg.org/forum/index.html").is_file():
+            parser.error("--forum-dir must contain latest/www.questrpg.org/forum/index.html")
+        archive = Archive(forum_dir)
+        try:
+            forum_assets = build_search(archive)
+        except (OSError, subprocess.CalledProcessError) as error:
+            parser.error(f"cannot build forum search; check docfind on PATH: {error}")
+    app["forum_archive"] = archive
+    app["forum_assets"] = forum_assets
     for path in ASSETS:
         app.router.add_get(path, asset)
     for path in GAME_ASSETS:
         app.router.add_get(path, game_asset)
     app.router.add_get("/game-assets/sprites.bmp", sprite_asset)
     app.router.add_get("/ws", websocket)
+    app.router.add_get("/forum", forum_asset)
+    app.router.add_get("/forum/{tail:.*}", forum_asset)
     web.run_app(app, host=HOST, port=args.port, access_log=None)
 
 
