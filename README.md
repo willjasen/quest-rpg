@@ -22,6 +22,7 @@ Solo entrances now open named panels for the recovered Armory, Barracks, Witch a
 
 ## Contents
 
+- [Browse saved forum topics](http://127.0.0.1:8080/topics) — search by title or topic number while the [local archive server](runbooks/2026-12-19-forum-navigation.md) runs. Board links marked [missing] lack a matching local page.
 - [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 issue-linked implementation plans, dependencies, recovery gates and acceptance criteria.
 - [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
