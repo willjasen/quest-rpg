@@ -51,9 +51,9 @@
       </div>
       <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, and movement is local and unsaved.</p>
       <div id="location-entry" hidden>
-        <h3>Location entrance</h3>
+        <h3>Location or tile action</h3>
         <button id="enter-location" type="button">Open location</button>
-        <p>Recovered entrances open named panels or an explicit unresolved-building panel. Movement and encounters pause until return.</p>
+        <p>Known entrances open named panels; chest-related tile actions show a provisional notice. Movement and encounters pause until return.</p>
       </div>
       <div id="encounter-area">
         <h3>Local encounter</h3>
@@ -68,6 +68,31 @@
       <p id="location-position"></p>
       <p id="location-description"></p>
       <p id="location-transition"></p>
+      <section id="armory" hidden aria-labelledby="armory-heading">
+        <h3 id="armory-heading">Armory categories</h3>
+        <p>Categories are recovered from the native stock loader. The original server supplies
+          items and prices; no supported solo catalog is available yet.</p>
+        <label>Stock category
+          <select id="armory-category" aria-describedby="armory-stock-status">
+            <option value="armor">Armor</option>
+            <option value="bows">Bows</option>
+            <option value="staves">Staves</option>
+            <option value="swordsaxes">Swords and axes</option>
+            <option value="bluntweapons">Blunt weapons</option>
+            <option value="claws">Claws</option>
+            <option value="daggers">Daggers</option>
+            <option value="spears">Spears</option>
+            <option value="thrownweapons">Thrown weapons</option>
+            <option value="potions">Potions</option>
+          </select>
+        </label>
+        <p id="armory-stock-status" role="status"></p>
+        <label>Quantity <input type="number" value="1" disabled></label>
+        <button type="button" disabled>Buy</button>
+        <button type="button" disabled>Sell</button>
+        <p>Buying and selling are unavailable until stock, prices and transaction outcomes are
+          supported. No inventory changes or gold charges are made.</p>
+      </section>
       <p>No gold, stats or inventory are changed by this panel. Native interior/exit behavior is not claimed where unrecovered.</p>
       <button id="leave-location" type="button">Return to map</button>
     </dialog>

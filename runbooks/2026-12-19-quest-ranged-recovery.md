@@ -2,7 +2,7 @@
 
 ## Objective and initial state
 
-Continue the [attack recovery](2026-12-19-quest-attack-recovery.md) by tracing the separate ranged handler. The current Ghidra export covers 69 candidate routines for the hash-verified Quest Beta 4.4.1 client. Starter values, server-selected enemy data and browser combat remain provisional. The worktree was fast-forwarded to current `origin/main` before this investigation.
+Continue the [attack recovery](2026-12-19-quest-attack-recovery.md) by tracing the separate ranged handler. The Ghidra export at the time covered 69 candidate routines for the hash-verified Quest Beta 4.4.1 client. Starter values, server-selected enemy data and browser combat remain provisional. The worktree was fast-forwarded to current `origin/main` before this investigation.
 
 ## Actions and reproducible commands
 
@@ -27,7 +27,7 @@ For weapon type `throw` (`0x42C190`) or `bow` (`0x42C184`), the handler compares
 
 There is a control-flow anomaly: after this check, the handler disables a battle control and unconditionally calculates damage again. Instructions `0x4DB3C9`-`0x4DB3DF` overwrite the same local, replace a zero result with one, and `0x4DB3E2`-`0x4DB3F8` subtract that value from enemy HP. The native path therefore does not preserve the control-miss zero through HP subtraction. Runtime behavior was not observed, and the disabled control's side effects were not independently tested; do not assume the same behavior in the browser without resolving those limits.
 
-The later `"You missed"` text branch tests the recomputed damage local, after the zero-to-one adjustment. This makes that branch unreachable on the ordinary path; this branch condition has not been independently checked against native instructions. The control setter obtains a main-form control through vtable getter offset `0x5EC` and calls property setter `0x8C` with false. Routine `0x4D87A0` obtains the same control and a neighboring control at `0x5F0`, then calls the same setter with true for both. This supports a UI action-disable/re-enable interpretation, but the control identity and property name are unconfirmed, and the sequence does not establish any effect on damage.
+The fresh export also shows that the later `"You missed"` text branch tests the recomputed damage local, after the zero-to-one adjustment. This makes that branch appear unreachable on the ordinary path; this branch condition has not been independently checked against native instructions. The control setter obtains a main-form control through vtable getter offset `0x5EC` and calls its property setter at `0x8C` with false. Routine `0x4D87A0` obtains the same control and a neighboring control at `0x5F0`, then calls the same setter with true for both. This supports a UI action-disable/re-enable interpretation, but the control identity and property name are unconfirmed, and the sequence does not establish any effect on damage.
 
 The handler sets byte `0x4EF861` at `0x4DB3CB`. The enemy damage handler `0x4D8A60` reads and clears this flag to select its alternate 1..6 draw instead of 1..9. The player attack then updates battle text and enters the common victory/report handler.
 
