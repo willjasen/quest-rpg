@@ -14,8 +14,17 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Quest RPG - Browser Solo Prototype">
   <meta name="twitter:description" content="Explore Llirrem and play local Slime encounters in a browser-native solo Quest RPG prototype.">
+  <script>
+    try {
+      if (localStorage.getItem("quest-solo-save-v1") !== null) {
+        document.documentElement.classList.add("restoring-save");
+      }
+    } catch (error) {
+      // The app reports storage errors when it starts.
+    }
+  </script>
   <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <script src="./app.js" defer onerror="document.documentElement.classList.remove('restoring-save'); document.querySelector('#startup-status').textContent = 'Could not load the game. Reload to try again.'"></script>
 </head>
 <body>
   <main>

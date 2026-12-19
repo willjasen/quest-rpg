@@ -613,6 +613,7 @@ class SoloMovementTests(unittest.TestCase):
 
     def test_reload_restores_battle_rewards_and_partial_allocation(self):
         self.move_to_encounter_terrain()
+        self.page.wait_for_function("mapX === 99 && mapY === 101 && walking === null")
         self.page.evaluate("soloCharacter.experience = 28; saveSolo()")
         self.page.evaluate("requestEncounter()")
         self.page.get_by_role("button", name="Attack").click()
@@ -658,10 +659,14 @@ class SoloMovementTests(unittest.TestCase):
                 const home = document.querySelector("#play-modes");
                 const world = document.querySelector("#world");
                 const controls = document.querySelector(".forum-link");
-                if (home && controls && world && world.hidden) {
+                const header = document.querySelector("main > header");
+                const startup = document.querySelector("#startup-status");
+                if (home && controls && world && header && startup && world.hidden) {
                     window.startupFrames.push({
                         home: home.getClientRects().length > 0,
-                        controls: controls.getClientRects().length > 0
+                        controls: controls.getClientRects().length > 0,
+                        header: header.getClientRects().length > 0,
+                        startup: startup.getClientRects().length > 0
                     });
                 }
                 if (!world || world.hidden) requestAnimationFrame(sample);
@@ -684,8 +689,9 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#world")).to_be_visible()
         frames = self.page.evaluate("window.startupFrames")
         self.assertGreater(len(frames), 2)
-        self.assertTrue(all(not frame["home"] and not frame["controls"] for frame in frames), frames)
+        self.assertTrue(all(not any(frame.values()) for frame in frames), frames)
         expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.locator("main > header")).to_be_visible()
         expect(self.page.locator(".forum-link")).to_be_visible()
 
     def test_failed_saved_game_restore_returns_to_homepage(self):
@@ -695,8 +701,66 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.get_by_role("dialog", name="Unable to start solo play")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_be_visible()
         expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.locator("main > header")).to_be_visible()
         expect(self.page.locator(".forum-link")).to_be_visible()
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+
+    def test_first_visit_keeps_startup_visible_before_app_loads(self):
+        self.page.evaluate("localStorage.clear()")
+        self.context.add_init_script("""(() => {
+            window.startupFrames = [];
+            function sample() {
+                const header = document.querySelector("main > header");
+                const startup = document.querySelector("#startup-status");
+                if (header && startup && !startup.hidden) {
+                    window.startupFrames.push(
+                        header.getClientRects().length > 0 && startup.getClientRects().length > 0);
+                }
+                if (!startup || !startup.hidden) requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+        })()""")
+        def delayed_app(route):
+            time.sleep(0.5)
+            route.fulfill(content_type="text/javascript", body=(WEB_DIR / "app.js").read_text())
+
+        self.page.route("**/app.js", delayed_app)
+        self.page.reload()
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_visible()
+        frames = self.page.evaluate("window.startupFrames")
+        self.assertGreater(len(frames), 2)
+        self.assertTrue(all(frames), frames)
+        expect(self.page.locator("main > header")).to_be_visible()
+
+    def test_unavailable_storage_shows_recovery(self):
+        self.context.add_init_script("""(() => {
+            Storage.prototype.getItem = () => { throw new DOMException("Denied", "SecurityError"); };
+        })()""")
+        self.page.reload()
+        expect(self.page.locator("#save-status")).to_contain_text("storage may be unavailable")
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.get_by_role("button", name="Reset saved game")).to_be_visible()
+
+    def test_out_of_bounds_saved_position_shows_recovery(self):
+        self.page.evaluate("""() => {
+            const key = "quest-solo-save-v1";
+            const save = JSON.parse(localStorage.getItem(key));
+            save.position.x = 9999;
+            localStorage.setItem(key, JSON.stringify(save));
+        }""")
+        self.page.reload()
+        expect(self.page.locator("#save-status")).to_contain_text("not valid for this map")
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.locator("#world")).to_be_hidden()
+
+    def test_failed_app_script_does_not_leave_startup_hidden(self):
+        self.page.route("**/app.js", lambda route: route.abort())
+        self.page.reload()
+        expect(self.page.locator("main > header")).to_be_visible()
+        expect(self.page.locator("#startup-status")).to_have_text(
+            "Could not load the game. Reload to try again.")
 
     def test_map_controls_are_centered_below_map_and_blue(self):
         bounds = self.page.evaluate("""() => {

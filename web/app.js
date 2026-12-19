@@ -1294,6 +1294,7 @@ function finishStartup() {
   document.querySelector("#startup-status").hidden = true;
   document.querySelector("#play-modes").hidden = !document.querySelector("#world").hidden;
   document.querySelector(".forum-link").hidden = false;
+  document.documentElement.classList.remove("restoring-save");
 }
 if (existingSave) {
   void startSolo(existingSave).finally(finishStartup);

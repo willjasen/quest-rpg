@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Seamless saved-game reload](2026-12-19-seamless-game-reload.md) — Hide the startup header and status during saved-game restoration while retaining recovery.
 - [Reload controls main sync](2026-12-19-reload-controls-main-sync.md) — Merge compact stats and reset-control layout into the reload visibility branch.
 - [Saved-game reload controls flash](2026-12-19-reload-controls-flash.md) — Hide homepage controls until startup resolves without changing their normal placement.
 - [Condensed game header main sync](2026-12-19-condense-header-main-sync.md) — Merge the saved-game loading update into the compact character-stats branch and retain the animation wait in its Playwright test.
