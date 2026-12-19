@@ -89,7 +89,7 @@ The browser prototype is solo-only. Hold the arrow keys to walk continuously, or
 
 For focused solo movement, encounters, F02 location transitions, and F03 character/enemy records, see the [Playwright test instructions](scripts/tests/README.md). They use synthetic assets and do not require a Quest installation.
 
-The [Playwright workflow](.github/workflows/playwright.yml) runs the browser suite on Ubuntu 24.04 on pushes and merges to `main`, except changes limited to Markdown or the documentation, protocol, research and runbook directories. It also covers forum search using DocFind.
+The [Playwright workflow](.github/workflows/playwright.yml) runs the browser suite on Ubuntu 24.04 on pushes and merges to `main`, except changes limited to Markdown or the documentation, protocol, research and runbook directories. It also covers forum search using DocFind and publishes a job summary of step outcomes, including failures and skipped steps.
 
 ### Run the local server with Docker Compose
 
