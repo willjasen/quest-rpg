@@ -34,14 +34,32 @@
         <button type="submit">Play solo</button>
       </form>
     </section>
-    <p class="forum-link">
+    <div class="forum-link">
       <button id="forum-archive" type="button">
         <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
           <path d="M4 1.5h8.5V10H11V4.2L3.6 11.6l-1.1-1.1L9.9 3H4v-1.5ZM1.5 5H3v1.5H3v6h8V10H13v4H1.5V5Z"/>
         </svg>
         <span>Forum Archive</span>
       </button>
-    </p>
+      <div id="attribution-control">
+        <button id="attribution" type="button" aria-expanded="false" aria-controls="attribution-panel">
+          Attribution
+        </button>
+        <section id="attribution-panel" aria-labelledby="attribution-title" hidden>
+          <h2 id="attribution-title">Attribution &amp; credits</h2>
+          <p>Credit for the original Quest game belongs to its original authors, developers
+            and contributors, including the creators of its artwork, music and other assets.</p>
+          <p>Archived forum posts belong to their respective authors. Thanks to the Quest
+            community and the Internet Archive's Wayback Machine for preserving this history.</p>
+          <p>This is an unofficial, independent research, education and preservation project.
+            It is not affiliated with or endorsed by the original creators.</p>
+          <p><strong>I do not own the rights to Quest or its original assets.</strong>
+            All original rights remain with their respective rights holders. Attribution
+            does not grant a license or permission to redistribute these materials.</p>
+          <button id="close-attribution" type="button">Close credits</button>
+        </section>
+      </div>
+    </div>
     <section id="world" class="panel" hidden>
       <h2>Welcome, <span id="character"></span></h2>
       <p id="motd">Loading local world data...</p>

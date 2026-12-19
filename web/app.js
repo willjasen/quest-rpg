@@ -630,6 +630,56 @@ document.querySelector("#forum-archive").addEventListener("click", () => {
   window.open("/forum/", "_blank", "noopener,noreferrer");
 });
 
+const attributionControl = document.querySelector("#attribution-control");
+const attributionButton = document.querySelector("#attribution");
+const attributionPanel = document.querySelector("#attribution-panel");
+let attributionPinned = false;
+let attributionHovered = false;
+
+function showAttribution() {
+  attributionPanel.hidden = false;
+  attributionButton.setAttribute("aria-expanded", "true");
+}
+
+function hideAttribution() {
+  attributionPinned = false;
+  attributionPanel.hidden = true;
+  attributionButton.setAttribute("aria-expanded", "false");
+  if (attributionPanel.contains(document.activeElement)) attributionButton.focus();
+}
+
+attributionControl.addEventListener("pointerenter", (event) => {
+  if (event.pointerType !== "mouse") return;
+  attributionHovered = true;
+  showAttribution();
+});
+attributionControl.addEventListener("pointerleave", () => {
+  attributionHovered = false;
+  if (!attributionPinned && !attributionPanel.contains(document.activeElement)) hideAttribution();
+});
+attributionButton.addEventListener("click", () => {
+  if (attributionPinned) {
+    hideAttribution();
+  } else {
+    attributionPinned = true;
+    showAttribution();
+  }
+});
+attributionControl.addEventListener("focusout", (event) => {
+  if (!attributionPinned && !attributionHovered &&
+      !attributionControl.contains(event.relatedTarget)) hideAttribution();
+});
+document.querySelector("#close-attribution").addEventListener("click", hideAttribution);
+document.addEventListener("click", (event) => {
+  if (!attributionControl.contains(event.target)) hideAttribution();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !attributionPanel.hidden) {
+    event.preventDefault();
+    hideAttribution();
+  }
+});
+
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelector("#map-controls").addEventListener("click", (event) => {
   const direction = event.target.closest("button")?.dataset.direction;
