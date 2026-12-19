@@ -1,5 +1,6 @@
 # Runbooks
 
+- [F06 equipment recovery](2026-12-19-issue-110-equipment-recovery.md) — Record Beta 4.4.1 client-side equipment request gates, unequip HP/MP ordering and stat aggregates; separate static findings from inactive-server uncertainties.
 - [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Explain why Java 8 or an absent Ghidra installation blocks a Ghidra trace, and document Intel macOS Homebrew/preflight steps.
 
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
