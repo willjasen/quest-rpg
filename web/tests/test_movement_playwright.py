@@ -163,6 +163,15 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#connect-online")).to_have_count(0)
         expect(self.page.locator("#account")).to_have_count(0)
 
+    def test_homepage_content_is_vertically_centered(self):
+        self.page.reload()
+        bounds = self.page.locator("main").bounding_box()
+        viewport = self.page.viewport_size
+        self.assertIsNotNone(bounds)
+        self.assertIsNotNone(viewport)
+        main_center = bounds["y"] + bounds["height"] / 2
+        self.assertAlmostEqual(main_center, viewport["height"] / 2, delta=1)
+
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
 
