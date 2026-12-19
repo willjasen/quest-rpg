@@ -1,4 +1,4 @@
-# Monster portrait gallery
+# Monster portrait and client artwork galleries
 
 ## Objective and initial state
 
@@ -22,7 +22,7 @@ Expand the solo web version's visible game artwork. Before this change, the brow
 Run the focused bundled-asset Playwright test from the repository root:
 
 ```sh
-PYTHONPATH=web/tests python3 -m unittest -v test_movement_playwright.BundledAssetTests
+.venv/bin/python -m unittest -v web.tests.test_movement_playwright.BundledAssetTests
 ```
 
 The focused Playwright test passed. It verified both catalog counts and decoded all 144 portraits plus 20 additional images in Chromium. A static-package preview with synthetic map/tile/Slime inputs listed all gallery images and wrote no files. Every checked-in portrait was byte-compared with the checksum-verified Monster Pack; the 20 illustrations were copied from the verified installer extraction. Python compilation, `node --check web/app.js`, and `git diff --check` passed. No browser backend or running Quest client was needed.
