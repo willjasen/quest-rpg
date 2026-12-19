@@ -1,5 +1,6 @@
 # Runbooks
 
+- [F18 browser asset status](2026-12-19-f18-asset-status.md) — Show consolidated map, character-art and portrait availability while preserving missing-art fallbacks.
 - [Issue #108 backpack identity and capacity recovery](2026-12-19-issue-108-backpack-recovery.md) — Record the exact-hash bounded RetDec pass, five-record loader boundary and unresolved identity, quantity, stacking and capacity evidence.
 - [Distinct attribution button color](2026-12-19-distinct-attribution-button-color.md) — Give Attribution a distinct lavender background and verify the homepage controls.
 - [Narrow attribution alignment](2026-12-19-attribution-narrow-alignment.md) — Reproduce and correct button alignment with wrapped label metrics on narrow screens.

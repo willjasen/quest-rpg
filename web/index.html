@@ -68,6 +68,14 @@
       <h3>Llirrem</h3>
       <p id="map-status" role="status">Loading the local map...</p>
       <p id="sprite-status" role="status"></p>
+      <section id="asset-status" aria-labelledby="asset-status-heading">
+        <h3 id="asset-status-heading">Asset status</h3>
+        <ul>
+          <li>Llirrem map: <span id="asset-map">Loading</span></li>
+          <li>Character artwork: <span id="asset-character">Loading</span></li>
+          <li>Slime portrait: <span id="asset-enemy">Not requested</span></li>
+        </ul>
+      </section>
       <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
       <div id="map-controls" hidden aria-label="Map controls">
         <button type="button" data-direction="up" aria-label="Move up">↑</button>

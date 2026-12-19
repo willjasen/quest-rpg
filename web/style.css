@@ -33,6 +33,12 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #chat p { margin: .4rem 0; overflow-wrap: anywhere; }
 #map { display: block; width: 100%; max-width: 1088px; height: auto; image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
 #map:focus { outline: 2px solid #d3b86f; }
+#asset-status { margin-top: .8rem; padding: .6rem .8rem; border: 1px solid #536054; background: #141a1a; }
+#asset-status h3 { margin-top: 0; }
+#asset-status ul { margin: 0; padding-left: 1.25rem; }
+#asset-status li { margin: .25rem 0; }
+#asset-status [data-state="missing"] { color: #e5a49c; }
+#asset-status [data-state="ready"] { color: #b7d49f; }
 #map-controls { display: flex; gap: .4rem; margin-top: .5rem; }
 #map-controls button { width: 3rem; }
 #encounter-area { margin-top: 1.5rem; border-top: 1px solid #536054; }
