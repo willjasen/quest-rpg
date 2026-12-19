@@ -683,21 +683,16 @@ class SoloMovementTests(unittest.TestCase):
         self.assertTrue(bounds["centered"], bounds)
         self.assertEqual(bounds["colors"], ["rgb(74, 144, 226)"] * 4, bounds)
 
-    def test_automatic_save_and_load_restore_the_saved_position(self):
+    def test_automatic_save_restores_the_saved_position_after_reload(self):
         expect(self.page.get_by_role("button", name="Save now")).to_have_count(0)
+        expect(self.page.get_by_role("button", name="Load saved game")).to_have_count(0)
         self.page.get_by_role("button", name="Move left").click()
+        self.page.wait_for_timeout(400)
         self.assert_position("97, 101", "safe terrain")
-        saved = self.page.evaluate("""() => {
-            const snapshot = JSON.parse(localStorage.getItem('quest-solo-save-v1'));
-            return { raw: localStorage.getItem('quest-solo-save-v1'), position: snapshot.position };
-        }""")
-        self.assertEqual(saved["position"], {"x": 97, "y": 101})
-        self.page.get_by_role("button", name="Move right").click()
-        self.assert_position("98, 101", "safe terrain")
-        self.page.evaluate(
-            """saved => localStorage.setItem('quest-solo-save-v1', saved)""",
-            saved["raw"])
-        self.page.get_by_role("button", name="Load saved game").click()
+        saved = self.page.evaluate("""() =>
+            JSON.parse(localStorage.getItem('quest-solo-save-v1')).position""")
+        self.assertEqual(saved, {"x": 97, "y": 101})
+        self.page.reload()
         expect(self.page.locator("#world")).to_be_visible()
         self.assert_position("97, 101", "safe terrain")
 
