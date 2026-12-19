@@ -1,0 +1,84 @@
+{
+  "artwork": [
+    {
+      "name": "Back",
+      "src": "./game-assets/client-art/back.jpg"
+    },
+    {
+      "name": "Boat",
+      "src": "./game-assets/client-art/boat.jpg"
+    },
+    {
+      "name": "Corpse",
+      "src": "./game-assets/client-art/corpse.bmp"
+    },
+    {
+      "name": "Corpsemask",
+      "src": "./game-assets/client-art/corpsemask.bmp"
+    },
+    {
+      "name": "Dock",
+      "src": "./game-assets/client-art/dock.jpg"
+    },
+    {
+      "name": "Dock Main",
+      "src": "./game-assets/client-art/dock_main.jpg"
+    },
+    {
+      "name": "Dungeon",
+      "src": "./game-assets/client-art/dungeon.bmp"
+    },
+    {
+      "name": "Fish1",
+      "src": "./game-assets/client-art/fish1.jpg"
+    },
+    {
+      "name": "Fish2",
+      "src": "./game-assets/client-art/fish2.jpg"
+    },
+    {
+      "name": "Fish3",
+      "src": "./game-assets/client-art/fish3.jpg"
+    },
+    {
+      "name": "Fish4",
+      "src": "./game-assets/client-art/fish4.jpg"
+    },
+    {
+      "name": "Fish5",
+      "src": "./game-assets/client-art/fish5.jpg"
+    },
+    {
+      "name": "Login",
+      "src": "./game-assets/client-art/login.jpg"
+    },
+    {
+      "name": "Maplay",
+      "src": "./game-assets/client-art/maplay.jpg"
+    },
+    {
+      "name": "Next",
+      "src": "./game-assets/client-art/next.jpg"
+    },
+    {
+      "name": "Plot",
+      "src": "./game-assets/client-art/plot.jpg"
+    },
+    {
+      "name": "Shop",
+      "src": "./game-assets/client-art/shop.jpg"
+    },
+    {
+      "name": "Splash",
+      "src": "./game-assets/client-art/splash.jpg"
+    },
+    {
+      "name": "Submit",
+      "src": "./game-assets/client-art/submit.jpg"
+    },
+    {
+      "name": "Witch",
+      "src": "./game-assets/client-art/witch.jpg"
+    }
+  ]
+}

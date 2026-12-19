@@ -10,6 +10,7 @@
 - Added static `/forum/board/<id>/` pages that list only saved discussions. Unavailable last-post threads are labeled `[not saved]` instead of linking to missing content.
 - Preserved DocFind, the existing search and theme controls, and the text filtering. The generated post search data does not include the export-only board identifier.
 - Refreshed the committed static files under `web/forum/`; raw captures remain outside the repository.
+- Synced the PR branch with the latest `main` before merging. The incoming asset-gallery update conflicted with the forum paragraph in `README.md`; combined the current asset-permission details with the forum-layout description.
 
 ## Verification and final state
 

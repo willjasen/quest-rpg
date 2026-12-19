@@ -121,6 +121,8 @@ const SUPPORTED_SOLO_ENEMIES = Object.freeze({
 const enemyTurnPresentationDelay = 550;
 const combatGaugeThreshold = 1;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+loadMonsterGallery();
+loadClientArtworkGallery();
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
 const locationDialog = document.querySelector("#solo-location");
@@ -138,6 +140,83 @@ function saveError(message) {
   savingEnabled = false;
   document.querySelector("#save-status").textContent = message;
   document.querySelector("#battle-save-status").textContent = message;
+}
+
+async function loadMonsterGallery() {
+  const status = document.querySelector("#monster-gallery-status");
+  const grid = document.querySelector("#monster-gallery-grid");
+  try {
+    const response = await fetch("./game-assets/monsters/manifest.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const manifest = await response.json();
+    if (!Array.isArray(manifest.portraits) || manifest.portraits.length !== 144) {
+      throw new Error("Unsupported portrait catalog");
+    }
+    let currentLevel = null;
+    let levelGrid = null;
+    for (const portrait of manifest.portraits) {
+      if (!Number.isInteger(portrait.level) || portrait.level < 1 || portrait.level > 8 ||
+          typeof portrait.name !== "string" || typeof portrait.src !== "string" ||
+          !/^\.\/game-assets\/monsters\/level[1-8]\/[^/]+\.jpg$/.test(portrait.src)) {
+        throw new Error("Invalid portrait entry");
+      }
+      if (portrait.level !== currentLevel) {
+        currentLevel = portrait.level;
+        const group = document.createElement("section");
+        group.className = "monster-gallery-level";
+        const heading = document.createElement("h3");
+        heading.textContent = `Level ${currentLevel}`;
+        group.append(heading);
+        levelGrid = document.createElement("div");
+        levelGrid.className = "monster-gallery-grid";
+        group.append(levelGrid);
+        grid.append(group);
+      }
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = portrait.src;
+      image.alt = `${portrait.name} portrait`;
+      image.loading = "lazy";
+      const caption = document.createElement("figcaption");
+      caption.textContent = `Level ${portrait.level}: ${portrait.name}`;
+      figure.append(image, caption);
+      levelGrid.append(figure);
+    }
+    status.textContent = `${manifest.portraits.length} monster portraits available.`;
+  } catch (error) {
+    status.textContent = "Monster portraits are unavailable; solo gameplay can continue.";
+  }
+}
+
+async function loadClientArtworkGallery() {
+  const status = document.querySelector("#client-art-gallery-status");
+  const grid = document.querySelector("#client-art-gallery-grid");
+  try {
+    const response = await fetch("./game-assets/client-art/manifest.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const manifest = await response.json();
+    if (!Array.isArray(manifest.artwork) || manifest.artwork.length !== 20) {
+      throw new Error("Unsupported artwork catalog");
+    }
+    for (const artwork of manifest.artwork) {
+      if (typeof artwork.name !== "string" || typeof artwork.src !== "string" ||
+          !/^\.\/game-assets\/client-art\/[A-Za-z0-9_-]+\.(?:jpg|bmp)$/.test(artwork.src)) {
+        throw new Error("Invalid artwork entry");
+      }
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = artwork.src;
+      image.alt = `${artwork.name} artwork`;
+      image.loading = "lazy";
+      const caption = document.createElement("figcaption");
+      caption.textContent = artwork.name;
+      figure.append(image, caption);
+      grid.append(figure);
+    }
+    status.textContent = `${manifest.artwork.length} additional client images available.`;
+  } catch (error) {
+    status.textContent = "Other client artwork is unavailable; solo gameplay can continue.";
+  }
 }
 
 function saveSolo() {

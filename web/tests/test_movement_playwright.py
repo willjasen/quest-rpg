@@ -66,6 +66,40 @@ class BundledAssetTests(unittest.TestCase):
             browser = playwright.chromium.launch()
             page = browser.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/")
+            expect(page.locator("#monster-gallery-status")).to_have_text(
+                "144 monster portraits available.")
+            page.locator("#monster-gallery summary").click()
+            expect(page.locator("#monster-gallery-grid figure")).to_have_count(144)
+            self.assertTrue(page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("#monster-gallery-grid img")];
+                const results = await Promise.all(images.map(async (image) => {
+                    image.loading = "eager";
+                    try {
+                        await image.decode();
+                        return image.naturalWidth > 0 && image.naturalHeight > 0;
+                    } catch (error) {
+                        return false;
+                    }
+                }));
+                return results.length === 144 && results.every(Boolean);
+            }"""))
+            page.locator("#client-art-gallery summary").click()
+            expect(page.locator("#client-art-gallery-status")).to_have_text(
+                "20 additional client images available.")
+            expect(page.locator("#client-art-gallery-grid figure")).to_have_count(20)
+            self.assertTrue(page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("#client-art-gallery-grid img")];
+                const results = await Promise.all(images.map(async (image) => {
+                    image.loading = "eager";
+                    try {
+                        await image.decode();
+                        return image.naturalWidth > 0 && image.naturalHeight > 0;
+                    } catch (error) {
+                        return false;
+                    }
+                }));
+                return results.length === 20 && results.every(Boolean);
+            }"""))
             page.get_by_role("button", name="Play solo").click()
             expect(page.locator("#world")).to_be_visible()
             self.assertTrue(page.evaluate("""async () => {

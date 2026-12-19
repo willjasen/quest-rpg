@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import struct
 
 import pefile
 
-from quest_web_gateway import ASSETS, GAME_ASSETS, REQUIRED_GAME_ASSETS, WEB_ROOT, sprite_sheet
+from quest_web_gateway import (
+    ASSETS, CLIENT_ART_ASSETS, GAME_ASSETS, REQUIRED_GAME_ASSETS, WEB_ROOT, sprite_sheet,
+)
 from package_forum_static import forum_files
 
 
@@ -29,6 +32,36 @@ def main() -> None:
     try:
         for filename, _ in ASSETS.values():
             files[filename] = (WEB_ROOT / filename).read_bytes()
+        monster_root = WEB_ROOT / "game-assets" / "monsters"
+        for path in sorted(monster_root.rglob("*")):
+            if path.is_dir():
+                continue
+            relative = path.relative_to(monster_root)
+            if path.is_symlink() or not (relative.name == "manifest.json" or
+                                         (relative.parent.name in {f"level{i}" for i in range(1, 9)}
+                                          and relative.suffix.lower() == ".jpg")):
+                raise ValueError(f"unsupported monster asset path: {relative}")
+            files[path.relative_to(WEB_ROOT).as_posix()] = path.read_bytes()
+        catalog = json.loads(files["game-assets/monsters/manifest.json"])
+        portrait_sources = {entry["src"] for entry in catalog["portraits"]}
+        packaged_portraits = {
+            "./" + name for name in files
+            if name.startswith("game-assets/monsters/level") and name.lower().endswith(".jpg")
+        }
+        if len(portrait_sources) != 144 or portrait_sources != packaged_portraits:
+            raise ValueError("monster portrait catalog does not match the packaged files")
+        client_art_root = WEB_ROOT / "game-assets" / "client-art"
+        for path in sorted(client_art_root.iterdir()):
+            if path.is_dir() or path.is_symlink() or not (
+                path.name == "manifest.json" or path.name in CLIENT_ART_ASSETS
+            ):
+                raise ValueError(f"unsupported client artwork path: {path.name}")
+            files[path.relative_to(WEB_ROOT).as_posix()] = path.read_bytes()
+        artwork_catalog = json.loads(files["game-assets/client-art/manifest.json"])
+        artwork_sources = {entry["src"] for entry in artwork_catalog["artwork"]}
+        packaged_artwork = {"./game-assets/client-art/" + name for name in CLIENT_ART_ASSETS}
+        if len(artwork_sources) != len(CLIENT_ART_ASSETS) or artwork_sources != packaged_artwork:
+            raise ValueError("client artwork catalog does not match the packaged files")
         for route, (filename, _) in GAME_ASSETS.items():
             path = source / filename
             if not path.is_file() and route not in REQUIRED_GAME_ASSETS:
