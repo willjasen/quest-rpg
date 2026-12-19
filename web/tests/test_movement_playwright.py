@@ -5,6 +5,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import struct
 import threading
+import time
 import unittest
 import urllib.request
 import zlib
@@ -624,6 +625,47 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#save-status")).to_contain_text("not been replaced")
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
         self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), "{broken")
+
+    def test_reload_never_shows_homepage_while_restoring(self):
+        self.context.add_init_script("""(() => {
+            window.startupFrames = [];
+            function sample() {
+                const home = document.querySelector("#play-modes");
+                const world = document.querySelector("#world");
+                if (home && world && world.hidden) {
+                    window.startupFrames.push(home.getClientRects().length > 0);
+                }
+                if (!world || world.hidden) requestAnimationFrame(sample);
+            }
+            requestAnimationFrame(sample);
+        })()""")
+
+        def delayed_app(route):
+            time.sleep(0.5)
+            route.fulfill(content_type="text/javascript", body=(WEB_DIR / "app.js").read_text())
+
+        def delayed_map(route):
+            time.sleep(0.5)
+            asset = self.assets["llirrem.qmp"]
+            route.fulfill(content_type=asset[0], body=asset[1])
+
+        self.page.route("**/app.js", delayed_app)
+        self.page.route("**/game-assets/llirrem.qmp", delayed_map)
+        self.page.reload()
+        expect(self.page.locator("#world")).to_be_visible()
+        frames = self.page.evaluate("window.startupFrames")
+        self.assertGreater(len(frames), 2)
+        self.assertNotIn(True, frames)
+        expect(self.page.locator("#startup-status")).to_be_hidden()
+
+    def test_failed_saved_game_restore_returns_to_homepage(self):
+        self.page.route("**/game-assets/llirrem.qmp",
+                        lambda route: route.fulfill(status=404, body=""))
+        self.page.reload()
+        expect(self.page.get_by_role("dialog", name="Unable to start solo play")).to_be_visible()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        expect(self.page.locator("#startup-status")).to_be_hidden()
+        expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
 
     def test_explicit_save_and_load_restore_the_saved_position(self):
         self.page.get_by_role("button", name="Move left").click()

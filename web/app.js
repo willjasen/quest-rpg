@@ -1277,4 +1277,12 @@ document.querySelector("#cancel-reset-save").addEventListener("click", () => {
 });
 
 const existingSave = readSoloSave();
-if (existingSave) void startSolo(existingSave);
+function finishStartup() {
+  document.querySelector("#startup-status").hidden = true;
+  document.querySelector("#play-modes").hidden = !document.querySelector("#world").hidden;
+}
+if (existingSave) {
+  void startSolo(existingSave).finally(finishStartup);
+} else {
+  finishStartup();
+}
