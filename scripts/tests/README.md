@@ -11,7 +11,8 @@ Run from the project root with `python3 -m unittest discover -s scripts/tests`.
 The separate [Playwright browser tests](../../web/tests/test_movement_playwright.py)
 exercise solo movement, encounters, location transitions, starter fixture
 values, selected-enemy rewards and unsupported-enemy feedback using synthetic
-assets. They cover verified Mining entry, paused movement/encounters, return to
+assets. They also verify the recovered Armory category panel, unavailable
+stock/transaction controls, unchanged stats and panel reset/isolation. They cover verified Mining entry, paused movement/encounters, return to
 the entrance position, and provisional notices for chest-related tile actions. From
 the project root, using Python 3.13:
 

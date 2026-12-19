@@ -1,7 +1,17 @@
 # Runbooks
 
 - [F06 inventory and equipment recovery](2026-12-19-f06-inventory-recovery.md) — Trace item and equipment behavior before implementing browser inventory.
-
+- [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
+- [F01 main conflict sync](2026-12-19-f01-main-conflict-sync.md) — Merge current main into the F01 research branch and preserve both sets of findings.
+- [F01 movement input gates](2026-12-19-f01-movement-input-gates.md) — Trace the trade-control visibility gate and repeated native key polling.
+- [F01 form activation and buffer sizing](2026-12-19-f01-form-activation.md) — Trace the form activation handler, runtime buffer assignments and serialized parent scale.
+- [F01 buffer properties and bounds](2026-12-19-f01-buffer-properties.md) — Identify probe Width/Height getters and corroborate serialized buffer bounds.
+- [F01 timer runtime references](2026-12-19-f01-timer-runtime.md) — Cross-check timer accessor and property slots against a native VB6 example and trace direct Quest timer references.
+- [F01 timer interval and main sync](2026-12-19-f01-timer-interval.md) — Corroborate the timer's serialized design-time interval and retain its runtime and coordinate limitations.
+- [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the `Timer3` event and document the initial interval hypothesis and state gates.
+- [F01 native movement decompilation](2026-12-19-f01-native-movement-decompilation.md) — Trace the native movement loop, probe indexing and RNG order, noting the eligible-only draw conflict.
+- [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
+- [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
 - [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
@@ -77,3 +87,4 @@
 - [Quest protocol playthrough](2026-11-13-quest-protocol-playthrough.md) — Correlate LoopHero's local Quest traffic with movement and static receive handlers; document command meanings and unresolved payload fields.
 - [Quest loading status investigation](2026-11-13-quest-loading-status-investigation.md) — Investigate the persistent loading label and follow the encounter-return refresh clue without guessing a protocol reply.
 - [Save local Quest battle progress](2026-11-13-quest-battle-saves.md) — Trace character updates, persist supported stats and mastery, and recover the visible stats from the pre-upgrade session.
+- [F07 archived installer provenance](2026-12-19-f07-installer-provenance.md) — Recheck archived-client extraction, directly decompile installed-client stock routines, and distinguish their provenance.
