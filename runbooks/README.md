@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Remaining-feature planning](2026-12-19-feature-roadmap.md) — Create an outstanding-feature catalog and 19 linked implementation plans, distinguishing current behavior, recovery gates, paused migration and optional connected work.
 - [Building services recovery](2026-12-19-building-services-recovery.md) — Resolve native service slots and public names, trace Armory requests, clan-log entry, Witch appearance selection and Mines setup, and correct solo panel descriptions.
 - [Building entry recovery](2026-12-19-building-entry-recovery.md) — Dispatch native Armory, Barracks, Witch and Mining entrances to explicit solo panels; preserve state and document unresolved services and exit coordinates.
 - [World collision and encounter terrain recovery](2026-12-19-world-collision-recovery.md) — Recover native Standard2 blocked/encounter tile lists and apply movement collision and safe town-grass restrictions to the browser.
