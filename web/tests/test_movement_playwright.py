@@ -33,7 +33,8 @@ def synthetic_map():
         (97, 101): 4,    # Safe paving.
         (99, 101): 5,    # Encounter-eligible grass.
         (100, 101): 249, # Recovered Mining entrance.
-        (97, 100): 23,   # Entrance action with an unresolved destination.
+        (97, 100): 23,   # Unidentified native tile action.
+        (96, 100): 33,   # Second tile with the same unidentified action.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
     }.items():
@@ -277,29 +278,33 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry + 1)
 
-    def test_unresolved_entrance_requires_manual_action_and_escape_returns(self):
+    def test_unidentified_tile_actions_show_notice_and_escape_returns(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.page.get_by_role("button", name="Move up").click()
         self.assert_position("97, 100", "safe terrain")
-        expect(self.page.locator("#solo-location")).not_to_be_visible()
-        expect(self.page.locator("#enter-location")).to_be_enabled()
-        expect(self.page.locator("#enter-location")).to_have_text("Open Building entrance")
-
-        self.page.get_by_role("button", name="Open Building entrance").click()
-        location = self.page.locator("#solo-location")
-        expect(location).to_be_visible()
-        expect(self.page.locator("#location-name")).to_have_text("Building entrance")
-        expect(self.page.locator("#location-position")).to_have_text(
-            "Destination: Unsupported destination. Browser return position: 97, 100.")
-        expect(self.page.locator("#location-transition")).to_have_text(
-            "Transition unavailable: destination unresolved.")
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
-
-        self.page.keyboard.press("Escape")
-        expect(location).not_to_be_visible()
-        self.assert_position("97, 100", "safe terrain")
-
+        for x in (97, 96):
+            with self.subTest(x=x):
+                location = self.page.locator("#solo-location")
+                expect(location).not_to_be_visible()
+                expect(self.page.locator("#enter-location")).to_be_enabled()
+                self.page.get_by_role("button", name="Open Unidentified tile action").click()
+                expect(location).to_be_visible()
+                expect(self.page.locator("#location-name")).to_have_text("Unidentified tile action")
+                expect(self.page.locator("#location-description")).to_contain_text(
+                    "The enabled control's action is not yet known.")
+                expect(self.page.locator("#location-position")).to_have_text(
+                    f"Tile action: Unresolved. Browser position: {x}, 100.")
+                expect(self.page.locator("#location-transition")).to_have_text(
+                    "Native action unavailable: behavior unresolved.")
+                expect(self.page.locator("#find-encounter")).to_be_disabled()
+                self.page.keyboard.press("Escape")
+                expect(location).not_to_be_visible()
+                self.assert_position(f"{x}, 100", "safe terrain")
+                if x == 97:
+                    self.page.get_by_role("button", name="Move left").click()
+                    self.assert_position("96, 100", "safe terrain")
+        self.page.get_by_role("button", name="Move right").click()
         self.page.get_by_role("button", name="Move down").click()
         self.assert_position("97, 101", "safe terrain")
 

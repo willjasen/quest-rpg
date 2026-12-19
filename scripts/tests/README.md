@@ -11,7 +11,7 @@ The separate [Playwright browser tests](../../web/tests/test_movement_playwright
 exercise solo movement, encounters, location transitions, starter fixture
 values, selected-enemy rewards and unsupported-enemy feedback using synthetic
 assets. They cover verified Mining entry, paused movement/encounters, return to
-the entrance position, and unresolved entrances requiring manual entry. From
+the entrance position, and provisional notices for unidentified tile actions. From
 the project root, using Python 3.13:
 
 ```sh
