@@ -1,0 +1,32 @@
+# F01: World movement and town safety
+
+**Status:** Partial implementation; native coordinate/cadence recovery needed. [Roadmap](../README.md).
+
+The implementation boundary is recorded in [F01 world movement and town-safety recovery](../../runbooks/2026-12-19-f01-world-movement-recovery.md).
+
+## Existing behavior and evidence
+
+[World collision recovery](../../runbooks/2026-12-19-world-collision-recovery.md) establishes Standard2 blocking and encounter membership. Both movement inputs reject blocked destinations. Town grass 146 is safe. Native movement/probe entries are `0x4B6DC0` and `0x4B6FB0`; their slots were subsequently resolved in [service recovery](../../runbooks/2026-12-19-building-services-recovery.md).
+
+## Objective and scope
+
+Replace provisional raw-to-tile conversion and movement/encounter cadence with documented native behavior. Recover other map rules and geographic location semantics without imposing a guessed safe-town rectangle.
+
+## Dependencies and unresolved decisions
+
+- No prior feature is needed to research this. Share coordinate and numeric-width contracts with F04 and F02.
+- Raw coordinates, spawn conversion, movement count, bolas behavior and non-Standard2 tables still need recovery. Town-distance display does not by itself prove encounter suppression.
+
+## Implementation plan
+
+1. Trace prospective positions through map-record indexing and raw coordinate setters; document units, origins, rounding, bounds and map-specific dimensions.
+2. Recover probe frequency, movement count and normal/bolas encounter conditions. Keep probability per native probe distinct from probability per browser animation.
+3. Represent verified map-specific rules in `web/app.js` or a small shared world module only when needed. Keep blocking before mutation and the automatic/manual encounter guard consistent.
+4. Replace provisional spawn/cadence only after evidence is sufficient; retain explicit limitations for unsupported maps. Update the UI terrain explanation and runbook.
+
+## Acceptance criteria
+
+- Blocked input never changes position or starts an encounter; keyboard and buttons agree.
+- Encounter draws occur only at the documented eligible, unblocked probe boundary.
+- Town safety claims match recovered rules, not artwork or an arbitrary coordinate box.
+- Map edges, coordinates and movement cadence have an evidence-backed specification usable by F02 and F17.

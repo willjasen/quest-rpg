@@ -1,6 +1,28 @@
 # Runbooks
 
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
+- [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
+- [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
+- [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
+- [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
+- [Remaining-feature planning](2026-12-19-feature-roadmap.md) — Create an outstanding-feature catalog and 19 linked implementation plans, distinguishing current behavior, recovery gates, paused migration and optional connected work.
+- [Building services recovery](2026-12-19-building-services-recovery.md) — Resolve native service slots and public names, trace Armory requests, clan-log entry, Witch appearance selection and Mines setup, and correct solo panel descriptions.
+- [Building entry recovery](2026-12-19-building-entry-recovery.md) — Dispatch native Armory, Barracks, Witch and Mining entrances to explicit solo panels; preserve state and document unresolved services and exit coordinates.
+- [World collision and encounter terrain recovery](2026-12-19-world-collision-recovery.md) — Recover native Standard2 blocked/encounter tile lists and apply movement collision and safe town-grass restrictions to the browser.
+- [Solo recovered rules](2026-12-19-solo-recovered-rules.md) — Apply recovered combat, fleeing, rewards, allocation and defeat exit to browser solo play while preserving connected mode.
+- [Quest restart and allocation lifecycle recovery](2026-12-19-quest-restart-recovery.md) — Trace client-local defeat-exit HP/MP restoration, the Leave Area choice and allocation descriptor erasure.
+- [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
+- [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
+- [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
+- [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
+- [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
+- [Browser solo play](2026-12-19-browser-solo-play.md) — Package automatically loaded static assets and run local Slime battles without a game server.
+- [Grass Slime battles](2026-11-13-grass-slime-battles.md) — Trigger provisional local-only Slime battles when walking on grass.
+- [Smooth browser movement](2026-11-13-smooth-browser-movement.md) — Animate local tile movement and support held arrow keys without interfering with text entry.
+- [Web town reference](2026-11-13-web-town-reference.md) — Align the Llirrem viewport with a supplied screenshot and correct observed extended tile indices.
+- [Web character and encounter](2026-11-13-web-character-encounter.md) — Render the installed generic character sprite and request the server's local Slime encounter.
+- [Web world entry](2026-11-13-web-world-entry.md) — Load the installed Llirrem map after browser sign-in and explore a provisional local-only view.
+- [Native web client prototype](2026-11-13-native-web-client.md) — Run the loopback browser client and gateway, and track the work remaining for a playable web port.
 - [Serve the Wayback forum locally](2026-12-19-serve-wayback-forum-locally.md) — Serve the downloaded snapshot on loopback and keep archived forum navigation on local routes.
 - [Capture Wayback forum threads](2026-12-19-capture-wayback-forum-threads.md) — Download indexed thread pages to ignored local storage and monitor progress in OrbStack.
 - [Wayback Machine Downloader with Docker](2026-12-19-wayback-machine-downloader-docker.md) — Run a digest-pinned archived-site downloader and keep its output local and ignored by Git.

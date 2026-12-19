@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quest RPG - Web prototype</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Quest RPG</p>
+      <h1>Local web prototype</h1>
+      <p>Browser-native Quest prototype. Choose solo or connected play.</p>
+      <p id="status" role="status">Choose a play mode.</p>
+    </header>
+    <section id="play-modes" class="panel">
+      <h2>Solo play</h2>
+      <p>No Quest server, account, or password required. The web app loads its bundled assets
+        automatically. Combat, XP, gold and level-up allocations are session-only and reset on reload.</p>
+      <form id="solo-play">
+        <label>Character name <input name="nickname" maxlength="20" value="SoloHero" required></label>
+        <button type="submit">Play solo</button>
+      </form>
+      <h2>Connected play</h2>
+      <p>Use the local WebSocket gateway and Quest server to sign in to an existing character.</p>
+      <button id="connect-online" type="button">Connect to local server</button>
+    </section>
+    <section id="account" hidden>
+      <div class="panel">
+        <h2>Enter Quest</h2>
+        <form id="login">
+          <label>Character name <input name="nickname" autocomplete="username" required maxlength="20"></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required maxlength="12"></label>
+          <button type="submit" disabled>Sign in</button>
+        </form>
+        <p>Passwords are set locally using the server command in the README.</p>
+      </div>
+      <div class="panel">
+        <h2>Create a character</h2>
+        <form id="register">
+          <label>Character name <input name="nickname" required minlength="3" maxlength="20" pattern="[A-Za-z0-9 _-]+"></label>
+          <label>Race <select name="race" required>
+            <option>Torthan</option><option>Galin</option><option>Wiban</option>
+            <option>Half-Orc</option><option>Elf</option><option>Ogre</option>
+            <option>Human</option><option>Soham</option><option>Halfling</option><option>Dwarf</option>
+          </select></label>
+          <label>Gender <select name="gender"><option>Female</option><option>Male</option></select></label>
+          <button type="submit" disabled>Create character</button>
+        </form>
+        <p>The local server does not send email or assign a password.</p>
+      </div>
+    </section>
+    <section id="world" class="panel" hidden>
+      <h2>Welcome, <span id="character"></span></h2>
+      <p id="motd">Loading local world data...</p>
+      <p id="stats"></p>
+      <h3>Llirrem</h3>
+      <p id="map-status" role="status">Loading the local map...</p>
+      <p id="sprite-status" role="status"></p>
+      <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
+      <div id="map-controls" hidden aria-label="Map controls">
+        <button type="button" data-direction="up" aria-label="Move up">↑</button>
+        <button type="button" data-direction="left" aria-label="Move left">←</button>
+        <button type="button" data-direction="down" aria-label="Move down">↓</button>
+        <button type="button" data-direction="right" aria-label="Move right">→</button>
+      </div>
+      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, and movement is local and unsaved.</p>
+      <div id="location-entry" hidden>
+        <h3>Location entrance</h3>
+        <button id="enter-location" type="button">Open location</button>
+        <p>Recovered entrances open a location panel. Trading, training and other services are not implemented yet.</p>
+      </div>
+      <div id="encounter-area">
+        <h3>Local encounter</h3>
+        <p>Solo battles start only on encounter-eligible terrain, not town grass or paving.
+          Find encounter is available on that terrain too. Connected play retains its provisional grass battles.</p>
+        <button id="find-encounter" type="button" disabled>Find encounter</button>
+        <p id="encounter-status" role="status">Waiting for character HP...</p>
+      </div>
+      <div id="chat-area">
+        <h3>Local chat</h3>
+        <div id="chat" role="log" aria-live="polite"></div>
+        <form id="chat-form">
+          <label>Message <input name="message" maxlength="512" required></label>
+          <button type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+    <dialog id="solo-location" aria-labelledby="location-name">
+      <h2 id="location-name"></h2>
+      <p id="location-position"></p>
+      <p id="location-description"></p>
+      <p>No gold, stats or inventory are changed by this panel. It is not a recovered interior map.</p>
+      <button id="leave-location" type="button">Return to map</button>
+    </dialog>
+    <dialog id="encounter" aria-labelledby="battle-title">
+      <h2 id="battle-title">Slime battle</h2>
+      <p id="battle-rules"></p>
+      <div class="battle-combatants">
+        <div id="battle-player">
+          <h3 id="battle-player-name"></h3>
+          <p id="battle-player-hp"></p>
+          <p id="battle-player-mp" hidden></p>
+          <progress id="battle-player-health" max="1" value="1" aria-label="Character health"></progress>
+          <canvas id="battle-player-sprite" width="96" height="128" aria-label="Character artwork"></canvas>
+        </div>
+        <div id="battle-monster">
+          <h3 id="monster-name">Slime</h3>
+          <p id="monster-hp"></p>
+          <progress id="monster-health" max="1" value="0" aria-label="Slime health" hidden></progress>
+          <img id="monster-image" alt="Slime" hidden>
+        </div>
+      </div>
+      <p id="battle-message" role="status"></p>
+      <div id="battle-log" role="log" aria-label="Battle history"></div>
+      <form id="stat-allocation" hidden>
+        <h3>Level-up allocation</h3>
+        <p id="allocation-points" role="status"></p>
+        <div data-stat="0"><span>Maximum HP</span><button type="button" data-change="-1" aria-label="Remove HP point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add HP point">+</button></div>
+        <div data-stat="1"><span>STR</span><button type="button" data-change="-1" aria-label="Remove STR point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add STR point">+</button></div>
+        <div data-stat="2"><span>DEF</span><button type="button" data-change="-1" aria-label="Remove DEF point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add DEF point">+</button></div>
+        <div data-stat="3"><span>DEX</span><button type="button" data-change="-1" aria-label="Remove DEX point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add DEX point">+</button></div>
+        <div data-stat="4"><span>INT</span><button type="button" data-change="-1" aria-label="Remove INT point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add INT point">+</button></div>
+        <div data-stat="5"><span>Maximum MP</span><button type="button" data-change="-1" aria-label="Remove MP point">-</button><output>0</output><button type="button" data-change="1" aria-label="Add MP point">+</button></div>
+        <button type="submit" disabled>Apply five points</button>
+      </form>
+      <div class="battle-actions">
+        <button id="attack" type="button" disabled>Attack</button>
+        <button id="flee" type="button" disabled>Flee</button>
+        <button id="leave-encounter" type="button" hidden>Continue</button>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
