@@ -1,5 +1,7 @@
 # Runbooks
 
+- [F06 inventory and equipment foundation](2026-12-19-f06-inventory-equipment.md) — Add a guarded browser inventory/equipment contract without guessed item records or effects.
+
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
 - [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.

@@ -194,6 +194,38 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#battle-rules")).to_contain_text(
             "Slime HP 5/power 1")
 
+    def test_solo_inventory_snapshot_rejects_unknown_items_atomically(self):
+        expect(self.page.locator("#inventory-items")).to_contain_text(
+            "No supported items carried.")
+        expect(self.page.locator("#equipment-items")).to_contain_text(
+            "No equipment equipped.")
+        result = self.page.evaluate("""() => {
+            const before = JSON.stringify(getSoloInventorySnapshot(soloCharacter));
+            const failures = [];
+            for (const operation of [
+                () => addSoloInventoryItem(soloCharacter, "item.unknown", 1),
+                () => removeSoloInventoryItem(soloCharacter, "item.unknown", 1),
+                () => equipSoloItem(soloCharacter, "item.unknown"),
+                () => unequipSoloItem(soloCharacter, "item.unknown"),
+                () => addSoloInventoryItem(soloCharacter, "item.unknown", 0),
+                () => addSoloInventoryItem(soloCharacter, "item.unknown", -1),
+            ]) {
+                try {
+                    operation();
+                    failures.push("operation accepted");
+                } catch (error) {
+                    failures.push(error.message);
+                }
+            }
+            const after = JSON.stringify(getSoloInventorySnapshot(soloCharacter));
+            return { before, after, failures };
+        }""")
+        self.assertEqual(result["before"], result["after"])
+        self.assertEqual(len(result["failures"]), 6)
+        self.assertIn("Unknown or unsupported item.", result["failures"][0])
+        expect(self.page.locator("#inventory-contract")).to_contain_text(
+            "No capacity, stacking, slot, price or effect has been guessed.")
+
     def test_solo_rewards_use_the_selected_enemy_record_values(self):
         self.restart_with_app_transform(
             ("hp: 5,", "hp: 8,"),

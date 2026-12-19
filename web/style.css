@@ -18,6 +18,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #map-controls button { width: 3rem; }
 #encounter-area { margin-top: 1.5rem; border-top: 1px solid #536054; }
 #encounter-area button { width: auto; }
+#inventory { margin-top: 1.25rem; }
+#inventory ul { margin: .4rem 0 1rem; padding-left: 1.25rem; }
+#inventory h4 { margin-bottom: .25rem; }
 dialog { box-sizing: border-box; width: min(90vw, 600px); max-height: 90vh; overflow-y: auto; background: #232e2d; color: #e7e5d8; border: 1px solid #d3b86f; border-radius: .4rem; padding: 1.25rem; }
 dialog::backdrop { background: rgb(0 0 0 / 75%); }
 .battle-combatants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }

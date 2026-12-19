@@ -1,6 +1,6 @@
 # F06: Inventory and equipment
 
-**Status:** No usable inventory/equipment implementation. [Roadmap](../README.md).
+**Status:** Browser foundation implemented with no guessed item records. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
@@ -21,6 +21,10 @@ Implement item definitions, carried quantities, equipment slots and their stat e
 2. Define stable item IDs, explicit quantities/slots and validated inventory operations; do not use display strings as item identity.
 3. Implement atomic add/remove/equip/unequip transitions and derived combat stats in the browser, preserving current Unarmed behavior with no gear.
 4. Expose an inventory view and snapshot contract for F07/F08/F12/F16. Keep unsupported items or effects visible and non-actionable.
+
+## Browser foundation
+
+The browser now exposes an empty inventory and equipment view plus a versioned snapshot contract. Add/remove/equip/unequip helpers reject unknown records and invalid quantities; quantities are aggregated and cannot be negative. Derived stats recompute from no-gear base state. No item catalog, slot, capacity, stacking rule, price or equipment effect has been inferred.
 
 ## Acceptance criteria
 
