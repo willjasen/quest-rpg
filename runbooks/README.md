@@ -2,6 +2,7 @@
 
 - [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
 - [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
+- [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
 - [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
@@ -27,6 +28,10 @@
 - [F03 decompilation evidence](2026-12-19-f03-decompilation-evidence.md) — Record character-record and encounter-handler findings from the 69-routine client decompilation and distinguish them from unresolved server data.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
 - [F02 location transitions](2026-12-19-f02-location-transitions.md) — Record verified destination panels, browser transition state, explicit unresolved entrances and the native exit-coordinate boundary.
+- [F02 native exit decompilation](2026-12-19-f02-native-exit-decompilation.md) — Recover location-specific native raw exit positions from the exact Beta 4.4.1 client, cross-check them in assembly and document why browser coordinate conversion remains unresolved.
+- [F02 map transition recovery](2026-12-19-f02-map-transition-recovery.md) — Trace the 23/33 tile callback to skill-menu state, document map-load branches and avoid naming an unconfirmed building.
+- [F02 chest control recovery](2026-12-19-f02-chest-control-recovery.md) — Map the 23/33 tile controls to a chest panel, list and gold display; retain storage and transition limitations.
+- [F02 native viewport recovery](2026-12-19-f02-native-viewport-recovery.md) — Trace main-form viewport dimensions against F01's probe formula without applying unverified coordinate conversion.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
@@ -39,6 +44,7 @@
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
+- [Quest ranged-attack recovery](2026-12-19-quest-ranged-recovery.md) — Trace the ranged handler's Throw/Bowshot checks, HP-scaled damage and unresolved intermediate-zero overwrite against native instructions.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
 - [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
 - [Web feature decompilation policy](2026-12-19-web-feature-decompilation-policy.md) — Require relevant client-routine decompilation before implementing or claiming native fidelity for web features.
