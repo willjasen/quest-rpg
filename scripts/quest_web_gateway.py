@@ -21,6 +21,8 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/app.js": ("app.js", "application/javascript"),
     "/style.css": ("style.css", "text/css"),
+    "/robots.txt": ("robots.txt", "text/plain"),
+    "/sitemap.xml": ("sitemap.xml", "application/xml"),
 }
 GAME_ASSETS = {
     "/game-assets/llirrem.qmp": ("maps/llirrem.qmp", "application/octet-stream"),

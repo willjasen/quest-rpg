@@ -6,6 +6,8 @@
 
 [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) resolves Armory `0x4AC0F0`, its `open_store` request and stock loader `0x4AE6E0`. The loader distributes supplied category data; it is not a fixed-price catalog recovered from the executable.
 
+[Pricing boundary recovery](../../runbooks/2026-12-19-armory-pricing-boundary.md) identifies a received item `Cost` used for client-side purchase checking and a received sale offer used for the second sale confirmation. The authoritative store/quote source, settlement and exact numeric edge behavior remain unavailable. Unknown prices, classes and invalid amounts stay non-actionable; no guessed sell fraction is supported.
+
 ## Objective and scope
 
 Make the Armory usable in solo through documented local stock and transaction rules, with inventory and gold changes applied together.

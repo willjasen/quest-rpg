@@ -8,7 +8,7 @@ Build a browser-native Quest client with useful server-free solo play. Do not st
 
 Already implemented: automatic static asset loading, Llirrem rendering and animated movement, Standard2 blocked-tile membership, solo encounter-tile guards, informational entrance panels, a recovered subset of Unarmed combat, defensive checks, initiative, fleeing, session rewards, capped allocation and defeat-exit HP/MP restoration. Connected registration, sign-in and chat remain a separate loopback prototype. Do not recreate these as new features.
 
-Still provisional: starter character/skills, spawn, Slime data, alternating 550ms turns, browser RNG/numeric equivalence and native movement cadence. Building services do not work, other entrances are unresolved, and solo state resets on reload. The exporter covers 69 candidates; successful export does not establish complete semantics.
+Still provisional: starter character/skills, spawn, Slime data, native combat gauge thresholds and elapsed pacing, browser RNG/numeric equivalence and native movement cadence. The browser uses a separate 550ms presentation delay and a cancelable logical scheduler. Building services do not work, remaining tile actions are unresolved, and solo state resets on reload. The exporter covers 86 candidates; successful export does not establish complete semantics.
 
 This catalog covers the outstanding work evidenced by the current README and runbooks. It is not a claim that every feature of the historical game has been discovered.
 
@@ -21,7 +21,7 @@ Each feature has an open tracking issue linking [PR #10](https://github.com/will
 | ID | Feature and plan | GitHub issue | Current gap / status | Required inputs |
 | --- | --- | --- | --- | --- |
 | F01 | [World movement and town safety](features/01-world-movement.md) | [#21](https://github.com/willjasen/quest-rpg/issues/21) | Native probe indexing and RNG order traced; browser conversion, cadence and other maps unresolved | Native movement/map evidence and probe cadence |
-| F02 | [Entrances, interiors and exits](features/02-location-transitions.md) | [#22](https://github.com/willjasen/quest-rpg/issues/22) | Named/unresolved panels and browser return state exist; native interiors and exit coordinates do not | F01 coordinate contract; verified destination assets |
+| F02 | [Entrances, interiors and exits](features/02-location-transitions.md) | [#22](https://github.com/willjasen/quest-rpg/issues/22) | Named/unresolved panels and browser return state exist; native exit raw-coordinate targets are partly recovered, but interior assets and browser conversion are unresolved | F01 coordinate contract; verified destination assets |
 | F03 | [Character and enemy data](features/03-character-enemy-data.md) | [#25](https://github.com/willjasen/quest-rpg/issues/25) | Stable fixture records and supported selection exist; native starter, spawn and full enemy catalog remain unclaimed | Recovered initialization and encounter data |
 | F04 | [Numeric and RNG compatibility](features/04-numeric-rng.md) | [#29](https://github.com/willjasen/quest-rpg/issues/29) | Only selected conversions match native behavior | Runtime arithmetic/RNG evidence |
 | F05 | [Combat scheduling](features/05-combat-scheduling.md) | [#23](https://github.com/willjasen/quest-rpg/issues/23) | Initial initiative exists; ongoing turns are provisional | F03 actor state; F04 arithmetic/RNG contract |

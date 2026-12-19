@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import threading
 import unittest
+import urllib.request
 import zlib
 
 from playwright.sync_api import expect, sync_playwright
@@ -33,7 +34,8 @@ def synthetic_map():
         (97, 101): 4,    # Safe paving.
         (99, 101): 5,    # Encounter-eligible grass.
         (100, 101): 249, # Recovered Mining entrance.
-        (97, 100): 23,   # Entrance action with an unresolved destination.
+        (97, 100): 23,   # Chest-related native tile action.
+        (96, 100): 33,   # Second tile with the same chest-related action.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
     }.items():
@@ -121,6 +123,34 @@ class SoloMovementTests(unittest.TestCase):
             "href", "/forum/")
         expect(link).to_have_attribute("target", "_blank")
 
+    def test_homepage_seo_metadata_and_public_files(self):
+        expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
+        expect(self.page.locator('meta[name="description"]')).to_have_attribute(
+            "content",
+            "Explore a browser-native solo prototype of Quest RPG, with Llirrem movement, local encounters and recovered combat rules.")
+        expect(self.page.locator('link[rel="canonical"]')).to_have_attribute(
+            "href", "https://willjasen.github.io/quest-rpg/")
+        expect(self.page.locator('meta[property="og:type"]')).to_have_attribute(
+            "content", "website")
+        expect(self.page.locator('meta[property="og:url"]')).to_have_attribute(
+            "content", "https://willjasen.github.io/quest-rpg/")
+        expect(self.page.locator('meta[name="twitter:card"]')).to_have_attribute(
+            "content", "summary")
+
+        base = f"http://127.0.0.1:{self.server.server_port}"
+        with urllib.request.urlopen(f"{base}/robots.txt") as response:
+            robots = response.read().decode("utf-8")
+        self.assertIn("Allow /", robots)
+        self.assertIn(
+            "Sitemap: https://willjasen.github.io/quest-rpg/sitemap.xml",
+            robots)
+
+        with urllib.request.urlopen(f"{base}/sitemap.xml") as response:
+            sitemap = response.read().decode("utf-8")
+        self.assertIn(
+            "<loc>https://willjasen.github.io/quest-rpg/</loc>",
+            sitemap)
+
     def test_homepage_is_solo_only(self):
         self.page.reload()
         expect(self.page.locator("#play-modes")).to_be_visible()
@@ -162,6 +192,25 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
         expect(self.page.locator("#find-encounter")).to_be_disabled()
 
+    def test_map_edges_reject_keyboard_and_button_without_encounters(self):
+        for x, y, key, button in (
+            (0, 101, "ArrowLeft", "Move left"),
+            (179, 101, "ArrowRight", "Move right"),
+            (98, 0, "ArrowUp", "Move up"),
+            (98, 179, "ArrowDown", "Move down"),
+        ):
+            self.page.evaluate("""([x, y]) => {
+                mapX = x; mapY = y; viewX = x; viewY = y;
+                drawMap(); updateEncounterButton();
+            }""", [x, y])
+            self.page.evaluate("window.testRandomCalls = 0; window.testRandomValue = 0")
+            self.page.keyboard.press(key)
+            self.page.get_by_role("button", name=button).click()
+            self.page.wait_for_timeout(400)
+            self.assert_position(f"{x}, {y}", "safe terrain")
+            self.assert_no_battle()
+            self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
+
     def test_safe_and_eligible_terrain_and_manual_encounter(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
@@ -196,7 +245,7 @@ class SoloMovementTests(unittest.TestCase):
 
     def test_solo_starter_and_slime_use_documented_fixture_values(self):
         expect(self.page.locator("#stats")).to_contain_text(
-            "Level 1 | HP: 23 / 23 | MP: 0 / 0")
+            "Level 1 | HP: 23 / 23 | MP: 0 / 23")
         expect(self.page.locator("#stats")).to_contain_text(
             "STR 1 DEF 1 DEX 1 INT 1")
         self.move_to_encounter_terrain()
@@ -205,9 +254,29 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#monster-name")).to_have_text("Slime")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 5 / 5")
         expect(self.page.locator("#battle-rules")).to_contain_text(
-            "Starter HP 23/MP 0")
+            "Starter HP 23/23, MP 0/23")
         expect(self.page.locator("#battle-rules")).to_contain_text(
             "Slime HP 5/power 1")
+
+    def test_solo_combat_rejects_extra_actions_and_cancels_pending_turn(self):
+        self.page.evaluate("window.testRandomValue = 0.99")
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+
+        attack = self.page.get_by_role("button", name="Attack")
+        attack.click()
+        expect(attack).to_be_disabled()
+        attack.evaluate("(button) => button.click()")
+        expect(self.page.locator("#battle-log")).to_contain_text(
+            "You hit the Slime for")
+
+        self.page.keyboard.press("Escape")
+        expect(self.page.locator("#encounter")).not_to_be_visible()
+        expect(self.page.locator("#encounter-status")).to_contain_text(
+            "Pending enemy turn canceled")
+        self.page.wait_for_timeout(650)
+        expect(self.page.locator("#battle-log")).not_to_contain_text(
+            "The Slime hits you")
 
     def test_solo_rewards_use_the_selected_enemy_record_values(self):
         self.restart_with_app_transform(
@@ -277,29 +346,35 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry + 1)
 
-    def test_unresolved_entrance_requires_manual_action_and_escape_returns(self):
+    def test_chest_tile_actions_show_notice_and_escape_returns(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.page.get_by_role("button", name="Move up").click()
         self.assert_position("97, 100", "safe terrain")
-        expect(self.page.locator("#solo-location")).not_to_be_visible()
-        expect(self.page.locator("#enter-location")).to_be_enabled()
-        expect(self.page.locator("#enter-location")).to_have_text("Open Building entrance")
-
-        self.page.get_by_role("button", name="Open Building entrance").click()
-        location = self.page.locator("#solo-location")
-        expect(location).to_be_visible()
-        expect(self.page.locator("#location-name")).to_have_text("Building entrance")
-        expect(self.page.locator("#location-position")).to_have_text(
-            "Destination: Unsupported destination. Browser return position: 97, 100.")
-        expect(self.page.locator("#location-transition")).to_have_text(
-            "Transition unavailable: destination unresolved.")
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
-
-        self.page.keyboard.press("Escape")
-        expect(location).not_to_be_visible()
-        self.assert_position("97, 100", "safe terrain")
-
+        for x in (97, 96):
+            with self.subTest(x=x):
+                location = self.page.locator("#solo-location")
+                expect(location).not_to_be_visible()
+                expect(self.page.locator("#enter-location")).to_be_enabled()
+                self.page.get_by_role("button", name="Open Chest-related tile action").click()
+                expect(location).to_be_visible()
+                expect(self.page.locator("#location-name")).to_have_text("Chest-related tile action")
+                expect(self.page.locator("#location-description")).to_contain_text(
+                    "outside region 4 enable a chest panel and refresh its list and gold display.")
+                expect(self.page.locator("#location-description")).to_contain_text(
+                    "Chest storage is not implemented in solo play.")
+                expect(self.page.locator("#location-position")).to_have_text(
+                    f"Tile action: Unresolved. Browser position: {x}, 100.")
+                expect(self.page.locator("#location-transition")).to_have_text(
+                    "Native action unavailable: behavior unresolved.")
+                expect(self.page.locator("#find-encounter")).to_be_disabled()
+                self.page.keyboard.press("Escape")
+                expect(location).not_to_be_visible()
+                self.assert_position(f"{x}, 100", "safe terrain")
+                if x == 97:
+                    self.page.get_by_role("button", name="Move left").click()
+                    self.assert_position("96, 100", "safe terrain")
+        self.page.get_by_role("button", name="Move right").click()
         self.page.get_by_role("button", name="Move down").click()
         self.assert_position("97, 101", "safe terrain")
 
