@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Remove redundant solo load control](2026-12-19-remove-redundant-solo-load-control.md) — Remove the always-visible load button while preserving autosave, automatic resume and reset.
 - [Character stats autosave main sync](2026-12-19-character-stats-autosave-main-sync.md) — Merge automatic save controls into the character-stats branch and retain both runbook histories.
 - [Character stats main sync](2026-12-19-character-stats-main-sync.md) — Merge the latest browser-test fixes into the character-stats PR without rewriting history.
 - [Character stats layout](2026-12-19-character-stats-layout.md) — Replace the dense solo character-stat line with responsive resource, attribute and skill cards, preserving live values and progression.

@@ -1287,15 +1287,6 @@ function restoreBattle(battle) {
   if (battlePhase === "enemy-turn") startEnemyTurn();
 }
 
-document.querySelector("#load-save").addEventListener("click", () => {
-  const saved = readSoloSave();
-  if (!saved) {
-    document.querySelector("#save-status").textContent = "No valid solo save is available to load.";
-    return;
-  }
-  location.reload();
-});
-
 document.querySelector("#reset-save").addEventListener("click", openResetSaveDialog);
 document.querySelector("#reset-save-home").addEventListener("click", openResetSaveDialog);
 document.querySelector("#confirm-reset-save").addEventListener("click", resetSoloSave);
