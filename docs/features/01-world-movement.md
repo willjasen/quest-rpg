@@ -2,6 +2,8 @@
 
 **Status:** Partial implementation; native coordinate/cadence recovery needed. [Roadmap](../README.md).
 
+The implementation boundary is recorded in [F01 world movement and town-safety recovery](../../runbooks/2026-12-19-f01-world-movement-recovery.md).
+
 ## Existing behavior and evidence
 
 [World collision recovery](../../runbooks/2026-12-19-world-collision-recovery.md) establishes Standard2 blocking and encounter membership. Both movement inputs reject blocked destinations. Town grass 146 is safe. Native movement/probe entries are `0x4B6DC0` and `0x4B6FB0`; their slots were subsequently resolved in [service recovery](../../runbooks/2026-12-19-building-services-recovery.md).
