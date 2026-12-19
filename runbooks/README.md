@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).
 - [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
 - [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.

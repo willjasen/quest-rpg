@@ -21,6 +21,15 @@ For substantive implementation, configuration, troubleshooting, administration, 
 
 Record the objective, relevant initial state, actions and useful commands, problems and resolutions, verification, final state, and remaining work. Keep runbooks concise and free of secrets.
 
+## SEO maintenance
+
+- Keep the homepage title, description, canonical URL, Open Graph metadata and Twitter summary metadata aligned with the content actually shown.
+- Update `web/sitemap.xml` whenever the static package gains a durable public page; do not list loopback-only or generated forum routes.
+- Keep `web/robots.txt` crawl-safe and point it to the canonical sitemap URL.
+- Any change to public page titles or descriptions must include a Playwright assertion in `web/tests/`.
+- Include `web/robots.txt` and `web/sitemap.xml` in every static packaging path or add explicit packaging tests.
+- Do not invent a public canonical domain or social image without deployment evidence. Update this guidance and both SEO files together when the public hosting URL changes.
+
 ## Git and preservation
 
 - Before editing, inspect `git status --short --branch`. Preserve all pre-existing or concurrent changes and stage only paths owned by the current task.
