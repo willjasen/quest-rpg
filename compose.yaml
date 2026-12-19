@@ -1,4 +1,14 @@
 services:
+  wayback-downloader:
+    image: docker.io/hartator/wayback-machine-downloader@sha256:9aace3295188e6993d5af0c3487e2167dd2f60106502e942915e2b0ea3d4ed11
+    profiles: [wayback]
+    entrypoint: ["wayback_machine_downloader"]
+    command: ["${WAYBACK_URL:?Set WAYBACK_URL to the site's original URL}", "--directory", "/downloads"]
+    volumes:
+      - type: bind
+        source: ./wayback-downloads
+        target: /downloads
+
   quest-server:
     build: .
     container_name: quest-server

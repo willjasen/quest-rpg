@@ -12,6 +12,7 @@ The archived installer and extracted game binaries are kept outside the reposito
 
 ## Contents
 
+- [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
@@ -35,6 +36,19 @@ docker compose logs -f quest-server
 ```
 
 The server listens on TCP port `16161`. Compose publishes it only on host loopback (`127.0.0.1`) by default, and mounts the existing `~/Library/Application Support/Quest RPG Local` directory at `/data`, where `characters.sqlite3` is stored. The container runs as the current macOS user by setting `QUEST_UID` and `QUEST_GID` in a local `.env`; this lets it update the same SQLite database. Create `.env` with `QUEST_UID=501` and `QUEST_GID=20` (or use the values from `id -u` and `id -g`). Set `QUEST_DATA_DIR` to override the database directory. Configure the Quest client to use `127.0.0.1:16161` when the client runs on the same host. To allow clients on another machine, set `QUEST_BIND_ADDRESS=0.0.0.0` and restrict access with the host firewall. Set `QUEST_PORT` to change the host port. Stop the service with `docker compose down`.
+
+### Download an archived website from the Wayback Machine
+
+The downloader image is available through Docker. Its built-in listing API returns HTTP 400 for this forum, so CDX inventory was used to locate the latest usable crawl. The 11 HTML pages from June 2, 2015 are already downloaded locally. To fetch an individual archived page with the pinned image, for example the homepage:
+
+```sh
+mkdir -p wayback-downloads/latest/www.questrpg.org/forum
+docker run --rm -v "$PWD/wayback-downloads:/downloads" --entrypoint curl docker.io/hartator/wayback-machine-downloader@sha256:9aace3295188e6993d5af0c3487e2167dd2f60106502e942915e2b0ea3d4ed11 -LfsS "https://web.archive.org/web/20150602001907id_/http://www.questrpg.org/forum/" -o /downloads/latest/www.questrpg.org/forum/index.html
+```
+
+The previous conversation suggests also researching `quest.dfxwebs.com` because older captures may exist there. See the [Wayback downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for details. The downloader image is pinned by digest for repeatable pulls.
+
+The latest usable forum HTML crawl is June 2, 2015. Its 11 pages and indexed thread captures are under `wayback-downloads/latest/www.questrpg.org/forum/`; the thread pass saved 865 pages, skipped 10 existing pages, and recorded 45 failures. Later captures through August 2024 are theme assets. The local snapshot is served at [http://127.0.0.1:8080/](http://127.0.0.1:8080/) while its loopback-only Python server is running. That server rewrites original-domain forum links to local routes and maps older path-style board links to the available query-style captures. A partial set of earlier pages is kept separately under `wayback-downloads/earlier-2006-2015-partial/`. CDX inventories, manifests, errors, and downloaded content are local under `wayback-downloads/` and ignored by Git. See the [thread capture runbook](runbooks/2026-12-19-capture-wayback-forum-threads.md), [local serving and link runbook](runbooks/2026-12-19-serve-wayback-forum-locally.md), and [downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for scope and limitations.
 
 The container runs as an unprivileged user. For local password setup, first create a character through the client, then run:
 
