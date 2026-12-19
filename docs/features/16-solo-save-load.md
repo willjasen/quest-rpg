@@ -1,10 +1,10 @@
 # F16: Versioned solo save/load
 
-**Status:** Not implemented; all solo state currently resets on reload. [Roadmap](../README.md).
+**Status:** Browser-local autosave and automatic resume implemented for current solo state; explicit slots, reset and migration remain open. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
-[Solo rules](../../runbooks/2026-12-19-solo-recovered-rules.md) keep a separate in-memory character. [Restart recovery](../../runbooks/2026-12-19-quest-restart-recovery.md) does not establish a native local-save implementation. Browser saving is a new port capability, not a recovered legacy wire/database format.
+[Solo rules](../../runbooks/2026-12-19-solo-recovered-rules.md) define the supported character. [Restart recovery](../../runbooks/2026-12-19-quest-restart-recovery.md) does not establish a native local-save implementation. Browser saving is a new port capability, not a recovered legacy wire/database format.
 
 ## Objective and scope
 
@@ -13,7 +13,8 @@ Persist supported solo progress locally, with explicit save/load/new-game behavi
 ## Dependencies and unresolved decisions
 
 - Requires F03 schema and F15's stable snapshot boundary; add F06/F11 adapters as those fields become supported. Do not wait for every feature before saving a bounded stable subset.
-- Proposed storage: versioned IndexedDB records. Confirm save-slot/autosave/new-game UX before implementation. Decide whether mid-action resume is supported; the simplest initial scope saves only committed, idle state.
+- The version 1 autosave uses localStorage for one browser-local slot, including committed movement, battle turns and partial allocations. Browser storage can be cleared or denied, and is not cross-device backup.
+- Explicit slots, reset, migrations and stronger multi-tab coordination remain future work. A detected competing write stops autosaving in the stale tab.
 
 ## Implementation plan
 
