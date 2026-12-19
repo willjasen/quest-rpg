@@ -117,6 +117,35 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#map-status")).to_have_text(
             f"Exploring Llirrem: {position} - {terrain}")
 
+    def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        map_url = "**/game-assets/llirrem.qmp"
+        self.page.route(map_url, lambda route: route.fulfill(status=404, body=""))
+        play = self.page.get_by_role("button", name="Play solo")
+        play.click()
+
+        popup = self.page.get_by_role("dialog", name="Unable to start solo play")
+        expect(popup).to_be_visible()
+        expect(popup.locator("#map-error-message")).to_have_text(
+            "Could not load Llirrem: Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.")
+        expect(self.page.locator("#status")).to_be_empty()
+        close = popup.get_by_role("button", name="Close")
+        expect(close).to_be_focused()
+        close.click()
+        expect(popup).to_be_hidden()
+        expect(play).to_be_focused()
+
+        play.click()
+        expect(popup).to_be_visible()
+        self.page.keyboard.press("Escape")
+        expect(popup).to_be_hidden()
+
+        self.page.unroute(map_url)
+        play.click()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("98, 101", "safe terrain")
+
     def test_homepage_links_to_forum_archive(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
@@ -320,8 +349,14 @@ class SoloMovementTests(unittest.TestCase):
         saved = self.page.evaluate("localStorage.getItem('quest-solo-save-v1')")
         self.page.route("**/game-assets/llirrem.qmp", lambda route: route.abort())
         self.page.reload()
-        expect(self.page.locator("#status")).to_contain_text("Could not load Llirrem")
+        popup = self.page.get_by_role("dialog", name="Unable to start solo play")
+        expect(popup).to_be_visible()
+        expect(popup.locator("#map-error-message")).to_contain_text("Could not load Llirrem")
+        expect(self.page.locator("#status")).to_be_empty()
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
+        self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), saved)
+        popup.get_by_role("button", name="Close").click()
+        expect(self.page.get_by_role("textbox", name="Character name")).to_be_focused()
         self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), saved)
 
     def test_blocked_keyboard_and_button_do_not_move_or_draw(self):
