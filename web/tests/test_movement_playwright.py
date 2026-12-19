@@ -115,6 +115,26 @@ class SoloMovementTests(unittest.TestCase):
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
 
+    def restart_with_app_transform(self, *replacements):
+        def transform(route):
+            response = route.fetch()
+            body = response.text()
+            for source, replacement in replacements:
+                self.assertIn(source, body)
+                body = body.replace(source, replacement, 1)
+            route.fulfill(response=response, body=body)
+
+        self.page.route("**/app.js", transform)
+        self.page.reload()
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("98, 101", "safe terrain")
+
+    def move_to_encounter_terrain(self):
+        self.page.evaluate("window.testRandomValue = 0.99")
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("99, 101", "encounter terrain")
+
     def test_blocked_keyboard_and_button_do_not_move_or_draw(self):
         self.page.evaluate("window.testRandomValue = 0")
         self.page.keyboard.press("ArrowUp")
@@ -156,6 +176,55 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("99, 101", "encounter terrain")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+
+    def test_solo_starter_and_slime_use_documented_fixture_values(self):
+        expect(self.page.locator("#stats")).to_contain_text(
+            "Level 1 | HP: 23 / 23 | MP: 0 / 0")
+        expect(self.page.locator("#stats")).to_contain_text(
+            "STR 1 DEF 1 DEX 1 INT 1")
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#monster-name")).to_have_text("Slime")
+        expect(self.page.locator("#monster-hp")).to_have_text("HP: 5 / 5")
+        expect(self.page.locator("#battle-rules")).to_contain_text(
+            "Starter HP 23/MP 0")
+        expect(self.page.locator("#battle-rules")).to_contain_text(
+            "Slime HP 5/power 1")
+
+    def test_solo_rewards_use_the_selected_enemy_record_values(self):
+        self.restart_with_app_transform(
+            ("hp: 5,", "hp: 8,"),
+            ("power: 1,", "power: 7,"))
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+        expect(self.page.locator("#monster-hp")).to_have_text("HP: 8 / 8")
+        expect(self.page.locator("#battle-rules")).to_contain_text("Slime HP 8/power 7")
+
+        for turn in range(3):
+            self.page.get_by_role("button", name="Attack").click()
+            if turn == 0:
+                expect(self.page.locator("#battle-log")).to_contain_text(
+                    "The Slime hits you for 3 HP.")
+            if turn < 2:
+                expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+
+        expect(self.page.locator("#battle-message")).to_contain_text("Slime defeated")
+        expect(self.page.locator("#stats")).to_contain_text("XP: 3 / 32")
+        expect(self.page.locator("#stats")).to_contain_text("Gold: 3")
+
+    def test_unsupported_solo_enemy_is_reported_without_slime_fallback(self):
+        self.restart_with_app_transform(
+            ("const enemy = SUPPORTED_SOLO_ENEMIES.slime;",
+             "const enemy = null;"))
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#battle-message")).to_have_text(
+            "No supported enemy is available for this encounter.")
+        expect(self.page.locator("#monster-name")).to_have_text("Unknown enemy")
+        expect(self.page.locator("#monster-hp")).to_be_empty()
+        expect(self.page.locator("#attack")).to_be_disabled()
 
 
 if __name__ == "__main__":

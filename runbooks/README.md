@@ -1,5 +1,6 @@
 # Runbooks
 
+- [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.
 - [F03 character and enemy data](2026-12-19-f03-character-enemy-data.md) - Define stable, validated fixture records and supported encounter selection boundaries.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.

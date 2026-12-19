@@ -76,7 +76,7 @@ Replace the asset path with the installed Quest directory containing `maps/llirr
 
 In either mode, hold the arrow keys to walk continuously, or use the on-screen buttons to step. Movement is animated unless reduced motion is enabled, and native blocked tiles reject a step before animation. Solo play shows safe/encounter terrain; completed steps on eligible terrain have a 1-in-90 encounter chance, and Find encounter is available only there. Town grass tile 146 and paving are safe. Connected play retains its provisional 12% grass chance and unrestricted manual encounter button. Solo attacks, rewards, allocation and defeat exit follow the recovered subset above; connected battles retain fixed 2/1 damage. Reloading discards local changes.
 
-For the focused solo movement and encounter browser checks, see the [Playwright test instructions](scripts/tests/README.md). They use synthetic assets and do not require a Quest installation.
+For focused solo movement, encounter and F03 character/enemy record browser checks, see the [Playwright test instructions](scripts/tests/README.md). They use synthetic assets and do not require a Quest installation.
 
 ### Run the local server with Docker Compose
 

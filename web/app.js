@@ -662,7 +662,7 @@ function requestEncounter() {
   battlePhase = "requesting";
   monsterHealth = null;
   document.querySelector("#battle-player-name").textContent = nickname;
-  document.querySelector("#monster-name").textContent = "Slime";
+  document.querySelector("#monster-name").textContent = playMode === "solo" ? "Unknown enemy" : "Slime";
   document.querySelector("#monster-hp").textContent = "";
   document.querySelector("#monster-health").hidden = true;
   document.querySelector("#monster-image").hidden = true;
@@ -879,7 +879,7 @@ function beginEnemyBattle(health) {
   flee.disabled = false;
   attack.focus();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    "Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP 23/MP 0, STR/DEF/DEX/INT 1, fixed skills (Unarmed 1, Dodge/Parry 0), Slime HP 5/power 1, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented." :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.maxHp}/MP ${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);
