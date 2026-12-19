@@ -1,6 +1,7 @@
 # Runbooks
 
-- [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the movement callback's `Timer3` event and document its unresolved timer interval and state gates.
+- [F01 timer interval and main sync](2026-12-19-f01-timer-interval.md) — Corroborate the timer's serialized design-time interval and retain its runtime and coordinate limitations.
+- [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the `Timer3` event and document the initial interval hypothesis and state gates.
 - [F01 native movement decompilation](2026-12-19-f01-native-movement-decompilation.md) — Trace the native movement loop, probe indexing and RNG order, noting the eligible-only draw conflict.
 - [Quest installer archive](2026-12-19-quest-installer-archive.md) — Preserve the original Beta 4.4.1 installer, record provenance and inspect it without execution.
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
