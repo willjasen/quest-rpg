@@ -4,7 +4,6 @@ main { max-width: 1120px; margin: auto; padding: 2rem 1rem; }
 h1, h2, h3 { font-family: Georgia, serif; }
 .eyebrow { color: #d3b86f; text-transform: uppercase; letter-spacing: .18em; }
 #status { color: #d3b86f; }
-#account { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
 .panel { background: #232e2d; border: 1px solid #536054; padding: 1.25rem; border-radius: .4rem; }
 label { display: block; margin: .8rem 0; }
 input, select, button { box-sizing: border-box; display: block; width: 100%; padding: .6rem; margin-top: .3rem; font: inherit; }

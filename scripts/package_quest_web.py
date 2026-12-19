@@ -10,11 +10,13 @@ import struct
 import pefile
 
 from quest_web_gateway import ASSETS, GAME_ASSETS, REQUIRED_GAME_ASSETS, WEB_ROOT, sprite_sheet
+from package_forum_static import forum_files
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--assets-dir", type=Path, required=True, help="installed Quest directory")
+    parser.add_argument("--forum-dir", type=Path, required=True, help="local wayback-downloads directory")
     parser.add_argument("--output-dir", type=Path, required=True, help="new static package directory")
     parser.add_argument("--apply", action="store_true", help="write the package (default: preview)")
     args = parser.parse_args()
@@ -38,12 +40,16 @@ def main() -> None:
             files["game-assets/sprites.bmp"] = sprite_sheet(client)
         else:
             print("Optional client.exe absent; the browser will report missing artwork and use a marker.")
+        files.update(forum_files(args.forum_dir))
     except (OSError, ValueError, pefile.PEFormatError, AttributeError, IndexError, StopIteration, struct.error) as error:
         parser.error(f"cannot read installed assets: {error}")
 
     print(f"{'Writing' if args.apply else 'Previewing'} static package: {output}")
     for filename, data in files.items():
-        print(f"  {filename}: {len(data)} bytes")
+        if not filename.startswith("forum/"):
+            print(f"  {filename}: {len(data)} bytes")
+    forum_count = sum(name.startswith("forum/") for name in files)
+    print(f"  forum/: {forum_count} files")
     if not args.apply:
         print("Add --apply to write. No Quest server or gateway is needed to play solo.")
         return

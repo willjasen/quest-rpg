@@ -1,0 +1,4 @@
+User-agent: *
+Allow /
+
+Sitemap: https://willjasen.github.io/quest-rpg/sitemap.xml

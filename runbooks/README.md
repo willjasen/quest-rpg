@@ -1,6 +1,23 @@
 # Runbooks
 
 - [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
+- [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
+- [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
+- [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
+- [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).
+- [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
+- [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
+- [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
+- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
+- [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
+- [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
+- [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
+- [Forum on the web gateway](2026-12-19-forum-on-web-gateway.md) — Serve the saved archive at `/forum/` and open it from the web homepage in a new tab.
+
+- [Forum Archive homepage link](2026-12-19-forum-archive-home-link.md) — Link the web homepage to the dated public forum capture and verify its destination.
+
+- [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.
+- [Quest installer archive](2026-12-19-quest-installer-archive.md) — Preserve the original Beta 4.4.1 installer, record provenance and inspect it without execution.
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
 - [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.
@@ -21,6 +38,7 @@
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
 - [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
+- [Web feature decompilation policy](2026-12-19-web-feature-decompilation-policy.md) — Require relevant client-routine decompilation before implementing or claiming native fidelity for web features.
 - [Browser solo play](2026-12-19-browser-solo-play.md) — Package automatically loaded static assets and run local Slime battles without a game server.
 - [Grass Slime battles](2026-11-13-grass-slime-battles.md) — Trigger provisional local-only Slime battles when walking on grass.
 - [Smooth browser movement](2026-11-13-smooth-browser-movement.md) — Animate local tile movement and support held arrow keys without interfering with text entry.
