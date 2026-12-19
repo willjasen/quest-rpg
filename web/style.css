@@ -54,7 +54,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #chat { min-height: 8rem; max-height: 18rem; overflow-y: auto; background: #141a1a; padding: .6rem; }
 #chat p { margin: .4rem 0; overflow-wrap: anywhere; }
 #map { display: block; width: 100%; max-width: 1088px; height: auto; image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
-#map:focus { outline: 2px solid #d3b86f; }
+#map:focus { outline: none; }
 #asset-status { margin-top: .8rem; padding: .6rem .8rem; border: 1px solid #536054; background: #141a1a; }
 #asset-status h3 { margin-top: 0; }
 #asset-status ul { margin: 0; padding-left: 1.25rem; }
