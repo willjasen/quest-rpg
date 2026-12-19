@@ -60,22 +60,36 @@ const soloLocationTiles = new Map([
   [249, "mining"], [119, "armory"], [120, "armory"], [143, "armory"],
   [329, "witch"], [330, "barracks"], [23, "unresolved"], [33, "unresolved"]
 ]);
+const soloNativeExitTargets = Object.freeze({
+  mining: Object.freeze({ location: "The Mines", x: -426, y: -1447 }),
+  witch: Object.freeze({ location: "Witch's Hovel", x: -60, y: -325 }),
+});
+const soloRestartNearTownTarget = Object.freeze({
+  location: "RestartNearTown",
+  x: -2890,
+  y: -3036,
+});
 const soloLocations = {
   mining: { name: "Mining", automatic: true,
     description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet.",
-    destination: "The Mines", destinationKind: "interior" },
+    destination: "The Mines", destinationKind: "interior",
+    nativeExitTarget: soloNativeExitTargets.mining },
   armory: { name: "Armory", automatic: true,
     description: "The native client opens the Armory here. Trading, equipment and prices are not implemented yet.",
-    destination: "Armory service view", destinationKind: "service" },
+    destination: "Armory service view", destinationKind: "service",
+    nativeExitTarget: null },
   witch: { name: "Witch", automatic: true,
     description: "The Witch offers appearance changes, not a recovered spell shop. Appearance eligibility, selection and confirmation are not implemented in solo play yet.",
-    destination: "Witch appearance service", destinationKind: "service" },
+    destination: "Witch appearance service", destinationKind: "service",
+    nativeExitTarget: soloNativeExitTargets.witch },
   barracks: { name: "Barracks", automatic: true,
     description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet.",
-    destination: "Barracks clan log", destinationKind: "service" },
+    destination: "Barracks clan log", destinationKind: "service",
+    nativeExitTarget: null },
   unresolved: { name: "Chest-related tile action", automatic: false,
     description: "Native tiles 23 and 33 outside region 4 enable a chest panel and refresh its list and gold display. Chest storage is not implemented in solo play.",
-    destination: "Unresolved", destinationKind: "unresolved" }
+    destination: "Unresolved", destinationKind: "unresolved",
+    nativeExitTarget: null }
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
   id: "character.solo-starter",
@@ -711,13 +725,16 @@ function openSoloLocation() {
     x: mapX,
     y: mapY,
     tile: worldMap.tiles[mapY * worldMap.width + mapX],
+    nativeExitTarget: location.nativeExitTarget,
   };
   document.querySelector("#location-name").textContent = location.name;
   document.querySelector("#location-description").textContent = location.description;
   document.querySelector("#location-position").textContent =
     location.destinationKind === "unresolved"
       ? `Tile action: ${location.destination}. Browser position: ${mapX}, ${mapY}.`
-      : `Destination: ${location.destination}. Browser return position: ${mapX}, ${mapY}.`;
+      : location.nativeExitTarget
+        ? `Destination: ${location.destination}. Native exit: ${location.nativeExitTarget.location} (${location.nativeExitTarget.x}, ${location.nativeExitTarget.y}). Browser return mapping unresolved; placeholder: ${mapX}, ${mapY}.`
+        : `Destination: ${location.destination}. Native exit target unresolved. Browser return position: ${mapX}, ${mapY}.`;
   document.querySelector("#location-transition").textContent =
     location.destinationKind === "unresolved"
       ? "Native action unavailable: behavior unresolved."
@@ -740,7 +757,9 @@ function closeSoloLocation() {
   soloLocationTransition = "exiting";
   document.querySelector("#location-transition").textContent =
     soloLocationReturnContext
-      ? `Returning to the browser entrance position ${soloLocationReturnContext.x}, ${soloLocationReturnContext.y}.`
+      ? soloLocationReturnContext.nativeExitTarget
+        ? `Native exit mapping unresolved. Returning to the browser entrance placeholder ${soloLocationReturnContext.x}, ${soloLocationReturnContext.y}.`
+        : `Native exit target unresolved. Returning to the browser entrance position ${soloLocationReturnContext.x}, ${soloLocationReturnContext.y}.`
       : "Returning to the map.";
   locationDialog.close();
 }

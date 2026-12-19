@@ -500,7 +500,8 @@ class SoloMovementTests(unittest.TestCase):
         expect(location).to_be_visible()
         expect(self.page.locator("#location-name")).to_have_text("Mining")
         expect(self.page.locator("#location-position")).to_have_text(
-            "Destination: The Mines. Browser return position: 100, 101.")
+            "Destination: The Mines. Native exit: The Mines (-426, -1447). "
+            "Browser return mapping unresolved; placeholder: 100, 101.")
         expect(self.page.locator("#location-transition")).to_have_text(
             "Transition open: movement and encounters are paused.")
         expect(self.page.locator("#find-encounter")).to_be_disabled()
@@ -530,6 +531,9 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move left").click()
         expect(self.page.locator("#solo-location")).to_be_visible()
         expect(self.page.locator("#location-name")).to_have_text("Armory")
+        expect(self.page.locator("#location-position")).to_have_text(
+            "Destination: Armory service view. Native exit target unresolved. "
+            "Browser return position: 96, 101.")
         expect(self.page.locator("#armory")).to_be_visible()
         category = self.page.get_by_label("Stock category")
         self.assertEqual(category.locator("option").evaluate_all(
