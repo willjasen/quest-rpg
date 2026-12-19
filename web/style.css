@@ -46,8 +46,6 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #asset-status [data-state="ready"] { color: #b7d49f; }
 #map-controls { display: flex; gap: .4rem; margin-top: .5rem; }
 #map-controls button { width: 3rem; }
-#encounter-area { margin-top: 1.5rem; border-top: 1px solid #536054; }
-#encounter-area button { width: auto; }
 #save-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
 #save-controls button { width: auto; }
 #reset-save-home { width: auto; margin-top: .75rem; }
