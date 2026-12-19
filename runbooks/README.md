@@ -4,6 +4,7 @@
 - [Fix hosted 1024px stats labels](2026-12-19-fix-hosted-stats-labels.md) — Keep character-stat labels single-line at the 1024px hosted Chromium breakpoint.
 - [Fix Playwright action failures](2026-12-19-fix-playwright-action-failures.md) — Restore real movement-position assertions, update stale reset-control copy, and deduplicate workflow failure issues.
 - [Netlify forum archive](2026-12-19-netlify-forum.md) — Export the latest public posts and verify browser search on the static site.
+- [Netlify forum layout](2026-12-19-netlify-forum-layout.md) — Match the public static forum homepage to the local board index and add working static board pages.
 - [Seamless reload main sync](2026-12-19-seamless-reload-main-sync.md) — Merge compact status layout changes into the seamless reload branch.
 - [Seamless saved-game reload](2026-12-19-seamless-game-reload.md) — Hide the startup header and status during saved-game restoration while retaining recovery.
 - [Compact solo stats vertically](2026-12-19-compact-stats-vertical.md) — Reduce status-card height above the map while keeping all values visible and layouts responsive.

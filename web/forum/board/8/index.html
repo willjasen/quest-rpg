@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Suggestions · Quest Online forum archive</title><script>(() => {
+  const savedMode = localStorage.getItem('forum-theme');
+  let mode = ['light', 'dark'].includes(savedMode)
+    ? savedMode
+    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const apply = () => {
+    document.documentElement.dataset.theme = mode;
+    const button = document.getElementById('theme-toggle');
+    if (button) button.textContent = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+  };
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      mode = mode === 'light' ? 'dark' : 'light';
+      localStorage.setItem('forum-theme', mode);
+      apply();
+    });
+  });
+})();</script><style>body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:17px/1.6 system-ui}a{color:#174b87} input,button{font:inherit} input{width:min(65%,30rem)} ol li{margin-bottom:1rem;overflow-wrap:anywhere}</style><link rel="stylesheet" href="/forum/forum-preview.css"><nav aria-label="Archive navigation"><a href="/forum/">Forum home</a> <a href="/forum/topics/">Browse saved topics</a> <button type="button" id="theme-toggle">Theme: Light</button></nav><h1>Suggestions · Quest Online forum archive</h1><main class="forum-layout"><p><a href="/forum/">Quest General</a> / Suggestions</p><p>Discuss the future of Quest development and what you&#x27;d like to see changed...</p><p>5095 posts · 489 topics at capture; 25 discussions have saved text.</p><ul><li><a href="/forum/?topic=2903">A safer Top 50 list</a> (3 saved replies)</li><li><a href="/forum/?topic=3067">Boss drops</a> (2 saved replies)</li><li><a href="/forum/?topic=2471">Bosses</a> (8 saved replies)</li><li><a href="/forum/?topic=2816">Fingolfin/MageBill PK System</a> (18 saved replies)</li><li><a href="/forum/?topic=2534">Grouping</a> (11 saved replies)</li><li><a href="/forum/?topic=1675">how to implement quests</a> (3 saved replies)</li><li><a href="/forum/?topic=2118">In game links</a> (8 saved replies)</li><li><a href="/forum/?topic=2985">Linux</a> (4 saved replies)</li><li><a href="/forum/?topic=2557">Make Supers Super Again!</a> (20 saved replies)</li><li><a href="/forum/?topic=1725">New DEF formula</a> (14 saved replies)</li><li><a href="/forum/?topic=3124">New Potion?</a> (1 saved replies)</li><li><a href="/forum/?topic=2926">offline version</a> (4 saved replies)</li><li><a href="/forum/?topic=3185">ONE THOUSAND</a> (3 saved replies)</li><li><a href="/forum/?topic=3100">quest in browser</a> (3 saved replies)</li><li><a href="/forum/?topic=3213">Quest on mobile</a> (8 saved replies)</li><li><a href="/forum/?topic=2814">Random Jewel ideas...</a> (7 saved replies)</li><li><a href="/forum/?topic=3120">Skill Reset Price</a> (4 saved replies)</li><li><a href="/forum/?topic=3066">Special Events</a> (10 saved replies)</li><li><a href="/forum/?topic=2805">Sprite Ideas</a> (7 saved replies)</li><li><a href="/forum/?topic=2822">Sprite Shop</a> (1 saved replies)</li><li><a href="/forum/?topic=1700">Sprites sprites and more sprites</a> (5 saved replies)</li><li><a href="/forum/?topic=1775">Stat reallocation</a> (2 saved replies)</li><li><a href="/forum/?topic=2919">Titles...</a> (4 saved replies)</li><li><a href="/forum/?topic=2938">WEAPON NAMES!!!</a> (6 saved replies)</li><li><a href="/forum/?topic=3057">Weapon Skills Cap</a> (2 saved replies)</li></ul><p><a href="/forum/">Back to forum index</a></p></main>

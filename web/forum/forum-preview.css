@@ -81,3 +81,16 @@ article { margin: 1rem 0; padding: 1rem; background: var(--surface); border-radi
 article:target { outline: 2px solid var(--link); }
 article p { white-space: pre-wrap; }
 article header { border-bottom: 1px solid var(--border); padding-bottom: .5rem; }
+body { max-width: 90%; margin: 1.5rem auto; font: 16px/1.5 system-ui, sans-serif; }
+.forum-layout { max-width: none; margin: 1.5rem auto; }
+.forum-category { margin-top: 1.5rem; }
+.forum-category > h2 { margin: 0; padding: .7rem 1rem; background: var(--surface); border-bottom: 2px solid var(--border); }
+.forum-board { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(10rem, .8fr) minmax(17rem, 1.2fr); gap: 1rem; align-items: center; margin: 0; padding: 1rem; border-bottom: 1px solid var(--border); border-radius: 0; }
+.forum-board h3 { margin: 0; }
+.forum-board p { margin: .3rem 0 0; }
+.forum-board-stats small { display: block; }
+.forum-board-last { font-size: .95em; }
+.forum-board details { grid-column: 1 / -1; }
+.forum-board details ul { columns: 2; }
+.saved-discussions { margin-top: 2rem; }
+@media (max-width: 760px) { .forum-board { grid-template-columns: 1fr 1fr; } .forum-board-last { grid-column: 1 / -1; } .forum-board details { grid-column: 1 / -1; } .forum-board details ul { columns: 1; } }
