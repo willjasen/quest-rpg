@@ -666,10 +666,28 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#startup-status")).to_be_hidden()
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
 
+    def test_map_controls_are_centered_below_map_and_blue(self):
+        bounds = self.page.evaluate("""() => {
+          const map = document.querySelector("#map").getBoundingClientRect();
+          const controls = document.querySelector("#map-controls").getBoundingClientRect();
+          const buttons = [...document.querySelectorAll("#map-controls button")];
+          return {
+            belowMap: controls.top >= map.bottom,
+            centered: Math.abs((controls.left + controls.width / 2) -
+                (map.left + map.width / 2)) < 2,
+            colors: buttons.map((button) =>
+              getComputedStyle(button).backgroundColor)
+          };
+        }""")
+        self.assertTrue(bounds["belowMap"], bounds)
+        self.assertTrue(bounds["centered"], bounds)
+        self.assertEqual(bounds["colors"], ["rgb(74, 144, 226)"] * 4, bounds)
+
     def test_automatic_save_restores_the_saved_position_after_reload(self):
         expect(self.page.get_by_role("button", name="Save now")).to_have_count(0)
         expect(self.page.get_by_role("button", name="Load saved game")).to_have_count(0)
         self.page.get_by_role("button", name="Move left").click()
+        self.page.wait_for_timeout(400)
         self.assert_position("97, 101", "safe terrain")
         saved = self.page.evaluate("""() =>
             JSON.parse(localStorage.getItem('quest-solo-save-v1')).position""")
