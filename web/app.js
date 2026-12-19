@@ -507,6 +507,7 @@ function clearMovementInput() {
 
 async function loadSprites() {
   const message = document.querySelector("#sprite-status");
+  const status = document.querySelector("#asset-character");
   try {
     const image = new Image();
     image.src = "./game-assets/sprites.bmp";
@@ -527,15 +528,20 @@ async function loadSprites() {
     sheetContext.putImageData(pixels, 0, 0);
     sprites = sheet;
     if (spriteNumber) message.textContent = "";
+    status.textContent = "Available";
+    status.dataset.state = "ready";
     if (worldMap) drawMap();
     drawBattleCharacter();
   } catch (error) {
     message.textContent = "Character artwork is unavailable; using a dot. Include sprites.bmp in the static package, or check the gateway's installed client.exe.";
+    status.textContent = "Unavailable; using a dot";
+    status.dataset.state = "missing";
   }
 }
 
 async function loadMap() {
   const message = document.querySelector("#map-status");
+  const status = document.querySelector("#asset-map");
   try {
     const response = await fetch("./game-assets/llirrem.qmp");
     if (!response.ok) throw new Error("Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.");
@@ -575,11 +581,15 @@ async function loadMap() {
     canvas.hidden = false;
     document.querySelector("#map-controls").hidden = false;
     document.querySelector("#map-note").hidden = false;
+    status.textContent = "Available";
+    status.dataset.state = "ready";
     drawMap();
     updateEncounterButton();
     return true;
   } catch (error) {
     message.textContent = `Could not load Llirrem: ${error.message}`;
+    status.textContent = "Unavailable";
+    status.dataset.state = "missing";
     return false;
   }
 }
@@ -1223,9 +1233,20 @@ function beginEnemyBattle(health) {
   updateHealth();
   const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
   const image = document.querySelector("#monster-image");
+  const assetStatus = document.querySelector("#asset-enemy");
   image.hidden = true;
-  image.onload = () => { image.hidden = false; };
-  image.onerror = () => { encounterStatus.textContent = `${enemyName} portrait unavailable; battle controls still work.`; };
+  assetStatus.textContent = "Loading";
+  delete assetStatus.dataset.state;
+  image.onload = () => {
+    image.hidden = false;
+    assetStatus.textContent = "Available";
+    assetStatus.dataset.state = "ready";
+  };
+  image.onerror = () => {
+    assetStatus.textContent = "Unavailable; battle controls still work";
+    assetStatus.dataset.state = "missing";
+    encounterStatus.textContent = `${enemyName} portrait unavailable; battle controls still work.`;
+  };
   image.src = "./game-assets/slime.jpg";
   battlePhase = "active";
   addBattleLog(`A ${enemyName} appeared!`);
@@ -1254,6 +1275,8 @@ function restoreBattle(battle) {
   soloBattle.enemy = SUPPORTED_SOLO_ENEMIES.slime;
   monsterHealth = battle.health;
   battlePhase = battle.phase;
+  const enemyImage = document.querySelector("#monster-image");
+  const enemyAssetStatus = document.querySelector("#asset-enemy");
   document.querySelector("#battle-player-name").textContent = nickname;
   document.querySelector("#monster-name").textContent = soloEnemyName();
   document.querySelector("#battle-rules").textContent =
@@ -1262,8 +1285,19 @@ function restoreBattle(battle) {
   battle.log.forEach(addBattleLog);
   drawBattleCharacter();
   updateHealth();
-  document.querySelector("#monster-image").src = "./game-assets/slime.jpg";
-  document.querySelector("#monster-image").hidden = false;
+  enemyAssetStatus.textContent = "Loading";
+  delete enemyAssetStatus.dataset.state;
+  enemyImage.onload = () => {
+    enemyImage.hidden = false;
+    enemyAssetStatus.textContent = "Available";
+    enemyAssetStatus.dataset.state = "ready";
+  };
+  enemyImage.onerror = () => {
+    enemyImage.hidden = true;
+    enemyAssetStatus.textContent = "Unavailable; battle controls still work";
+    enemyAssetStatus.dataset.state = "missing";
+  };
+  enemyImage.src = "./game-assets/slime.jpg";
   allocationForm.hidden = battlePhase !== "allocating";
   attack.disabled = battlePhase !== "active";
   flee.disabled = battlePhase !== "active";

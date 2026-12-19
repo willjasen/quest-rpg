@@ -148,6 +148,36 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#world")).to_be_visible()
         self.assert_position("98, 101", "safe terrain")
 
+    def test_missing_character_artwork_is_reported_without_stopping_play(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        self.page.route(
+            "**/game-assets/sprites.bmp",
+            lambda route: route.fulfill(status=404, body=""))
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        expect(self.page.locator("#asset-character")).to_have_text(
+            "Unavailable; using a dot")
+        expect(self.page.locator("#asset-character")).to_have_attribute(
+            "data-state", "missing")
+        expect(self.page.locator("#sprite-status")).to_contain_text(
+            "Character artwork is unavailable")
+        self.assert_position("98, 101", "safe terrain")
+
+    def test_missing_enemy_portrait_is_reported_without_disabling_battle(self):
+        self.page.route(
+            "**/game-assets/slime.jpg",
+            lambda route: route.fulfill(status=404, body=""))
+        self.move_to_encounter_terrain()
+        self.page.get_by_role("button", name="Find encounter").click()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#asset-enemy")).to_have_text(
+            "Unavailable; battle controls still work")
+        expect(self.page.locator("#asset-enemy")).to_have_attribute(
+            "data-state", "missing")
+        expect(self.page.get_by_role("button", name="Attack")).to_be_enabled()
+        expect(self.page.get_by_role("button", name="Flee")).to_be_enabled()
+
     def test_homepage_links_to_forum_archive(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
