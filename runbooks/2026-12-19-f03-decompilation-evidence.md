@@ -17,10 +17,12 @@ A fresh local Ghidra 12.2 import/decompile used the reusable `scripts/ghidra/Que
 
 ## Limitations and remaining work
 
-This is static client evidence, not server source or runtime proof. Decompiled pseudocode and global destinations do not by themselves identify all record fields or reveal locally initialized starter defaults. Existing fixture values remain provisional: starter 23 HP, 0 current MP / 23 max MP, attributes 1, Unarmed 1, Dodge/Parry 0; Slime 5 HP / power 1. Do not change app behavior or fixture values on this evidence alone.
+This is static client evidence, not server source or runtime proof. Decompiled pseudocode and global destinations do not by themselves identify all record fields or reveal locally initialized starter defaults. Existing fixture values remain provisional: starter 23 HP, 0 current MP / 23 max MP, attributes 1, Unarmed 1, Dodge/Parry 0; Slime 5 HP / power 1. These values remain explicit fixtures, not claims of recovered native defaults.
 
 To establish server-selected encounter contents, selection defaults, and any missing initialization values, obtain independently supported server-side or authorized runtime evidence and document its provenance. Retain explicit unknowns until then.
 
 ## Verification and final state
 
-The exported summary reported 69 rows and zero failures; the selected address interpretations were cross-checked against the original binary's x86 disassembly. This follow-up changes documentation only. `git diff --check` is the documentation validation; no code or tests are changed.
+The exported summary reported 69 rows and zero failures; the selected address interpretations were cross-checked against the original binary's x86 disassembly. The browser and loopback starter records now explicitly use 23 HP, 0 current MP / 23 maximum MP, attributes 1 and the Slime fixture 5 HP / power 1. The loopback character creation path consumes the shared starter record rather than duplicate literals.
+
+`git diff --check` passed. The 12 registration-server unit tests and 3 targeted F03 Playwright cases passed. Decompilation evidence does not add native starter-default or enemy-catalog claims.
