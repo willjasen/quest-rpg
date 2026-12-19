@@ -10,10 +10,10 @@ function excerpt(body) {
 }
 
 try {
-    const { default: search } = await import("/docfind.js");
+    const { default: search } = await import("/forum/docfind.js");
     const [ranked, literal] = await Promise.all([
         search(query, 50),
-        fetch("/literal?q=" + encodeURIComponent(query)).then(response => response.json())
+        fetch("/forum/literal?q=" + encodeURIComponent(query)).then(response => response.json())
     ]);
     const combined = new Map();
     for (const post of [...ranked, ...literal]) {
