@@ -1,5 +1,6 @@
 .git
 .venv
+archive
 __pycache__
 *.py[cod]
 runbooks
