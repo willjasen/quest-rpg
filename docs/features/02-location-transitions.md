@@ -4,7 +4,7 @@
 
 ## Existing behavior and evidence
 
-[Building entry](../../runbooks/2026-12-19-building-entry-recovery.md) identifies Mining 249, Armory 119/120/143, Witch 329 and Barracks 330. [Chest control recovery](../../runbooks/2026-12-19-f02-chest-control-recovery.md) maps the control enabled by tiles 23/33 outside region 4 to `pbChest`; the branch refreshes `lstChest` and `lblChestGold` and resets a skill menu. This does not establish a building entry or complete storage semantics. [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) shows that named buildings open distinct service views; not every building requires an interior map.
+[Building entry](../../runbooks/2026-12-19-building-entry-recovery.md) identifies Mining 249, Armory 119/120/143, Witch 329 and Barracks 330. [Issue #99's tile-region recovery](../../runbooks/2026-12-19-issue-99-tile-region-branch.md) confirms that tiles 23/33 enable `pbChest` outside region 4 and disable it in region 4. The outside-region branch refreshes `lstChest` and `lblChestGold` and resets a skill menu, but establishes no building destination or complete chest storage semantics. [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) shows that named buildings open distinct service views; not every building requires an interior map.
 
 The decompiled exit handler at `0x4B31E0` compares the current location name and sets native raw world-position coordinates:
 
@@ -37,7 +37,7 @@ coordinate contract.
 ## Dependencies and unresolved decisions
 
 - Requires F01's coordinate/map contract and destination-specific assets from F18 where applicable.
-- Tile triggers `0x4B7480`, chest refresh `0x486770`, selected chest event handlers, location state `0x4C1740`, exit handler `0x4B31E0` and menu callback `0x49AA00` have been decompiled. Chest operations, native region mapping and browser coordinate mapping remain unresolved. Do not assume 23/33 lead to Piggy's Pub.
+- Tile triggers `0x4B7480`, chest refresh `0x486770`, selected chest event handlers, location state `0x4C1740`, exit handler `0x4B31E0` and menu callback `0x49AA00` have been decompiled. The 23/33 region-4 branch is now explicit: region 4 disables `pbChest`; outside region 4 enables and refreshes it. Chest operations and browser coordinate mapping remain unresolved. Do not assume 23/33 lead to Piggy's Pub.
 
 ## Implementation plan
 
