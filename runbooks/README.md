@@ -1,5 +1,7 @@
 # Runbooks
 
+- [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
+- [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
 - [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
