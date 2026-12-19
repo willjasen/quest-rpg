@@ -8,16 +8,29 @@ The repository focuses on recovering archived Windows clients and developing a c
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
+A local Ghidra exporter now covers 69 encounter, combat, progression, restart, character-record, rendering, world-rule and building-service candidates, with incoming/global-reference reports, a metadata-backed main-form method-slot report and assembly-backed annotations. Recovery establishes conditional escape, HP-scaled attacks, distinct Unarmed/weapon formulas and skill-hit multipliers. Enemy attacks have a 95% mitigation cap, separate rounding and sequential miss/Parry/Dodge checks. Sleep-backed turn gauges favor the enemy when both are ready, unlike the prototype's fixed alternation. The configured battle delay defaults to a requested 2 milliseconds; gauge thresholds and actual elapsed pacing remain unresolved. See the [initial assessment](runbooks/2026-12-19-quest-decompilation.md), [combat recovery](runbooks/2026-12-19-quest-combat-decompilation.md), [attack recovery](runbooks/2026-12-19-quest-attack-recovery.md) and [enemy-turn recovery](runbooks/2026-12-19-quest-enemy-turn-recovery.md).
+
+[Progression recovery](runbooks/2026-12-19-quest-progression-recovery.md) identifies XP/gold rewards, level thresholds, five-point allocations capped at three per stat, and defeat penalties. The level check reuses the XP reward after crediting it; that native quirk is recorded rather than normalized. [Restart recovery](runbooks/2026-12-19-quest-restart-recovery.md) identifies client-local HP/MP restoration on the defeat-exit path reached by "Leave Area", plus allocation erasure at two setup paths. Final persistence and complete restart timing remain unresolved.
+
+Analysis-only numeric signatures and two return-flow annotations improve selected pseudocode, not all VB6 arithmetic or control flow. This is not recovered buildable source or a complete combat specification. A [solo-mode update](runbooks/2026-12-19-solo-recovered-rules.md) applies the recovered Unarmed combat, defensive checks, initiative, fleeing, rewards, allocation and defeat-exit rules to JavaScript. Native gauge timing, skill training, equipment, spells, statuses and exact numeric compatibility are still unimplemented; the Rust/WASM migration remains paused.
+
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
+
+An early browser-native prototype implements a town view of Llirrem with a generic client sprite and grass-triggered Slime battles. **Solo play** runs entirely in JavaScript/HTML Canvas with automatically loaded static assets, no account, and no Quest server or gateway. It now earns session-only XP/gold, applies the recovered level-check quirk, offers five allocation points capped at three per stat, and restores HP/MP only when leaving a defeat. Allocation raises maximum HP/MP without healing current values. Escape can fail and give the Slime a turn; the third attempt succeeds. Starter attributes/skills, the Slime fixture, alternating 550ms turns and spawn remain provisional. Movement now rejects the native Standard2 blocked tiles; solo encounters use the native eligible tiles and default 1-in-90 chance. Town grass tile 146 is not eligible, and the manual button cannot bypass that restriction. These are tile rules, not a recovered geographic town boundary; see [world collision recovery](runbooks/2026-12-19-world-collision-recovery.md). **Connected play** retains the previous fixed-damage local battles, character creation, sign-in, starter HP display and chat through the loopback-only gateway. No WASM is used. The map and sprite use installed assets; the optional Slime portrait comes from the Monster Pack. All solo progression resets on reload and is not synchronized or durably saved. The original UI is not implemented. Server world data and stats remain placeholders.
+
+Solo entrances now open panels for the recovered Armory, Barracks, Witch and Mining locations. Other native entrance-action tiles offer an explicitly unresolved building panel. Movement and encounters pause while a panel is open; returning keeps the entrance position and character state. [Building services recovery](runbooks/2026-12-19-building-services-recovery.md) resolves the native handlers: Armory requests store data, Barracks opens the clan log (not an established training service), Witch offers appearance changes, and Mining delegates to The Mines setup. Public VB6 method names survive, and four known world methods cross-check the derived private slots. Trading, clan services, appearance changes, mining rewards, interior maps and native exit-coordinate conversion are **not implemented**. Stock, purchase rules and server-side approval cannot be invented from the recovered client UI. See also [building entry recovery](runbooks/2026-12-19-building-entry-recovery.md).
 
 ## Contents
 
+- [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 issue-linked implementation plans, dependencies, recovery gates and acceptance criteria.
 - [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
 - [`protocol/protocol-notes.md`](protocol/protocol-notes.md) — observed client configuration and protocol clues, with unresolved questions.
 - [`scripts/extract_legacy_nsis.py`](scripts/extract_legacy_nsis.py) — lists and selectively extracts payloads from the archived NSIS 2.0b3 installer. Listing is the default; extraction requires explicit `--apply --output-dir` options.
 - [`scripts/quest_local_server_probe.py`](scripts/quest_local_server_probe.py) — optional loopback-only TCP/UDP probe for observing client traffic. Capture-only is the default. See [`scripts/README.md`](scripts/README.md) for usage.
 - [`scripts/quest_registration_server.py`](scripts/quest_registration_server.py) — local character registration, password setup, sign-in, starter world data, and persistent battle and character progression.
 - [`scripts/install_monster_pack.py`](scripts/install_monster_pack.py) — verifies and installs the separate archived Monster Pack.
+- [`web/`](web/) and [`scripts/quest_web_gateway.py`](scripts/quest_web_gateway.py) — browser-native prototype and local WebSocket-to-Quest bridge.
+- [`scripts/package_quest_web.py`](scripts/package_quest_web.py) — packages the web app and installed assets for static solo play without a game backend.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
 Use Python 3.10 or newer. To see the extractor's options:
@@ -25,6 +38,43 @@ Use Python 3.10 or newer. To see the extractor's options:
 ```sh
 python3 scripts/extract_legacy_nsis.py --help
 ```
+
+### Browser prototype
+
+The Wayback snapshot described below also uses port 8080. If it is running, choose another port (for example 8083) for the static host or pass `--port 8083` to the gateway; do not start two services on the same address.
+
+#### Solo play
+
+Package the web app once using the installed Quest assets. Build dependencies are in `requirements-web.txt`; Python and those packages are not needed by players using the resulting website.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-web.txt
+.venv/bin/python scripts/package_quest_web.py \
+  --assets-dir "/path/to/installed/Quest" --output-dir dist/quest-web --apply
+```
+
+The output directory must be new; omitting `--apply` previews the package without writing. Serve the resulting directory with any static HTTP host. For local use:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/quest-web
+```
+
+Open **http://127.0.0.1:8080/**, enter a display name, and select **Play solo**. The browser automatically loads the packaged map, tilesheet, generic sprite and optional Slime portrait. There is no file picker, account, database access, WebSocket connection, or game server. Static HTTP hosting is still needed to deliver the files; opening `index.html` via `file://` is not supported. Solo starts with 23 HP; movement and battles reset on reload. Original assets and `dist/` are excluded from Git; do not publicly redistribute them without authorization. See the [solo play runbook](runbooks/2026-12-19-browser-solo-play.md).
+
+#### Connected play
+
+Start the Quest server first using Docker Compose below or the [local registration runbook](runbooks/2026-11-13-quest-local-registration.md), then in a separate terminal run (use a stable Python release such as 3.13 if your default is experimental):
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-web.txt
+.venv/bin/python scripts/quest_web_gateway.py --assets-dir "/path/to/installed/Quest"
+```
+
+Replace the asset path with the installed Quest directory containing `maps/llirrem.qmp` and `graphics/standard2.bmp`; these files are not included in the repository. The gateway also reads the generic sprite from that directory's `client.exe` when present. To display the Slime portrait, install the Monster Pack as described in the [world entry runbook](runbooks/2026-11-13-quest-world-entry.md). Without `--assets-dir`, sign-in still works but the map cannot load. Open **http://127.0.0.1:8080/** and select **Connect to local server**; no game connection is opened until you choose connected play. Register in the browser, then set the character's password with the local server command below before signing in. The local server discards the registration email and does not issue passwords. Use only a password dedicated to this local prototype: the legacy Quest connection is unencrypted and this gateway is not designed for remote or public deployment. The gateway connects only to `127.0.0.1:16161` and listens only on `127.0.0.1:8080`; use `--port` or `--quest-port` to change those ports. Stop it with Ctrl+C.
+
+In either mode, hold the arrow keys to walk continuously, or use the on-screen buttons to step. Movement is animated unless reduced motion is enabled, and native blocked tiles reject a step before animation. Solo play shows safe/encounter terrain; completed steps on eligible terrain have a 1-in-90 encounter chance, and Find encounter is available only there. Town grass tile 146 and paving are safe. Connected play retains its provisional 12% grass chance and unrestricted manual encounter button. Solo attacks, rewards, allocation and defeat exit follow the recovered subset above; connected battles retain fixed 2/1 damage. Reloading discards local changes.
 
 ### Run the local server with Docker Compose
 
