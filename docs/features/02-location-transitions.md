@@ -1,21 +1,35 @@
 # F02: Entrances, interiors and exits
 
-**Status:** Entrance catalog and browser panel transitions implemented; native interiors and exit behavior incomplete. [Roadmap](../README.md).
+**Status:** Entrance catalog and browser panel transitions implemented. The native exit handler and several raw-coordinate targets are recovered, but native interiors, browser coordinate conversion and end-to-end map transitions remain incomplete. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
 [Building entry](../../runbooks/2026-12-19-building-entry-recovery.md) identifies Mining 249, Armory 119/120/143, Witch 329 and Barracks 330. Tiles 23/33 expose an entrance action with unresolved destinations. [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) shows that named buildings open distinct service views; not every building requires an interior map.
 
+The decompiled exit handler at `0x4B31E0` compares the current location name and sets native raw world-position coordinates:
+
+| Location string | X | Y |
+| --- | ---: | ---: |
+| Witch's Hovel | -60 | -325 |
+| Llirrem Cottages | -1335 | -295 |
+| Lakeside Suites | -1470 | -642 |
+| The Mines | -426 | -1447 |
+| Piggy's Pub | -690 | -295 |
+| The Docks | 0 | -805 |
+| The Arena | -1276 | -395 |
+
+These are native raw-position values, not browser tiles. The separate `RestartNearTown` branch sets `OnMap` and `(-2890, -3036)`; it is not evidence that every building exit returns to that position. The Mines name is consistent with the confirmed Mining handler, but the analysis does not connect the other location strings to tiles 23/33 or other unresolved entrances. The world/location-state routine at `0x4C1740` uses map-specific distance anchors and an Armory movement guard; it does not establish a general raw-to-browser conversion. See the [decompilation runbook](../../runbooks/2026-12-19-f02-native-exit-decompilation.md) for methods and limits.
+
 ## Objective and scope
 
 Implement the native destination and return lifecycle for each verified entrance. Load an interior only where native behavior and an authorized asset establish one.
 
-The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler, while tiles 23/33 remain unresolved. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position rather than claiming native raw-coordinate conversion.
+The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler, while tiles 23/33 remain unresolved. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position. The recovered raw coordinates are not applied until F01 establishes their mapping to browser coordinates.
 
 ## Dependencies and unresolved decisions
 
 - Requires F01's coordinate/map contract and destination-specific assets from F18 where applicable.
-- Recover tile triggers `0x4B7480`, location state `0x4C1740`, exit `0x4B31E0` and remaining map callbacks. Do not assume 23/33 lead to Piggy's Pub.
+- Tile triggers `0x4B7480`, location state `0x4C1740` and exit handler `0x4B31E0` have been decompiled; remaining map callbacks and the browser coordinate mapping are unresolved. Do not assume 23/33 lead to Piggy's Pub.
 
 ## Implementation plan
 
