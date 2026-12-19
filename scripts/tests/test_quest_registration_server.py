@@ -11,7 +11,14 @@ from types import SimpleNamespace
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from quest_registration_server import CharacterStore, RegistrationHandler, RegistrationServer, encode
+from quest_registration_server import (
+    CharacterStore,
+    RegistrationHandler,
+    RegistrationServer,
+    SUPPORTED_ENEMY_RECORDS,
+    encode,
+    select_supported_encounter,
+)
 
 
 def wire(text):
@@ -68,6 +75,27 @@ class RegistrationTests(unittest.TestCase):
             [wire("91:1"), wire("125:0:3:3:23:0:3:23:0:3:Bow Mastery:1:Earth Mastery:1")],
         )
 
+    def test_new_character_receives_explicit_starter_fixture(self):
+        self.store.create("LocalHero", "Male", "Elf")
+
+        progress = self.store.battle_progress("LocalHero")
+
+        self.assertEqual((progress.hp, progress.max_hp, progress.mp, progress.max_mp),
+                         (23, 23, 0, 23))
+        self.assertEqual((progress.level, progress.strength, progress.defense,
+                          progress.dexterity, progress.intelligence),
+                         (1, 1, 1, 1, 1))
+
+    def test_encounter_selection_returns_only_supported_valid_records(self):
+        self.assertIs(
+            select_supported_encounter("1", "138"),
+            SUPPORTED_ENEMY_RECORDS["slime"],
+        )
+        for level, distance in (("bad", "138"), ("0", "138"), ("1", "-1"),
+                                ("100000", "138"), ("1", "100000")):
+            with self.subTest(level=level, distance=distance):
+                self.assertIsNone(select_supported_encounter(level, distance))
+
     def test_registration_before_version_is_refused(self):
         self.assertEqual(
             self.exchange(wire("29:LocalHero:a@b.invalid:Male:Elf")),
@@ -112,7 +140,7 @@ class RegistrationTests(unittest.TestCase):
             self.assertEqual((progress.hp, progress.max_hp, progress.mp, progress.max_mp),
                              (10, 24, 17, 24))
             self.assertEqual((progress.level, progress.defense, progress.dexterity,
-                              progress.strength, progress.intelligence), (2, 4, 3, 4, 4))
+                              progress.strength, progress.intelligence), (2, 2, 1, 2, 2))
 
             server = SimpleNamespace(characters=reopened, add_chat_client=lambda _: None,
                                      remove_chat_client=lambda _: None)
@@ -122,7 +150,7 @@ class RegistrationTests(unittest.TestCase):
         fields = bytes(value ^ 0xFF for value in packet).decode("cp1252").split(":")
         self.assertEqual(fields[:7], ["travelbag", "LocalHero", "0", "0", "24", "10", "3"])
         self.assertEqual(fields[29:33], ["2", "2", "2", "5"])
-        self.assertEqual(fields[44:51], ["4", "3", "4", "4", "0", "17", "24"])
+        self.assertEqual(fields[44:51], ["2", "1", "2", "2", "0", "17", "24"])
         self.assertEqual(fields[61:63], ["0.0", "4"])
         self.assertEqual(fields[75:77], ["0.2", "7"])
 

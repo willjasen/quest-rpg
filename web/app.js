@@ -81,6 +81,29 @@ const soloLocations = {
     description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved.",
     destination: "Unsupported destination", destinationKind: "unresolved" }
 };
+const SOLO_CHARACTER_RECORD = Object.freeze({
+  id: "character.solo-starter",
+  maxHp: 23,
+  maxMp: 0,
+  level: 1,
+  strength: 1,
+  defense: 1,
+  dexterity: 1,
+  intelligence: 1,
+  unarmed: 1,
+  dodge: 0,
+  parry: 0,
+  fixtureSource: "solo-recovered-rules",
+});
+const SUPPORTED_SOLO_ENEMIES = Object.freeze({
+  slime: Object.freeze({
+    id: "enemy.slime",
+    name: "Slime",
+    hp: 5,
+    power: 1,
+    fixtureSource: "solo-recovered-rules",
+  }),
+});
 const enemyTurnDelay = 550;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
@@ -111,6 +134,39 @@ function dexterityRatio() {
   return Math.max(0, Math.min(2, Math.fround(roundEven(value * 1000) / 1000)));
 }
 
+function createSoloCharacter(nickname) {
+  const record = SOLO_CHARACTER_RECORD;
+  if (!nickname || record.maxHp < 1) throw new Error("Unsupported solo character record.");
+  return {
+    id: record.id,
+    level: record.level,
+    experience: 0,
+    gold: 0,
+    strength: record.strength,
+    defense: record.defense,
+    dexterity: record.dexterity,
+    intelligence: record.intelligence,
+    mana: { max: record.maxMp, current: record.maxMp },
+    unarmed: record.unarmed,
+    dodge: record.dodge,
+    parry: record.parry,
+    allocations: [0, 0, 0, 0, 0, 0],
+    points: 0,
+  };
+}
+
+function selectSoloEncounter(character, terrainEligible) {
+  if (!character || character.id !== SOLO_CHARACTER_RECORD.id || !terrainEligible) return null;
+  const enemy = SUPPORTED_SOLO_ENEMIES.slime;
+  if (!enemy || !Number.isSafeInteger(enemy.hp) || enemy.hp < 1 ||
+      !Number.isSafeInteger(enemy.power) || enemy.power < 0) return null;
+  return enemy;
+}
+
+function soloEnemyName() {
+  return soloBattle?.enemy?.name || "Unknown enemy";
+}
+
 function soloAttackDamage() {
   const power = 2.25 * soloCharacter.dexterity + 1.75 * soloCharacter.strength;
   let damage = Math.floor(
@@ -133,10 +189,10 @@ function soloEnemyDamage() {
   const defense = randomInteger(1, 3);
   if (defense === 1 && roll < soloCharacter.dodge) {
     damage = 0;
-    addBattleLog("You dodge the Slime's attack.");
+    addBattleLog(`You dodge the ${soloEnemyName()}'s attack.`);
   } else if (defense !== 1 && roll < soloCharacter.parry) {
     damage = roundEven(damage * 0.25);
-    addBattleLog("You parry the Slime's attack.");
+    addBattleLog(`You parry the ${soloEnemyName()}'s attack.`);
   }
   return damage;
 }
@@ -397,13 +453,8 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   nickname = name;
   spriteNumber = 1;
   await loadSprites();
-  playerHealth = { max: 23, current: 23 };
-  soloCharacter = {
-    level: 1, experience: 0, gold: 0,
-    strength: 1, defense: 1, dexterity: 1, intelligence: 1,
-    mana: { max: 0, current: 0 }, unarmed: 1, dodge: 0, parry: 0,
-    allocations: [0, 0, 0, 0, 0, 0], points: 0,
-  };
+  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.maxHp };
+  soloCharacter = createSoloCharacter(name);
   updateHealth();
   document.querySelector("#character").textContent = nickname;
   document.querySelector("#motd").textContent = "Solo play: explore, fight Slimes, earn XP and gold, and allocate level-up points. Progress lasts until reload; no server or saved character data is used.";
@@ -643,7 +694,7 @@ function requestEncounter() {
   battlePhase = "requesting";
   monsterHealth = null;
   document.querySelector("#battle-player-name").textContent = nickname;
-  document.querySelector("#monster-name").textContent = "Slime";
+  document.querySelector("#monster-name").textContent = playMode === "solo" ? "Unknown enemy" : "Slime";
   document.querySelector("#monster-hp").textContent = "";
   document.querySelector("#monster-health").hidden = true;
   document.querySelector("#monster-image").hidden = true;
@@ -661,10 +712,16 @@ function requestEncounter() {
   updateEncounterButton();
   battleDialog.showModal();
   if (playMode === "solo") {
+    const enemy = selectSoloEncounter(soloCharacter, soloEncounterTerrainReady());
+    if (!enemy) {
+      showEncounterError("No supported enemy is available for this encounter.");
+      return;
+    }
+    document.querySelector("#monster-name").textContent = enemy.name;
     soloCharacter.allocations.fill(0);
     soloCharacter.points = 5;
-    soloBattle = { power: 1, fleeAttempts: 0, completed: false };
-    beginSlimeBattle({ current: 5, max: 5 });
+    soloBattle = { enemy, power: enemy.power, fleeAttempts: 0, completed: false };
+    beginEnemyBattle({ current: enemy.hp, max: enemy.hp });
     return;
   }
   if (!send("95:1:0")) {
@@ -712,7 +769,7 @@ function finishBattle(outcome) {
   battleMessage.textContent = playMode === "solo" ?
     outcome === "defeat" ? "Defeated. Leave the area to restore HP and MP at the provisional starting view." :
       outcome === "allocating" ? "Level increased! Allocate all five points before leaving." :
-        "Slime defeated! XP and gold credited for this session." :
+        `${soloEnemyName()} defeated! XP and gold credited for this session.` :
     outcome === "defeat" ?
     "You were defeated. Return to the starting view to restore your local HP." :
     "You defeated the Slime! No rewards or progress are saved.";
@@ -733,7 +790,7 @@ attack.addEventListener("click", () => {
   const attackDamage = playMode === "solo" ? soloAttackDamage() : 2;
   const damage = Math.min(attackDamage, monsterHealth.current);
   monsterHealth.current = Math.max(0, monsterHealth.current - attackDamage);
-  addBattleLog(damage === 0 ? "Your attack missed." : `You hit the Slime for ${damage} HP.`);
+  addBattleLog(damage === 0 ? "Your attack missed." : `You hit the ${playMode === "solo" ? soloEnemyName() : "Slime"} for ${damage} HP.`);
   if (damage > 0) showBattleHit("#battle-monster");
   updateHealth();
   if (monsterHealth.current === 0) {
@@ -747,14 +804,15 @@ function startEnemyTurn() {
   battlePhase = "enemy-turn";
   attack.disabled = true;
   flee.disabled = true;
-  battleMessage.textContent = "The Slime is taking its turn...";
+  const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
+  battleMessage.textContent = `The ${enemyName} is taking its turn...`;
   battleTurnTimer = setTimeout(() => {
     battleTurnTimer = null;
     if (battlePhase !== "enemy-turn") return;
     const damage = playMode === "solo" ? soloEnemyDamage() : 1;
     const inflicted = Math.min(damage, playerHealth.current);
     playerHealth.current = Math.max(0, playerHealth.current - damage);
-    addBattleLog(`The Slime hits you for ${inflicted} HP.`);
+    addBattleLog(`The ${enemyName} hits you for ${inflicted} HP.`);
     if (damage > 0) showBattleHit("#battle-player");
     updateHealth();
     if (playerHealth.current === 0) {
@@ -775,10 +833,10 @@ function attemptFlee() {
   if (soloCharacter.dexterity > soloCharacter.level || soloBattle.fleeAttempts === 0 ||
       randomInteger(1, 200) <= dexterityRatio() * 100) {
     battlePhase = "fled";
-    addBattleLog("You escaped the Slime.");
+    addBattleLog(`You escaped the ${soloEnemyName()}.`);
     closeEncounter();
   } else {
-    addBattleLog("Escape failed. The Slime takes its turn.");
+    addBattleLog(`Escape failed. The ${soloEnemyName()} takes its turn.`);
     startEnemyTurn();
   }
 }
@@ -806,7 +864,7 @@ function closeEncounter() {
   } else if (battlePhase === "active" || battlePhase === "fled") {
     encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
   } else if (battlePhase === "victory") {
-    encounterStatus.textContent = "Slime defeated. Battle results are local and unsaved.";
+    encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local and unsaved.`;
   }
   battlePhase = "idle";
   clearMovementInput();
@@ -836,30 +894,31 @@ document.querySelector("#connect-online").addEventListener("click", () => {
   attachSocketEvents();
 });
 
-function beginSlimeBattle(health) {
+function beginEnemyBattle(health) {
   monsterHealth = health;
   updateHealth();
+  const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
   const image = document.querySelector("#monster-image");
   image.hidden = true;
   image.onload = () => { image.hidden = false; };
-  image.onerror = () => { encounterStatus.textContent = "Slime portrait unavailable; battle controls still work."; };
+  image.onerror = () => { encounterStatus.textContent = `${enemyName} portrait unavailable; battle controls still work.`; };
   image.src = "./game-assets/slime.jpg";
   battlePhase = "active";
-  addBattleLog("A Slime appeared!");
+  addBattleLog(`A ${enemyName} appeared!`);
   battleMessage.textContent = "Your turn. Attack or flee.";
-  encounterStatus.textContent = "Slime battle in progress.";
+  encounterStatus.textContent = `${enemyName} battle in progress.`;
   attack.disabled = false;
   flee.disabled = false;
   attack.focus();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    "Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP 23/MP 0, STR/DEF/DEX/INT 1, fixed skills (Unarmed 1, Dodge/Parry 0), Slime HP 5/power 1, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented." :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.maxHp}/MP ${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment and 550ms alternating turns are provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);
     const readiness = randomInteger(4, 9);
     if (soloCharacter.dexterity < soloBattle.power / initiative &&
         dexterityRatio() <= readiness * 0.1) {
-      addBattleLog("The Slime has the initiative.");
+      addBattleLog(`The ${enemyName} has the initiative.`);
       startEnemyTurn();
     }
   }
@@ -959,14 +1018,15 @@ function handleServerMessage(event) {
     clearTimeout(encounterTimer);
     encounterTimer = null;
     const fields = frame.split(":");
-    if (fields.length < 6 || fields[1] !== "Slime" || !/^\d+$/.test(fields[2]) ||
+    const supportedEnemy = SUPPORTED_SOLO_ENEMIES.slime;
+    if (fields.length < 6 || fields[1] !== supportedEnemy.name || !/^\d+$/.test(fields[2]) ||
         !/^\d+$/.test(fields[3]) || !Number.isSafeInteger(Number(fields[2])) ||
         !Number.isSafeInteger(Number(fields[3])) || Number(fields[2]) <= 0 ||
         Number(fields[2]) > Number(fields[3]) || fields[5] !== "0") {
       showEncounterError("The server returned an unsupported encounter.");
       return;
     }
-    beginSlimeBattle({ current: Number(fields[2]), max: Number(fields[3]) });
+    beginEnemyBattle({ current: Number(fields[2]), max: Number(fields[3]) });
   } else if (frame.startsWith("1:")) {
     const separator = frame.indexOf(":", 2);
     if (separator !== -1) addChat(frame.slice(2, separator), frame.slice(separator + 1));

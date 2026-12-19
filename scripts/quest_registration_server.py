@@ -33,11 +33,6 @@ OBSERVED_UNIMPLEMENTED_REQUESTS = {
     "quit": "observed exit message (effect unresolved)",
 }
 STARTER_SPRITE = "spritenum:1"
-# Local encounter values, not recovered from the original server.
-# 23 reads name, current HP, max HP, a second label, and the item variant.
-# Variant 0 leaves both optional monster item records empty.
-# travelbag order, identified from the global pairs populated at 0x485026–0x485721.
-# Unarmed has its own globals and is absent from that record.
 SKILL_COMMANDS = (
     ("44", "45"), ("46", "47"), ("48", "49"), ("52", "53"), ("50", "51"),
     ("54", "79"), ("55", "56"), ("69", "70"), ("71", "72"), ("57", "58"),
@@ -49,7 +44,80 @@ SKILL_UPDATES = {
     for index, commands in enumerate(SKILL_COMMANDS)
     for is_rank, command in zip((True, False), commands)
 }
-STARTER_ENCOUNTER = "23:Slime:5:5:Local encounter:0:"
+
+
+@dataclass(frozen=True)
+class CharacterRecord:
+    id: str
+    max_hp: int
+    hp: int
+    max_mp: int
+    mp: int
+    level: int
+    defense: int
+    dexterity: int
+    strength: int
+    intelligence: int
+    skills: dict[int, tuple[float, int]]
+    fixture_source: str
+
+
+@dataclass(frozen=True)
+class EnemyRecord:
+    id: str
+    name: str
+    hp: int
+    power: int
+    label: str
+    item_variant: int
+    fixture_source: str
+
+
+STARTER_CHARACTER = CharacterRecord(
+    id="character.solo-starter",
+    max_hp=23,
+    hp=23,
+    max_mp=23,
+    mp=0,
+    level=1,
+    defense=1,
+    dexterity=1,
+    strength=1,
+    intelligence=1,
+    skills={},
+    fixture_source="solo-recovered-rules",
+)
+
+SUPPORTED_ENEMY_RECORDS = {
+    "slime": EnemyRecord(
+        id="enemy.slime",
+        name="Slime",
+        hp=5,
+        power=1,
+        label="Local encounter",
+        item_variant=0,
+        fixture_source="solo-recovered-rules",
+    ),
+}
+
+STARTER_ENCOUNTER = (
+    f"23:{SUPPORTED_ENEMY_RECORDS['slime'].name}:"
+    f"{SUPPORTED_ENEMY_RECORDS['slime'].hp}:{SUPPORTED_ENEMY_RECORDS['slime'].hp}:"
+    f"{SUPPORTED_ENEMY_RECORDS['slime'].label}:{SUPPORTED_ENEMY_RECORDS['slime'].item_variant}:"
+)
+
+
+def select_supported_encounter(level_text: str, distance_text: str) -> EnemyRecord | None:
+    """Select only a fully supported encounter, or return None for a limitation."""
+    if not re.fullmatch(r"-?[0-9]{1,5}", level_text):
+        return None
+    if not re.fullmatch(r"-?[0-9]{1,5}", distance_text):
+        return None
+    level = int(level_text)
+    distance = int(distance_text)
+    if level < 1 or distance < 0:
+        return None
+    return SUPPORTED_ENEMY_RECORDS["slime"]
 
 
 def log(message: str) -> None:
@@ -58,18 +126,19 @@ def log(message: str) -> None:
     print(f"{timestamp} {message}", flush=True)
 
 
-RACES = {
-    "Torthan": ("Fire Mastery", "Bow Mastery"),
-    "Galin": ("Water Mastery", "Lightning Mastery"),
-    "Wiban": ("Shadow Mastery",),
-    "Half-Orc": ("Slash Mastery", "Crush Mastery"),
-    "Elf": ("Bow Mastery", "Earth Mastery"),
-    "Ogre": ("Crush Mastery", "Parry Mastery"),
-    "Human": ("Holy Mastery", "Shadow Mastery"),
-    "Soham": ("Throw Mastery", "Slash Mastery"),
-    "Halfling": ("Stab Mastery", "Dodge Mastery"),
-    "Dwarf": ("Mining", "Crush Mastery"),
+RACE_RECORDS = {
+    "race.torthan": ("Torthan", ("Fire Mastery", "Bow Mastery")),
+    "race.galin": ("Galin", ("Water Mastery", "Lightning Mastery")),
+    "race.wiban": ("Wiban", ("Shadow Mastery",)),
+    "race.half-orc": ("Half-Orc", ("Slash Mastery", "Crush Mastery")),
+    "race.elf": ("Elf", ("Bow Mastery", "Earth Mastery")),
+    "race.ogre": ("Ogre", ("Crush Mastery", "Parry Mastery")),
+    "race.human": ("Human", ("Holy Mastery", "Shadow Mastery")),
+    "race.soham": ("Soham", ("Throw Mastery", "Slash Mastery")),
+    "race.halfling": ("Halfling", ("Stab Mastery", "Dodge Mastery")),
+    "race.dwarf": ("Dwarf", ("Mining", "Crush Mastery")),
 }
+RACES = {display_name: skills for _stable_id, (display_name, skills) in RACE_RECORDS.items()}
 
 
 def encode(message: str) -> bytes:
@@ -107,13 +176,13 @@ class BattleProgress:
     flask_name: str = ""
     flask_value: int = 0
     max_hp: int = 23
-    mp: int = 23
+    mp: int = 0
     max_mp: int = 23
     level: int = 1
-    defense: int = 3
-    dexterity: int = 3
-    strength: int = 3
-    intelligence: int = 3
+    defense: int = 1
+    dexterity: int = 1
+    strength: int = 1
+    intelligence: int = 1
 
 
 def starter_travelbag(nickname: str, progress: BattleProgress = BattleProgress(),
@@ -183,13 +252,13 @@ class CharacterStore:
                     flask_name TEXT NOT NULL DEFAULT '',
                     flask_value INTEGER NOT NULL DEFAULT 0,
                     max_hp INTEGER NOT NULL DEFAULT 23,
-                    mp INTEGER NOT NULL DEFAULT 23,
+                    mp INTEGER NOT NULL DEFAULT 0,
                     max_mp INTEGER NOT NULL DEFAULT 23,
                     level INTEGER NOT NULL DEFAULT 1,
-                    defense INTEGER NOT NULL DEFAULT 3,
-                    dexterity INTEGER NOT NULL DEFAULT 3,
-                    strength INTEGER NOT NULL DEFAULT 3,
-                    intelligence INTEGER NOT NULL DEFAULT 3
+                    defense INTEGER NOT NULL DEFAULT 1,
+                    dexterity INTEGER NOT NULL DEFAULT 1,
+                    strength INTEGER NOT NULL DEFAULT 1,
+                    intelligence INTEGER NOT NULL DEFAULT 1
                 )
             """)
 
@@ -302,6 +371,16 @@ class CharacterStore:
                 "INSERT INTO characters VALUES (?, ?, ?) ON CONFLICT(nickname) DO NOTHING",
                 (nickname, gender, race),
             )
+            if result.rowcount == 1:
+                self.connection.execute(
+                    """
+                    INSERT INTO battle_progress (
+                        nickname, hp, max_hp, mp, max_mp, level,
+                        defense, dexterity, strength, intelligence
+                    ) VALUES (?, 23, 23, 0, 23, 1, 1, 1, 1, 1)
+                    """,
+                    (nickname,),
+                )
         return result.rowcount == 1
 
     def close(self) -> None:
@@ -400,9 +479,17 @@ class RegistrationHandler(socketserver.BaseRequestHandler):
             log(f"Received encounter request (95): level={level_value}, distance={distance_value}.")
             saved_level = self.server.characters.battle_progress(self.character[0]).level
             if level_value == str(saved_level) and separator and distance_value != "<invalid>":
-                self.request.sendall(encode(STARTER_ENCOUNTER))
-                self.encounter_pending = True
-                log("Sent local Slime encounter response (23).")
+                enemy = select_supported_encounter(level_value, distance_value)
+                if enemy is not None:
+                    response = (
+                        f"23:{enemy.name}:{enemy.hp}:{enemy.hp}:"
+                        f"{enemy.label}:{enemy.item_variant}:"
+                    )
+                    self.request.sendall(encode(response))
+                    self.encounter_pending = True
+                    log(f"Sent supported {enemy.name} encounter response (23).")
+                else:
+                    log("Encounter request (95) selected no supported enemy; no encounter reply sent.")
             else:
                 log("Encounter request (95) does not match the saved character level or has invalid distance; no encounter reply sent.")
         elif command in ("battle_won", "battle_lost", "set_stats_run_battle", "set_stats_run", "lup"):
