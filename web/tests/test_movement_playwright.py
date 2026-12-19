@@ -229,6 +229,21 @@ class SoloMovementTests(unittest.TestCase):
         self.assertTrue(position["attributionOnRight"])
         self.assertEqual(len(set(colors.values())), 4, colors)
 
+    def test_reset_saved_game_control_is_below_and_right_of_map(self):
+        position = self.page.evaluate("""() => {
+          const map = document.querySelector("#map").getBoundingClientRect();
+          const controls = document.querySelector("#save-controls").getBoundingClientRect();
+          const reset = document.querySelector("#reset-save").getBoundingClientRect();
+          return {
+            belowMap: controls.top >= map.bottom,
+            alignedRight: Math.abs(reset.right - map.right) <= 2,
+            rightAligned: getComputedStyle(document.querySelector("#save-controls")).justifyContent
+          };
+        }""")
+        self.assertTrue(position["belowMap"])
+        self.assertTrue(position["alignedRight"], position)
+        self.assertEqual(position["rightAligned"], "flex-end")
+
     def test_about_hover_overview_and_dismissal(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
