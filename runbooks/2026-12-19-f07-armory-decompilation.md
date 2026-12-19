@@ -6,7 +6,7 @@ Determine what the Beta 4.4.1 client establishes about Armory stock, item detail
 
 ## Decompilation evidence
 
-A bounded Ghidra pass on the exact-SHA client was reported from the `Begin browser-native Quest client` session. It used `-process client.exe -noanalysis -readOnly` for six targets; pseudocode and reference reports were emitted. The full executable SHA and reports are not present in this worktree, so conclusions below reflect that bounded report and are not an independent full-binary review.
+A bounded Ghidra pass on the client was reported from the `Begin browser-native Quest client` session. The reported executable SHA-256 is `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. It used `-process client.exe -noanalysis -readOnly` for six initial targets, followed by inbound-dispatch and direct-edge passes. Reports remain private in that session's `files/quest-decompilation/armory-dispatch` and `armory-dispatch-edges` directories. Conclusions below reflect those bounded reports, not an independent full-binary review.
 
 - Armory entry `0x4AC0F0` sends `open_store` through outbound helper `0x478FA0`. Stock loader `0x4AE6E0` splits supplied colon-delimited data into ten category controls: armor, bows, staves, swordsaxes, bluntweapons, claws, daggers, spears, thrownweapons and potions. This is supplied stock text, not a fixed catalog or numeric item-ID table.
 - Item detail parser `0x49CBA0` reads Power, Type, Class, Durability, Quickness, Weight, Defmod, Hpmod, Mpmod, Strmod and Cost. Cost is converted to I4 and assigned as the selected unit cost at main-form `+0xC8`; selected item name is at `+0xC0`. This does not establish a fixed price source or sale value.
@@ -14,7 +14,18 @@ A bounded Ghidra pass on the exact-SHA client was reported from the `Begin brows
 - `playeritem_info_parse` `0x49C1D0` reads descriptive item fields but has no recovered Cost field or wallet/bag mutation. Its leading numeric gate and following string meaning remain unresolved.
 - `QuantityAvailable` `0x49BBB0` and `QuantityUnavailable` `0x49BCE0` toggle quantity-control availability; they do not transact or reserve stock. Store-close handler `0x4AFB60` clears the category lists and detail UI; it is not a sale handler. `0x4AFAB0` is a control activation bridge, not a recovered transaction.
 
-No sale handler, authoritative purchase acknowledgement/rejection/rollback callback, stock quantity source or fixed catalog was identified in this bounded pass. This is not evidence that such code does not exist. See the [earlier service findings](2026-12-19-building-services-recovery.md) for entry and loader context.
+## Inbound dispatch and sale-confirmation pass
+
+Ten follow-up decompilations completed. Dispatcher `0x46C3C0` and main event `0x49D710` timed out after 120 seconds; their existing-instruction assembly and reference reports were retained instead of retrying whole-function decompilation.
+
+- Inbound routine `0x4E3C20` obtains a string through COM, calls `0x46C300`, then directly calls dispatcher `0x46C3C0` at `0x4E3D40`. Exact COM/event naming remains unverified. Dispatcher command `store` calls main slot `0x7A0` -> `load_store`; `30` calls slot `0x780` -> `item_info_parse`; `103` calls slot `0x77C` -> `playeritem_info_parse`. These indirect targets are checked against VB6 method metadata.
+- Command `110` displays failure for body `0` or `Purchase Complete!` for body `1`, without wallet refund or inventory writes in the inspected branch. Adjacent commands `111` and `124` target player-store functions. No correlation to Armory purchase requests `18`/`19`/`20` is established; do not treat this message as their acknowledgement.
+- Command `76` assigns the received Currency wallet at `0x4700CD`/`0x4700DE`. `travelbag` calls `0x485800`, which calls character-record parsing and refreshes state. These are general replacements, not proven shop-specific deltas or refunds.
+- `load_backpack` calls `0x485BB0`. The decompiled routine replaces five records at indices 1 through 5 with stride `0x24`, consuming three BSTR and eight Int16 fields per record, then marks state and calls `0x4863E0`. Individual field meanings remain unresolved; this does not prove per-purchase insertion or a universal five-slot inventory capacity.
+- Inbound `31`, `36` and `37` prompt to sell the weapon, armor and flask respectively for a received amount. Only MsgBox result 6/Yes sends `31:1`, `36:1` or `37:1` through `0x478FA0`; declining does not send those acceptance packets. The inspected branches neither credit the wallet nor remove inventory. Their initiating action, price calculation, Armory affiliation and subsequent outcomes remain unresolved. They contain no arbitrary item ID or quantity.
+- Adjacent handlers `0x4B15C0`, `0x4B1C90` and `0x4B1F00` are duel/preferences or UI-refresh paths, not sale handlers. The main event wallet write near `/wiregold` is not established shop rollback.
+
+No purchase-specific acknowledgement/rejection/rollback, authoritative stock source or fixed catalog was established. The recovered sale prompts are not a complete sale transaction. These scope-limited negative results do not prove missing code is absent. See the [earlier service findings](2026-12-19-building-services-recovery.md) for entry and loader context.
 
 ## Implementation boundary
 
@@ -22,4 +33,4 @@ Keep the browser Armory informational and trading unsupported until a provenance
 
 ## Final state and remaining work
 
-The native client’s purchase request and local pre-send checks are better understood, but Issue #26 is not implemented. Remaining recovery includes authoritative item/stock data, sale behavior and payload, inventory mutation, response and rollback flow, full quantity/capacity semantics, and numeric edge cases. No client or repository source was modified during the reported decompilation pass.
+The native client's purchase request, inbound stock/detail dispatch, general state replacement and three sale-acceptance packets are better understood, but Issue #26 is not implemented. Remaining priority is tracing the initiating `31`/`36`/`37` sale actions and establishing which server updates actually follow `18`/`19`/`20`. Authoritative stock/prices, inventory-field meanings, complete sale outcomes, quantity/capacity policies, rollback and numeric edge cases remain unresolved. No client or repository source was modified during the reported decompilation passes.

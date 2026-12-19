@@ -1,6 +1,6 @@
 # Runbooks
 
-- [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for native stock parsing, item details, optimistic purchase requests and unresolved sale/acknowledgement behavior.
+- [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
 - [Browse archived forum topics](2026-12-19-forum-navigation.md) — resolve alternate URLs, find saved pages, and identify capture gaps.
 - [F02 Playwright coverage](2026-12-19-f02-playwright-coverage.md) — Verify named and unresolved entrance flows, modal guards and return behavior with synthetic assets.
 - [F03 Playwright coverage](2026-12-19-f03-playwright-tests.md) - Test character/enemy fixtures, selected-record rewards and unsupported encounter handling.

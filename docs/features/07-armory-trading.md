@@ -8,6 +8,8 @@
 
 A bounded [transaction decompilation](../../runbooks/2026-12-19-f07-armory-decompilation.md) identifies ten stock categories, the item-detail `Cost` field, and a purchase request shaped as `<type>:<category>:<item-name>:<quantity>`. The client checks capacity and funds, prompts for confirmation, then debits its wallet before sending. This is optimistic local behavior; it does not establish server acceptance, rollback or exactly-once handling. A fixed catalog, authoritative stock quantities and sale flow remain unrecovered.
 
+Follow-up dispatch recovery maps incoming `store`, `30` and `103` to the stock/item parsers and identifies general wallet/backpack replacement. Incoming weapon/armor/flask sale offers prompt for confirmation and send `31:1`, `36:1` or `37:1` on Yes, but do not themselves credit gold or remove gear. Sale initiation, price calculation and transaction outcomes remain unresolved. `110`'s `Purchase Complete!` message is not correlated to Armory purchases and must not be treated as their acknowledgement.
+
 ## Objective and scope
 
 Make the Armory usable in solo through documented local stock and transaction rules, with inventory and gold changes applied together.
@@ -19,7 +21,7 @@ Make the Armory usable in solo through documented local stock and transaction ru
 
 ## Implementation plan
 
-1. Trace category/stock parsing and purchase/sale event handlers through outbound requests and response callbacks. Purchase request construction and pre-send checks are partially recovered; sale and authoritative completion are not.
+1. Trace sale initiation and correlate purchase/sale requests with state replacement and outcomes. Purchase requests, incoming stock/detail dispatch and sale-offer acceptance packets are recovered; full sale and authoritative completion are not.
 2. Establish the stock source and transaction schema with provenance; do not treat display text or optimistic client wallet changes as authoritative server results.
 3. Implement stock/category, quantity, affordability and inventory controls only for supported data. Validate the complete operation and server outcome before reporting a committed transaction.
 4. Surface rejection/rollback behavior and expose persistence hooks to F16 once transaction semantics are established. Keep connected authoritative transactions separate through F19.
@@ -31,4 +33,4 @@ Make the Armory usable in solo through documented local stock and transaction ru
 - Unknown prices or unsupported item classes cannot be purchased.
 - Solo transactions require no Quest server and are clearly distinguished from native server approval.
 
-The current native evidence does not meet these implementation criteria: a local pre-send wallet deduction and request do not prove purchase completion, and no sale behavior is established.
+The current native evidence does not meet these implementation criteria: a local pre-send wallet deduction does not prove purchase completion, and sale prompts/acceptance packets do not establish complete sale behavior.
