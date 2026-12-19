@@ -10,6 +10,7 @@ Keep indexes current when their subjects change: update [`scripts/README.md`](sc
 
 - Only one Quest app can run at a time; do not load more than one Quest app.
 - Treat conclusions from static strings, archived files, and observed client traffic as evidence with stated limits. Mark hypotheses and unresolved protocol details clearly; do not present them as established behavior.
+- Before Quest-behavior research or implementation that involves decompilation or claims native fidelity, consult the [Quest decompilation guide](docs/quest-decompilation-guide.md) and relevant current feature evidence. This does not require decompilation for unrelated documentation or UI work.
 - Before implementing, revising, or claiming fidelity for a web feature intended to reflect Quest behavior, decompile the relevant Quest client routine(s). Record the routines, evidence, and limitations; if decompilation is unavailable or inconclusive, keep the behavior explicitly provisional and do not claim native accuracy.
 - Keep archived installers, extracted game binaries, captures, credentials, and other sensitive or bulky research artifacts out of Git unless the user explicitly requests otherwise. Do not put secrets or access-bearing data in documentation, logs, commits, or chat.
 - Preserve loopback-only behavior in local client probes unless the task explicitly requires a different scope. Probes should not send responses or alter the client/server protocol unless that behavior is explicitly requested and documented.
