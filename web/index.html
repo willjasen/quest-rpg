@@ -21,7 +21,6 @@
   <main>
     <header>
       <p class="eyebrow">Quest RPG</p>
-      <p>Browser-native solo Quest prototype.</p>
       <div id="status" role="status"></div>
       <p id="save-status" role="status"></p>
     </header>
@@ -82,7 +81,6 @@
     </div>
     <section id="world" class="panel" hidden>
       <h2>Welcome, <span id="character"></span></h2>
-      <p id="motd">Loading local world data...</p>
       <p id="stats"></p>
       <p id="skill-progress"></p>
       <h3>Llirrem</h3>
@@ -93,14 +91,6 @@
         <button id="load-save" type="button">Load saved game</button>
         <button id="reset-save" type="button">Reset saved game</button>
       </div>
-      <section id="asset-status" aria-labelledby="asset-status-heading">
-        <h3 id="asset-status-heading">Asset status</h3>
-        <ul>
-          <li>Llirrem map: <span id="asset-map">Loading</span></li>
-          <li>Character artwork: <span id="asset-character">Loading</span></li>
-          <li>Slime portrait: <span id="asset-enemy">Not requested</span></li>
-        </ul>
-      </section>
       <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
       <div id="map-controls" hidden aria-label="Map controls">
         <button type="button" data-direction="up" aria-label="Move up">↑</button>
@@ -108,16 +98,12 @@
         <button type="button" data-direction="down" aria-label="Move down">↓</button>
         <button type="button" data-direction="right" aria-label="Move right">→</button>
       </div>
-      <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic and movement is local.</p>
       <div id="location-entry" hidden>
         <h3>Location or tile action</h3>
         <button id="enter-location" type="button">Open location</button>
         <p>Known entrances open named panels. Movement and encounters pause until return.</p>
       </div>
       <div id="encounter-area">
-        <h3>Local encounter</h3>
-        <p>Solo battles start only on encounter-eligible terrain, not town grass or paving.
-          Find encounter is available on that terrain too.</p>
         <button id="find-encounter" type="button" disabled>Find encounter</button>
         <p id="encounter-status" role="status">Waiting for character HP...</p>
       </div>
