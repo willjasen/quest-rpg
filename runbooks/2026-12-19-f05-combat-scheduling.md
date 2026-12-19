@@ -31,6 +31,15 @@ Run the focused browser combat test and the complete browser suite:
 
 The focused combat test and all 12 movement/encounter Playwright tests passed.
 
+Fresh Ghidra 12.2 headless verification also completed against the installed Beta 4.4.1
+`client.exe` (SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`).
+The macOS x86-64 native decompiler was built locally, and the read-only project export
+completed for `gauge_setup` at `0x4D8250` and `turn_scheduler` at `0x4DD420`. The
+export's pseudocode confirms readiness checks, player-gauge increment, enemy-gauge
+counter suppression, enemy overwrite on a simultaneous ready state, timer disablement,
+and final player/enemy dispatch. The native control-property values and elapsed pacing
+remain unresolved; the browser 550ms delay remains explicitly provisional.
+
 ## Final state
 
 The browser now has explicit logical scheduling and stale-callback cancellation. Native control-property thresholds, status-counter increment rules and exact elapsed timing remain unresolved and are not claimed.
