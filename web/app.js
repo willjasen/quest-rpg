@@ -37,6 +37,29 @@ const playerRow = 7;
 const stepDuration = 180;
 const grassTiles = new Set([5, 6, 146]);
 const grassEncounterChance = 0.12;
+// Standard2 tile membership recovered from native map setup at 0x4B4270.
+const blockedTiles = new Set([
+  0, 73, 74, 75, 1, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 22, 24, 25,
+  26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44,
+  45, 46, 47, 48, 55, 56, 57, 58, 59, 60, 67, 68, 69, 70, 71, 72, 76, 79,
+  80, 81, 82, 83, 84, 87, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100,
+  101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 115, 116, 117,
+  118, 122, 127, 128, 129, 130, 131, 132, 133, 134, 135, 137, 138, 139, 140,
+  141, 142, 145, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 159,
+  160, 163, 164, 165, 166, 167, 168, 170, 171, 172, 173, 174, 175, 176, 177,
+  178, 179, 180, 181, 182, 185, 186, 187, 189, 190, 191, 192, 194, 195, 196,
+  201, 202, 203, 204, 205, 206, 207, 208, 211, 212, 213, 214, 215, 216, 220,
+  221, 222, 225, 226, 227, 228, 232, 234, 237, 238, 239, 240, 244, 245, 246,
+  250, 251, 252, 257, 258, 259, 261, 265, 266, 269, 270, 271, 273, 274, 275,
+  276, 277, 278, 279, 280, 281, 282, 283, 285, 286, 287, 289, 291, 292, 293,
+  294, 299, 300, 301, 302, 303, 304, 305, 306, 310, 311, 312, 315, 316, 317,
+  318, 322, 323, 324, 337, 338, 349, 350, 361, 362, 363, 364, 373, 374, 375, 376
+]);
+const soloEncounterTiles = new Set([
+  5, 6, 73, 74, 85, 86, 113, 114, 125, 126, 161, 162, 339, 340, 341, 342,
+  351, 352, 353, 354, 365, 366, 377, 378, 11, 20, 21
+]);
+const soloEncounterChance = 1 / 90;
 const enemyTurnDelay = 550;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
@@ -174,7 +197,9 @@ function drawMap() {
   const centerX = playerColumn * tileSize;
   const centerY = playerRow * tileSize;
   drawCharacter(context, centerX, centerY);
-  const message = `Exploring Llirrem: ${mapX}, ${mapY}`;
+  const terrain = playMode === "solo" ?
+    (soloEncounterTerrainReady() ? " - encounter terrain" : " - safe terrain") : "";
+  const message = `Exploring Llirrem: ${mapX}, ${mapY}${terrain}`;
   const mapStatus = document.querySelector("#map-status");
   if (mapStatus.textContent !== message) mapStatus.textContent = message;
 }
@@ -184,7 +209,9 @@ function startStep(direction) {
   spriteDirection = dy < 0 ? 0 : dx > 0 ? 1 : dy > 0 ? 2 : 3;
   const targetX = Math.max(0, Math.min(worldMap.width - 1, mapX + dx));
   const targetY = Math.max(0, Math.min(worldMap.height - 1, mapY + dy));
-  if (targetX === mapX && targetY === mapY) {
+  if ((targetX === mapX && targetY === mapY) ||
+      blockedTiles.has(worldMap.tiles[targetY * worldMap.width + targetX])) {
+    queuedDirection = null;
     spriteFrame = 1;
     drawMap();
     updateEncounterButton();
@@ -210,8 +237,9 @@ function animateStep(timestamp) {
     drawMap();
     if (battlePhase === "idle" && encounterAvailable && playerHealth &&
         encountersReady() &&
-        grassTiles.has(worldMap.tiles[mapY * worldMap.width + mapX]) &&
-        Math.random() < grassEncounterChance) {
+        (playMode === "solo" ? soloEncounterTerrainReady() :
+          grassTiles.has(worldMap.tiles[mapY * worldMap.width + mapX])) &&
+        Math.random() < (playMode === "solo" ? soloEncounterChance : grassEncounterChance)) {
       requestEncounter();
     }
     const next = [...heldDirections].at(-1) || queuedDirection;
@@ -488,9 +516,16 @@ function updateHealth() {
   }
 }
 
+function soloEncounterTerrainReady() {
+  if (!worldMap) return false;
+  const tile = worldMap.tiles[mapY * worldMap.width + mapX];
+  return soloEncounterTiles.has(tile) && !blockedTiles.has(tile);
+}
+
 function updateEncounterButton() {
   findEncounter.disabled = !worldMap || !!walking || !playerHealth || !encounterAvailable ||
-    battlePhase !== "idle" || !encountersReady();
+    battlePhase !== "idle" || !encountersReady() ||
+    (playMode === "solo" && !soloEncounterTerrainReady());
 }
 
 function showEncounterError(message) {
@@ -512,7 +547,7 @@ function showEncounterError(message) {
 
 function requestEncounter() {
   if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
-      !encountersReady()) return;
+      !encountersReady() || (playMode === "solo" && !soloEncounterTerrainReady())) return;
   clearMovementInput();
   battlePhase = "requesting";
   monsterHealth = null;

@@ -1,5 +1,6 @@
 # Runbooks
 
+- [World collision and encounter terrain recovery](2026-12-19-world-collision-recovery.md) — Recover native Standard2 blocked/encounter tile lists and apply movement collision and safe town-grass restrictions to the browser.
 - [Solo recovered rules](2026-12-19-solo-recovered-rules.md) — Apply recovered combat, fleeing, rewards, allocation and defeat exit to browser solo play while preserving connected mode.
 - [Quest restart and allocation lifecycle recovery](2026-12-19-quest-restart-recovery.md) — Trace client-local defeat-exit HP/MP restoration, the Leave Area choice and allocation descriptor erasure.
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
