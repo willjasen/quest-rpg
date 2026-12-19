@@ -6,7 +6,7 @@ Add browser tests for Issue #22's named and unresolved entrance panels, transiti
 
 ## Initial state and sync
 
-The feature branch was clean and based on an older `main`. Fetched `origin/main` and merged its five newer commits; the merge completed without conflicts. Re-read `AGENTS.md` after the sync. It requires Playwright tests for web features.
+The feature branch was clean and based on an older `main`. Fetched and merged the six newer commits from `origin/main` across two syncs, including one commit that arrived during the task; both merges completed without conflicts. Re-read `AGENTS.md` after the initial sync. It requires Playwright tests for web features.
 
 ## Actions
 
