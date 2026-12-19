@@ -40,6 +40,7 @@ Record the objective, relevant initial state, actions and useful commands, probl
 
 - Before editing, inspect `git status --short --branch`. Preserve all pre-existing or concurrent changes and stage only paths owned by the current task.
 - Ensure every new feature and bug fix is tracked by a GitHub issue: check for an existing issue first, create one if needed before implementation, and link the pull request to it.
+- Update the respective GitHub issue with detailed, concise progress as work progresses, including milestones, decisions, blockers, verification, and final state.
 - Do not use blanket staging. Review the staged diff and exclude secrets before committing.
 - Commit task-owned changes at meaningful milestones. Push only to an existing configured remote when every outgoing commit belongs to the current task. Never force-push, create a remote, merge branches, or rewrite shared history.
 - For features developed for the web version, add and run Playwright tests that verify the expected behavior.
