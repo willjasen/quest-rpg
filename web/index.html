@@ -4,18 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Quest RPG - Web prototype</title>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
   <main>
     <header>
       <p class="eyebrow">Quest RPG</p>
       <h1>Local web prototype</h1>
-      <p>Browser-native local Quest prototype.</p>
-      <p id="status" role="status">Connecting to the local server...</p>
+      <p>Browser-native Quest prototype. Choose solo or connected play.</p>
+      <p id="status" role="status">Choose a play mode.</p>
     </header>
-    <section id="account">
+    <section id="play-modes" class="panel">
+      <h2>Solo play</h2>
+      <p>No Quest server, account, or password required. The web app loads its bundled assets
+        automatically. Position and HP reset on reload.</p>
+      <form id="solo-play">
+        <label>Character name <input name="nickname" maxlength="20" value="SoloHero" required></label>
+        <button type="submit">Play solo</button>
+      </form>
+      <h2>Connected play</h2>
+      <p>Use the local WebSocket gateway and Quest server to sign in to an existing character.</p>
+      <button id="connect-online" type="button">Connect to local server</button>
+    </section>
+    <section id="account" hidden>
       <div class="panel">
         <h2>Enter Quest</h2>
         <form id="login">
@@ -61,28 +73,34 @@
         <button id="find-encounter" type="button" disabled>Find encounter</button>
         <p id="encounter-status" role="status">Waiting for character HP...</p>
       </div>
-      <h3>Local chat</h3>
-      <div id="chat" role="log" aria-live="polite"></div>
-      <form id="chat-form">
-        <label>Message <input name="message" maxlength="512" required></label>
-        <button type="submit">Send</button>
-      </form>
+      <div id="chat-area">
+        <h3>Local chat</h3>
+        <div id="chat" role="log" aria-live="polite"></div>
+        <form id="chat-form">
+          <label>Message <input name="message" maxlength="512" required></label>
+          <button type="submit">Send</button>
+        </form>
+      </div>
     </section>
     <dialog id="encounter" aria-labelledby="battle-title">
       <h2 id="battle-title">Slime battle</h2>
-      <p>Prototype battle: attacks deal 2 HP; the Slime hits back for 1 HP. HP and results are local and unsaved.</p>
+      <p>Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.</p>
       <div class="battle-combatants">
-        <div>
+        <div id="battle-player">
           <h3 id="battle-player-name"></h3>
           <p id="battle-player-hp"></p>
+          <progress id="battle-player-health" max="1" value="1" aria-label="Character health"></progress>
+          <canvas id="battle-player-sprite" width="96" height="128" aria-label="Character artwork"></canvas>
         </div>
-        <div>
+        <div id="battle-monster">
           <h3 id="monster-name">Slime</h3>
           <p id="monster-hp"></p>
+          <progress id="monster-health" max="1" value="0" aria-label="Slime health" hidden></progress>
           <img id="monster-image" alt="Slime" hidden>
         </div>
       </div>
       <p id="battle-message" role="status"></p>
+      <div id="battle-log" role="log" aria-label="Battle history"></div>
       <div class="battle-actions">
         <button id="attack" type="button" disabled>Attack</button>
         <button id="flee" type="button" disabled>Flee</button>

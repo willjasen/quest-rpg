@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Browser solo play](2026-12-19-browser-solo-play.md) — Package automatically loaded static assets and run local Slime battles without a game server.
 - [Grass Slime battles](2026-11-13-grass-slime-battles.md) — Trigger provisional local-only Slime battles when walking on grass.
 - [Smooth browser movement](2026-11-13-smooth-browser-movement.md) — Animate local tile movement and support held arrow keys without interfering with text entry.
 - [Web town reference](2026-11-13-web-town-reference.md) — Align the Llirrem viewport with a supplied screenshot and correct observed extended tile indices.

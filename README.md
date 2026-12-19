@@ -10,7 +10,7 @@ Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply 
 
 The archived installer and extracted game binaries are kept outside the repository. The extraction tool inspects the legacy installer without running its code.
 
-An early browser-native prototype implements local character creation, sign-in, starter HP display, chat, a town view of Llirrem with a generic client sprite, and grass-triggered Slime battles through a loopback-only WebSocket gateway. The town view is aligned to a supplied screenshot, not a confirmed spawn location. The map and sprite use files from an installed Quest client; the optional monster portrait comes from the Monster Pack. Exploration and prototype combat are local, unsaved, and not synchronized. Combat rules, recovery, and encounter chances are provisional, not recovered original behavior; no battle rewards or progression are saved. The original UI is not implemented. Server world data and stats remain placeholders.
+An early browser-native prototype implements a town view of Llirrem with a generic client sprite and grass-triggered Slime battles. **Solo play** runs entirely in JavaScript/HTML Canvas with automatically loaded static assets, no account, and no Quest server or gateway. **Connected play** retains local character creation, sign-in, starter HP display and chat through the loopback-only WebSocket gateway. No WASM is used. The town view is aligned to a supplied screenshot, not a confirmed spawn location. The map and sprite use files from an installed Quest client; the optional monster portrait comes from the Monster Pack. Exploration and prototype combat are local, unsaved, and not synchronized. Combat rules, recovery, and encounter chances are provisional, not recovered original behavior; no battle rewards or progression are saved. The original UI is not implemented. Server world data and stats remain placeholders.
 
 ## Contents
 
@@ -20,6 +20,7 @@ An early browser-native prototype implements local character creation, sign-in, 
 - [`scripts/quest_registration_server.py`](scripts/quest_registration_server.py) — local character registration, password setup, sign-in, and starter world data.
 - [`scripts/install_monster_pack.py`](scripts/install_monster_pack.py) — verifies and installs the separate archived Monster Pack.
 - [`web/`](web/) and [`scripts/quest_web_gateway.py`](scripts/quest_web_gateway.py) — browser-native prototype and local WebSocket-to-Quest bridge.
+- [`scripts/package_quest_web.py`](scripts/package_quest_web.py) — packages the web app and installed assets for static solo play without a game backend.
 - [`runbooks/README.md`](runbooks/README.md) — index of client analysis and CrossOver runbooks.
 
 Use Python 3.10 or newer. To see the extractor's options:
@@ -30,6 +31,27 @@ python3 scripts/extract_legacy_nsis.py --help
 
 ### Browser prototype
 
+#### Solo play
+
+Package the web app once using the installed Quest assets. Build dependencies are in `requirements-web.txt`; Python and those packages are not needed by players using the resulting website.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-web.txt
+.venv/bin/python scripts/package_quest_web.py \
+  --assets-dir "/path/to/installed/Quest" --output-dir dist/quest-web --apply
+```
+
+The output directory must be new; omitting `--apply` previews the package without writing. Serve the resulting directory with any static HTTP host. For local use:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/quest-web
+```
+
+Open **http://127.0.0.1:8080/**, enter a display name, and select **Play solo**. The browser automatically loads the packaged map, tilesheet, generic sprite and optional Slime portrait. There is no file picker, account, database access, WebSocket connection, or game server. Static HTTP hosting is still needed to deliver the files; opening `index.html` via `file://` is not supported. Solo starts with 23 HP; movement and battles reset on reload. Original assets and `dist/` are excluded from Git; do not publicly redistribute them without authorization. See the [solo play runbook](runbooks/2026-12-19-browser-solo-play.md).
+
+#### Connected play
+
 Start the Quest server first using Docker Compose below or the [local registration runbook](runbooks/2026-11-13-quest-local-registration.md), then in a separate terminal run (use a stable Python release such as 3.13 if your default is experimental):
 
 ```sh
@@ -38,7 +60,9 @@ python3 -m venv .venv
 .venv/bin/python scripts/quest_web_gateway.py --assets-dir "/path/to/installed/Quest"
 ```
 
-Replace the asset path with the installed Quest directory containing `maps/llirrem.qmp` and `graphics/standard2.bmp`; these files are not included in the repository. The gateway also reads the generic sprite from that directory's `client.exe` when present. To display the Slime portrait, install the Monster Pack as described in the [world entry runbook](runbooks/2026-11-13-quest-world-entry.md). Without `--assets-dir`, sign-in still works but the map cannot load. Open **http://127.0.0.1:8080/**. Hold the arrow keys to walk continuously, or use the on-screen buttons to step. Movement is animated between tiles unless reduced motion is enabled in the browser. Each completed step on a recognized grass tile has a 12% chance of requesting the server's fixed Slime; the encounter button also starts a battle. Attack or flee in the local-only battle. Player HP carries between battles until defeat, which restores local HP and returns to the starting view; reloading discards local changes. The gateway connects only to `127.0.0.1:16161` and listens only on `127.0.0.1:8080`; use `--port` or `--quest-port` to change those ports. Stop it with Ctrl+C. Register in the browser, then set the character's password with the local server command below before signing in. The local server discards the registration email and does not issue passwords. Use only a password dedicated to this local prototype: the legacy Quest connection is unencrypted and this gateway is not designed for remote or public deployment. See the [town view runbook](runbooks/2026-11-13-web-town-reference.md) for limitations and remaining work.
+Replace the asset path with the installed Quest directory containing `maps/llirrem.qmp` and `graphics/standard2.bmp`; these files are not included in the repository. The gateway also reads the generic sprite from that directory's `client.exe` when present. To display the Slime portrait, install the Monster Pack as described in the [world entry runbook](runbooks/2026-11-13-quest-world-entry.md). Without `--assets-dir`, sign-in still works but the map cannot load. Open **http://127.0.0.1:8080/** and select **Connect to local server**; no game connection is opened until you choose connected play. Register in the browser, then set the character's password with the local server command below before signing in. The local server discards the registration email and does not issue passwords. Use only a password dedicated to this local prototype: the legacy Quest connection is unencrypted and this gateway is not designed for remote or public deployment. The gateway connects only to `127.0.0.1:16161` and listens only on `127.0.0.1:8080`; use `--port` or `--quest-port` to change those ports. Stop it with Ctrl+C.
+
+In either mode, hold the arrow keys to walk continuously, or use the on-screen buttons to step. Movement is animated between tiles unless reduced motion is enabled. Each completed step on recognized grass has a 12% encounter chance; the encounter button also starts a battle. Attack deals 2 HP, then a surviving Slime takes its turn for 1 HP. The battle shows health bars, artwork and a turn history; actions and fleeing are blocked during the Slime's turn. Player HP carries between battles until defeat, which restores local HP and returns to the starting view. Reloading discards local changes. See the [town view runbook](runbooks/2026-11-13-web-town-reference.md) for other limitations.
 
 ### Run the local server with Docker Compose
 

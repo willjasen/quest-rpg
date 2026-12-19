@@ -4,12 +4,14 @@ const status = document.querySelector("#status");
 const login = document.querySelector("#login");
 const register = document.querySelector("#register");
 const chatForm = document.querySelector("#chat-form");
-const socket = new WebSocket(`ws://${location.host}/ws`);
+let socket = null;
+let playMode = null;
 let nickname = "";
 let pendingNickname = "";
 let failure = "";
 let accountPending = false;
 let encounterTimer = null;
+let battleTurnTimer = null;
 let encounterAvailable = true;
 let battlePhase = "idle";
 let playerHealth = null;
@@ -33,6 +35,7 @@ const playerRow = 7;
 const stepDuration = 180;
 const grassTiles = new Set([5, 6, 146]);
 const grassEncounterChance = 0.12;
+const enemyTurnDelay = 550;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
@@ -42,12 +45,16 @@ function setAccountEnabled(enabled) {
 }
 
 function send(frame) {
-  if (socket.readyState !== WebSocket.OPEN) {
+  if (socket?.readyState !== WebSocket.OPEN) {
     status.textContent = "Disconnected. Reload the page to reconnect.";
     return false;
   }
   socket.send(frame);
   return true;
+}
+
+function encountersReady() {
+  return playMode === "solo" || socket?.readyState === WebSocket.OPEN;
 }
 
 function validChat(message) {
@@ -65,6 +72,29 @@ function addChat(name, message) {
   const chat = document.querySelector("#chat");
   chat.append(line);
   chat.scrollTop = chat.scrollHeight;
+}
+
+function drawCharacter(target, x, y, scale = 1, direction = spriteDirection, frame = spriteFrame) {
+  target.imageSmoothingEnabled = false;
+  if (sprites && spriteNumber >= 1 && spriteNumber <= sprites.width / 72) {
+    target.drawImage(sprites, (spriteNumber - 1) * 72 + frame * 24, direction * 32,
+      24, 32, x + 4 * scale, y, 24 * scale, 32 * scale);
+  } else {
+    target.fillStyle = "#ffdc67";
+    target.strokeStyle = "#24200d";
+    target.lineWidth = 2 * scale;
+    target.beginPath();
+    target.arc(x + 16 * scale, y + 16 * scale, 7 * scale, 0, Math.PI * 2);
+    target.fill();
+    target.stroke();
+  }
+}
+
+function drawBattleCharacter() {
+  const portrait = document.querySelector("#battle-player-sprite");
+  const target = portrait.getContext("2d");
+  target.clearRect(0, 0, portrait.width, portrait.height);
+  drawCharacter(target, -16, 0, 4, 1, 1);
 }
 
 function drawMap() {
@@ -91,18 +121,7 @@ function drawMap() {
   }
   const centerX = playerColumn * tileSize;
   const centerY = playerRow * tileSize;
-  if (sprites && spriteNumber >= 1 && spriteNumber <= sprites.width / 72) {
-    context.drawImage(sprites, (spriteNumber - 1) * 72 + spriteFrame * 24, spriteDirection * 32,
-      24, 32, centerX + 4, centerY, 24, 32);
-  } else {
-    context.fillStyle = "#ffdc67";
-    context.strokeStyle = "#24200d";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.arc(centerX + 16, centerY + 16, 7, 0, Math.PI * 2);
-    context.fill();
-    context.stroke();
-  }
+  drawCharacter(context, centerX, centerY);
   const message = `Exploring Llirrem: ${mapX}, ${mapY}`;
   const mapStatus = document.querySelector("#map-status");
   if (mapStatus.textContent !== message) mapStatus.textContent = message;
@@ -138,7 +157,7 @@ function animateStep(timestamp) {
     spriteFrame = 1;
     drawMap();
     if (battlePhase === "idle" && encounterAvailable && playerHealth &&
-        socket.readyState === WebSocket.OPEN &&
+        encountersReady() &&
         grassTiles.has(worldMap.tiles[mapY * worldMap.width + mapX]) &&
         Math.random() < grassEncounterChance) {
       requestEncounter();
@@ -154,7 +173,7 @@ function animateStep(timestamp) {
 }
 
 function requestStep(direction) {
-  if (!worldMap || battlePhase !== "idle") return;
+  if (!worldMap || document.querySelector("#world").hidden || battlePhase !== "idle") return;
   if (walking) queuedDirection = direction;
   else startStep(direction);
 }
@@ -168,7 +187,7 @@ async function loadSprites() {
   const message = document.querySelector("#sprite-status");
   try {
     const image = new Image();
-    image.src = "/game-assets/sprites.bmp";
+    image.src = "./game-assets/sprites.bmp";
     await image.decode();
     if (image.width !== 3168 || image.height !== 256) throw new Error("Unsupported sprite sheet dimensions.");
     const sheet = document.createElement("canvas");
@@ -187,17 +206,19 @@ async function loadSprites() {
     sprites = sheet;
     if (spriteNumber) message.textContent = "";
     if (worldMap) drawMap();
+    drawBattleCharacter();
   } catch (error) {
-    message.textContent = "Character artwork is unavailable; using a dot. Check the installed Quest client.exe.";
+    message.textContent = "Character artwork is unavailable; using a dot. Include sprites.bmp in the static package, or check the gateway's installed client.exe.";
   }
 }
 
 async function loadMap() {
   const message = document.querySelector("#map-status");
   try {
-    const response = await fetch("/game-assets/llirrem.qmp");
-    if (!response.ok) throw new Error("Map unavailable. Start the gateway with --assets-dir pointing to the installed Quest folder.");
+    const response = await fetch("./game-assets/llirrem.qmp");
+    if (!response.ok) throw new Error("Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.");
     const bytes = new Uint8Array(await response.arrayBuffer());
+    if (!bytes.length) throw new Error("The Quest map is empty.");
     const view = new DataView(bytes.buffer);
     const header = 1 + bytes[0] * 2;
     if (header + 4 > bytes.length) throw new Error("The Quest map header is incomplete.");
@@ -217,7 +238,7 @@ async function loadMap() {
       tiles[i] = bytes[offset] * 255 + bytes[offset + 1];
     }
     const image = new Image();
-    image.src = "/game-assets/standard2.bmp";
+    image.src = "./game-assets/standard2.bmp";
     await image.decode();
     if (image.width % tileSize || image.height % tileSize ||
         tiles.some((tile) => tile > (image.width / tileSize) * (image.height / tileSize))) {
@@ -234,10 +255,52 @@ async function loadMap() {
     document.querySelector("#map-note").hidden = false;
     drawMap();
     updateEncounterButton();
+    return true;
   } catch (error) {
     message.textContent = `Could not load Llirrem: ${error.message}`;
+    return false;
   }
 }
+
+document.querySelector("#solo-play").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (playMode !== null) return;
+  const form = event.currentTarget;
+  if (location.protocol !== "http:" && location.protocol !== "https:") {
+    status.textContent = "Solo play needs static HTTP hosting to load the bundled assets. It does not need a Quest server or gateway.";
+    return;
+  }
+  const name = form.elements.nickname.value.trim();
+  if (!/^[A-Za-z0-9 _-]{3,20}$/.test(name)) {
+    status.textContent = "Use a character name with 3-20 letters, digits, spaces, underscores or hyphens.";
+    return;
+  }
+  playMode = "solo";
+  form.querySelector("button").disabled = true;
+  document.querySelector("#connect-online").disabled = true;
+  status.textContent = "Loading the web app's assets...";
+  if (!await loadMap()) {
+    status.textContent = document.querySelector("#map-status").textContent;
+    playMode = null;
+    form.querySelector("button").disabled = false;
+    document.querySelector("#connect-online").disabled = false;
+    return;
+  }
+  nickname = name;
+  spriteNumber = 1;
+  await loadSprites();
+  playerHealth = { max: 23, current: 23 };
+  updateHealth();
+  document.querySelector("#character").textContent = nickname;
+  document.querySelector("#motd").textContent = "Solo play: explore Llirrem and fight Slimes. No server or saved character data is used.";
+  document.querySelector("#play-modes").hidden = true;
+  document.querySelector("#world").hidden = false;
+  document.querySelector("#chat-area").hidden = true;
+  encounterStatus.textContent = "Walk in grass for a chance of a Slime encounter.";
+  status.textContent = "Playing solo. Everything runs locally in this browser; progress is unsaved.";
+  updateEncounterButton();
+  canvas.focus();
+});
 
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 document.querySelector("#map-controls").addEventListener("click", (event) => {
@@ -246,7 +309,8 @@ document.querySelector("#map-controls").addEventListener("click", (event) => {
 });
 const arrowDirections = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 document.addEventListener("keydown", (event) => {
-  if (!worldMap || battlePhase !== "idle" || event.altKey || event.ctrlKey || event.metaKey ||
+  if (!worldMap || document.querySelector("#world").hidden || battlePhase !== "idle" ||
+      event.altKey || event.ctrlKey || event.metaKey ||
       (event.target instanceof Element &&
        (event.target.closest("input, textarea, select") || event.target.isContentEditable))) return;
   const direction = arrowDirections[event.key];
@@ -281,24 +345,49 @@ const battleMessage = document.querySelector("#battle-message");
 const attack = document.querySelector("#attack");
 const flee = document.querySelector("#flee");
 const leaveEncounter = document.querySelector("#leave-encounter");
+const battleLog = document.querySelector("#battle-log");
+
+function addBattleLog(message) {
+  const line = document.createElement("p");
+  line.textContent = message;
+  battleLog.append(line);
+  while (battleLog.children.length > 60) battleLog.firstElementChild.remove();
+  battleLog.scrollTop = battleLog.scrollHeight;
+}
+
+function showBattleHit(selector) {
+  const combatant = document.querySelector(selector);
+  combatant.classList.remove("battle-hit");
+  void combatant.offsetWidth;
+  combatant.classList.add("battle-hit");
+}
 
 function updateHealth() {
   const hp = `HP: ${playerHealth.current} / ${playerHealth.max}`;
   document.querySelector("#stats").textContent = `${hp} (local prototype)`;
   document.querySelector("#battle-player-hp").textContent = hp;
+  const playerBar = document.querySelector("#battle-player-health");
+  playerBar.max = playerHealth.max;
+  playerBar.value = playerHealth.current;
   if (monsterHealth) {
     document.querySelector("#monster-hp").textContent = `HP: ${monsterHealth.current} / ${monsterHealth.max}`;
+    const monsterBar = document.querySelector("#monster-health");
+    monsterBar.max = monsterHealth.max;
+    monsterBar.value = monsterHealth.current;
+    monsterBar.hidden = false;
   }
 }
 
 function updateEncounterButton() {
   findEncounter.disabled = !worldMap || !!walking || !playerHealth || !encounterAvailable ||
-    battlePhase !== "idle" || socket.readyState !== WebSocket.OPEN;
+    battlePhase !== "idle" || !encountersReady();
 }
 
 function showEncounterError(message) {
   clearTimeout(encounterTimer);
   encounterTimer = null;
+  clearTimeout(battleTurnTimer);
+  battleTurnTimer = null;
   encounterAvailable = false;
   battlePhase = "error";
   battleMessage.textContent = message;
@@ -313,14 +402,19 @@ function showEncounterError(message) {
 
 function requestEncounter() {
   if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
-      socket.readyState !== WebSocket.OPEN) return;
+      !encountersReady()) return;
   clearMovementInput();
   battlePhase = "requesting";
   monsterHealth = null;
   document.querySelector("#battle-player-name").textContent = nickname;
   document.querySelector("#monster-name").textContent = "Slime";
   document.querySelector("#monster-hp").textContent = "";
+  document.querySelector("#monster-health").hidden = true;
   document.querySelector("#monster-image").hidden = true;
+  document.querySelector("#battle-player").classList.remove("battle-hit");
+  document.querySelector("#battle-monster").classList.remove("battle-hit");
+  battleLog.replaceChildren();
+  drawBattleCharacter();
   updateHealth();
   attack.disabled = true;
   flee.disabled = true;
@@ -329,6 +423,10 @@ function requestEncounter() {
   encounterStatus.textContent = "Requesting a local encounter...";
   updateEncounterButton();
   battleDialog.showModal();
+  if (playMode === "solo") {
+    beginSlimeBattle({ current: 5, max: 5 });
+    return;
+  }
   if (!send("95:1:0")) {
     showEncounterError("Could not request an encounter.");
     return;
@@ -339,33 +437,57 @@ function requestEncounter() {
 }
 
 findEncounter.addEventListener("click", requestEncounter);
+
+function finishBattle(outcome) {
+  battlePhase = outcome;
+  battleMessage.textContent = outcome === "defeat" ?
+    "You were defeated. Return to the starting view to restore your local HP." :
+    "You defeated the Slime! No rewards or progress are saved.";
+  attack.disabled = true;
+  flee.disabled = true;
+  leaveEncounter.hidden = false;
+  leaveEncounter.textContent = outcome === "defeat" ? "Recover at starting view" : "Continue exploring";
+  leaveEncounter.focus();
+}
+
 attack.addEventListener("click", () => {
   if (battlePhase !== "active") return;
+  battlePhase = "enemy-turn";
+  attack.disabled = true;
+  flee.disabled = true;
+  const damage = Math.min(2, monsterHealth.current);
   monsterHealth.current = Math.max(0, monsterHealth.current - 2);
-  if (monsterHealth.current === 0) {
-    battlePhase = "victory";
-    battleMessage.textContent = "You defeated the Slime! No rewards or progress are saved.";
-  } else {
-    playerHealth.current = Math.max(0, playerHealth.current - 1);
-    if (playerHealth.current === 0) {
-      battlePhase = "defeat";
-      battleMessage.textContent = "You were defeated. Return to the starting view to restore your local HP.";
-    } else {
-      battleMessage.textContent = "You hit the Slime for 2 HP. The Slime hits back for 1 HP.";
-    }
-  }
+  addBattleLog(`You hit the Slime for ${damage} HP.`);
+  showBattleHit("#battle-monster");
   updateHealth();
-  if (battlePhase !== "active") {
-    attack.disabled = true;
-    flee.disabled = true;
-    leaveEncounter.hidden = false;
-    leaveEncounter.textContent = battlePhase === "defeat" ? "Recover at starting view" : "Continue exploring";
-    leaveEncounter.focus();
+  if (monsterHealth.current === 0) {
+    finishBattle("victory");
+    return;
   }
+  battleMessage.textContent = "The Slime is taking its turn...";
+  battleTurnTimer = setTimeout(() => {
+    battleTurnTimer = null;
+    if (battlePhase !== "enemy-turn") return;
+    playerHealth.current = Math.max(0, playerHealth.current - 1);
+    addBattleLog("The Slime hits you for 1 HP.");
+    showBattleHit("#battle-player");
+    updateHealth();
+    if (playerHealth.current === 0) {
+      finishBattle("defeat");
+    } else {
+      battlePhase = "active";
+      battleMessage.textContent = "Your turn. Attack or flee.";
+      attack.disabled = false;
+      flee.disabled = false;
+      attack.focus();
+    }
+  }, enemyTurnDelay);
 });
 
 function closeEncounter() {
-  if (battlePhase === "requesting") return;
+  if (battlePhase === "requesting" || battlePhase === "enemy-turn") return;
+  clearTimeout(battleTurnTimer);
+  battleTurnTimer = null;
   if (battlePhase === "defeat") {
     playerHealth.current = playerHealth.max;
     mapX = Math.min(98, worldMap.width - 1);
@@ -384,6 +506,7 @@ function closeEncounter() {
   clearMovementInput();
   battleDialog.close();
   updateEncounterButton();
+  canvas.focus();
 }
 
 flee.addEventListener("click", closeEncounter);
@@ -393,17 +516,52 @@ battleDialog.addEventListener("cancel", (event) => {
   closeEncounter();
 });
 
-socket.addEventListener("open", () => send("90:@%441=!*"));
-socket.addEventListener("close", () => {
-  setAccountEnabled(false);
-  chatForm.querySelector("button").disabled = true;
-  encounterAvailable = false;
-  if (battlePhase === "requesting") showEncounterError("Disconnected while requesting an encounter.");
-  updateEncounterButton();
-  status.textContent = failure || "Disconnected. Reload the page to reconnect.";
+document.querySelector("#connect-online").addEventListener("click", () => {
+  if (playMode !== null) return;
+  if (location.protocol !== "http:" && location.protocol !== "https:") {
+    status.textContent = "Open the app through HTTP. Connected play needs the local gateway; solo play needs only static hosting.";
+    return;
+  }
+  playMode = "connected";
+  socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+  document.querySelector("#play-modes").hidden = true;
+  document.querySelector("#account").hidden = false;
+  status.textContent = "Connecting to the local server...";
+  attachSocketEvents();
 });
-socket.addEventListener("error", () => { status.textContent = "Could not connect to the web gateway."; });
-socket.addEventListener("message", (event) => {
+
+function beginSlimeBattle(health) {
+  monsterHealth = health;
+  updateHealth();
+  const image = document.querySelector("#monster-image");
+  image.hidden = true;
+  image.onload = () => { image.hidden = false; };
+  image.onerror = () => { encounterStatus.textContent = "Slime portrait unavailable; battle controls still work."; };
+  image.src = "./game-assets/slime.jpg";
+  battlePhase = "active";
+  addBattleLog("A Slime appeared!");
+  battleMessage.textContent = "Your turn. Attack or flee.";
+  encounterStatus.textContent = "Slime battle in progress.";
+  attack.disabled = false;
+  flee.disabled = false;
+  attack.focus();
+}
+
+function attachSocketEvents() {
+  socket.addEventListener("open", () => send("90:@%441=!*"));
+  socket.addEventListener("close", () => {
+    setAccountEnabled(false);
+    chatForm.querySelector("button").disabled = true;
+    encounterAvailable = false;
+    if (battlePhase === "requesting") showEncounterError("Disconnected while requesting an encounter.");
+    updateEncounterButton();
+    status.textContent = failure || "Disconnected. Reload the page to reconnect.";
+  });
+  socket.addEventListener("error", () => { status.textContent = "Could not connect to the web gateway."; });
+  socket.addEventListener("message", handleServerMessage);
+}
+
+function handleServerMessage(event) {
   const data = JSON.parse(event.data);
   if (data.error) {
     failure = data.error;
@@ -474,6 +632,7 @@ socket.addEventListener("message", (event) => {
       document.querySelector("#sprite-status").textContent = "The server returned an unsupported sprite index; using a dot.";
       if (worldMap) drawMap();
     }
+    drawBattleCharacter();
   } else if (frame.startsWith("23:")) {
     if (battlePhase !== "requesting") {
       console.warn("Ignoring an unexpected encounter response.");
@@ -489,24 +648,12 @@ socket.addEventListener("message", (event) => {
       showEncounterError("The server returned an unsupported encounter.");
       return;
     }
-    monsterHealth = { current: Number(fields[2]), max: Number(fields[3]) };
-    updateHealth();
-    const image = document.querySelector("#monster-image");
-    image.hidden = true;
-    image.onload = () => { image.hidden = false; };
-    image.onerror = () => { encounterStatus.textContent = "Slime portrait unavailable; install the local Monster Pack."; };
-    image.src = "/game-assets/slime.jpg";
-    battlePhase = "active";
-    battleMessage.textContent = "A Slime appeared!";
-    encounterStatus.textContent = "Slime battle in progress.";
-    attack.disabled = false;
-    flee.disabled = false;
-    attack.focus();
+    beginSlimeBattle({ current: Number(fields[2]), max: Number(fields[3]) });
   } else if (frame.startsWith("1:")) {
     const separator = frame.indexOf(":", 2);
     if (separator !== -1) addChat(frame.slice(2, separator), frame.slice(separator + 1));
   }
-});
+}
 
 login.addEventListener("submit", (event) => {
   event.preventDefault();

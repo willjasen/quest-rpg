@@ -23,6 +23,17 @@ dialog::backdrop { background: rgb(0 0 0 / 75%); }
 .battle-combatants { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .battle-combatants > div { background: #141a1a; padding: .8rem; }
 .battle-combatants h3 { margin-top: 0; overflow-wrap: anywhere; }
+.battle-combatants progress { display: block; width: 100%; accent-color: #85b46d; margin-bottom: .8rem; }
+#battle-player-sprite { display: block; margin: auto; max-width: 100%; height: auto; image-rendering: pixelated; }
+#battle-log { max-height: 8rem; overflow-y: auto; background: #141a1a; padding: .6rem; margin-bottom: 1rem; }
+#battle-log p { margin: .3rem 0; }
+.battle-combatants .battle-hit { animation: battle-hit .35s ease-out; }
+@keyframes battle-hit {
+  50% { background: #693c36; transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-combatants .battle-hit { animation: none; }
+}
 .battle-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .battle-actions button { width: auto; min-width: 7rem; }
 #monster-image { max-width: 100%; max-height: 180px; display: block; }
