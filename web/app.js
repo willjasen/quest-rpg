@@ -93,6 +93,11 @@ const SOLO_CHARACTER_RECORD = Object.freeze({
   parry: 0,
   fixtureSource: "solo-recovered-rules",
 });
+const SOLO_SKILL_NAMES = Object.freeze({
+  unarmed: "Unarmed",
+  dodge: "Dodge",
+  parry: "Parry",
+});
 const SUPPORTED_SOLO_ENEMIES = Object.freeze({
   slime: Object.freeze({
     id: "enemy.slime",
@@ -155,16 +160,23 @@ function readSoloSave() {
     if (lastSave === null) return null;
     const saved = JSON.parse(lastSave);
     const integer = (value, min = 0) => Number.isSafeInteger(value) && value >= min;
+    const skill = (value, min = 0) => Number.isFinite(value) && value >= min;
     const health = (value, min) => value && integer(value.max, 1) &&
       integer(value.current, min) && value.current <= value.max;
     const c = saved.character;
     const b = saved.battle;
+    const skillProgressValid = !Object.hasOwn(c || {}, "skillProgress") ||
+      (c.skillProgress && !Array.isArray(c.skillProgress) &&
+       Object.keys(c.skillProgress).length === Object.keys(SOLO_SKILL_NAMES).length &&
+       Object.keys(SOLO_SKILL_NAMES).every((key) => integer(c.skillProgress[key])));
     if (saved.version !== 1 || typeof saved.nickname !== "string" ||
         !/^[A-Za-z0-9 _-]{3,20}$/.test(saved.nickname) ||
         !c || c.id !== SOLO_CHARACTER_RECORD.id ||
-        !["level", "strength", "defense", "dexterity", "intelligence", "unarmed"]
+        !["level", "strength", "defense", "dexterity", "intelligence"]
           .every((key) => integer(c[key], 1)) ||
-        !["experience", "gold", "dodge", "parry", "points"].every((key) => integer(c[key])) ||
+        !skill(c.unarmed, 1) || !skill(c.dodge) || !skill(c.parry) ||
+        !["experience", "gold", "points"].every((key) => integer(c[key])) ||
+        !skillProgressValid ||
         !health(c.mana, 0) || !health(saved.health, 0) ||
         !Array.isArray(c.allocations) || c.allocations.length !== 6 ||
         !c.allocations.every((value) => integer(value) && value <= 3) || c.points > 5 ||
@@ -211,6 +223,52 @@ function roundEven(value) {
   return fraction < 0.5 ? lower : lower + 1;
 }
 
+function skillProgressThreshold(skillValue) {
+  const value = Math.fround(skillValue);
+  return (value + 3) ** 2 * (value + 2);
+}
+
+function createSkillProgress() {
+  return { unarmed: 0, dodge: 0, parry: 0 };
+}
+
+function awardSkillProgress(character, skill, points) {
+  if (!character || !Object.hasOwn(SOLO_SKILL_NAMES, skill)) {
+    throw new TypeError("Unsupported solo skill.");
+  }
+  if (!Number.isSafeInteger(points)) {
+    throw new TypeError("Skill progress points must be an integer.");
+  }
+  if (!character.skillProgress ||
+      !Number.isSafeInteger(character.skillProgress[skill]) ||
+      character.skillProgress[skill] < 0 ||
+      !Number.isFinite(character[skill]) || character[skill] < 0) {
+    throw new RangeError("Invalid solo skill state.");
+  }
+  if (points <= 0) points = 1;
+  const progress = character.skillProgress[skill] + points;
+  if (!Number.isSafeInteger(progress)) {
+    throw new RangeError("Solo skill progress is outside the supported range.");
+  }
+  const threshold = skillProgressThreshold(character[skill]);
+  if (!Number.isFinite(threshold)) {
+    throw new RangeError("Solo skill threshold is outside the supported range.");
+  }
+  character.skillProgress[skill] = progress;
+  if (progress < threshold) return null;
+
+  const increment = Math.fround(Math.fround(character[skill]) + Math.fround(0.2));
+  character[skill] = Math.fround(roundEven(increment * 10) / 10);
+  return character[skill];
+}
+
+function awardSoloSkillProgress(skill, points) {
+  const increasedTo = awardSkillProgress(soloCharacter, skill, points);
+  if (increasedTo !== null) {
+    addBattleLog(`${SOLO_SKILL_NAMES[skill]} skill increased to ${increasedTo.toFixed(1)}.`);
+  }
+}
+
 function experienceThreshold(level) {
   return 2 * level * (level + 3) ** 2;
 }
@@ -239,6 +297,7 @@ function createSoloCharacter(nickname) {
     unarmed: record.unarmed,
     dodge: record.dodge,
     parry: record.parry,
+    skillProgress: createSkillProgress(),
     allocations: [0, 0, 0, 0, 0, 0],
     points: 0,
   };
@@ -272,15 +331,21 @@ function soloEnemyDamage() {
   const mitigation = Math.min(soloCharacter.defense / 3, 95);
   let damage = Math.max(1, roundEven(
     monsterHealth.current / monsterHealth.max * soloBattle.power * (1 - mitigation / 100)));
-  if (randomInteger(1, 9) === 1) damage = 0;
+  if (randomInteger(1, 9) === 1) {
+    damage = 0;
+    awardSoloSkillProgress("dodge", 5);
+    awardSoloSkillProgress("parry", 5);
+  }
   const ratio = dexterityRatio();
   const roll = randomInteger(roundEven(-ratio * 10), roundEven(Math.abs(2.5 - ratio) * 1000));
   const defense = randomInteger(1, 3);
   if (defense === 1 && roll < soloCharacter.dodge) {
     damage = 0;
+    awardSoloSkillProgress("dodge", Math.trunc((soloCharacter.level + 120) / 20));
     addBattleLog(`You dodge the ${soloEnemyName()}'s attack.`);
   } else if (defense !== 1 && roll < soloCharacter.parry) {
     damage = roundEven(damage * 0.25);
+    awardSoloSkillProgress("parry", Math.trunc((soloCharacter.level + 120) / 40));
     addBattleLog(`You parry the ${soloEnemyName()}'s attack.`);
   }
   return damage;
@@ -523,6 +588,7 @@ async function startSolo(saved = null) {
   await loadSprites();
   playerHealth = saved ? saved.health : { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.hp };
   soloCharacter = saved ? saved.character : createSoloCharacter(name);
+  if (!soloCharacter.skillProgress) soloCharacter.skillProgress = createSkillProgress();
   if (saved) {
     mapX = viewX = saved.position.x;
     mapY = viewY = saved.position.y;
@@ -665,6 +731,10 @@ function updateHealth() {
   document.querySelector("#stats").textContent = soloCharacter ?
     `Level ${soloCharacter.level} | ${hp} | MP: ${soloCharacter.mana.current} / ${soloCharacter.mana.max} | XP: ${soloCharacter.experience} / ${experienceThreshold(soloCharacter.level)} | Gold: ${soloCharacter.gold} | STR ${soloCharacter.strength} DEF ${soloCharacter.defense} DEX ${soloCharacter.dexterity} INT ${soloCharacter.intelligence}` :
     `${hp} (local prototype)`;
+  document.querySelector("#skill-progress").textContent = soloCharacter ?
+    `Skills: ${Object.entries(SOLO_SKILL_NAMES).map(([key, name]) =>
+      `${name} ${soloCharacter[key].toFixed(1)} (${soloCharacter.skillProgress[key]}/${skillProgressThreshold(soloCharacter[key]).toFixed(1)})`).join(" | ")}` :
+    "";
   const mana = document.querySelector("#battle-player-mp");
   mana.hidden = !soloCharacter;
   if (soloCharacter) mana.textContent = `MP: ${soloCharacter.mana.current} / ${soloCharacter.mana.max}`;
@@ -1077,7 +1147,7 @@ function beginEnemyBattle(health) {
   }
   startPlayerTurn();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses and exact VB6 numeric compatibility are not implemented.` :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Defensive skill progress is recovered, but native starter values, training, weapons, spells, statuses and exact VB6 numeric compatibility are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);

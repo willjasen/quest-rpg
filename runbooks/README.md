@@ -66,6 +66,7 @@
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
+- [F11 skill progression](2026-12-19-f11-skill-progression.md) — Cross-check cumulative skill counters and fractional increases with RetDec/native instructions, then implement recovered solo defensive awards and save/display progress.
 - [Quest ranged-attack recovery](2026-12-19-quest-ranged-recovery.md) — Trace the ranged handler's Throw/Bowshot checks, HP-scaled damage and unresolved intermediate-zero overwrite against native instructions.
 - [Identify ranged-action control and property](2026-12-19-identify-ranged-action-control.md) — Map main-form getters `0x5EC` and `0x5F0` to verified trade-control names; retain the unresolved `0x8C` property and side effects.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
