@@ -234,15 +234,18 @@ class SoloMovementTests(unittest.TestCase):
           const map = document.querySelector("#map").getBoundingClientRect();
           const controls = document.querySelector("#save-controls").getBoundingClientRect();
           const reset = document.querySelector("#reset-save").getBoundingClientRect();
+          const movement = document.querySelector("#map-controls button").getBoundingClientRect();
           return {
             belowMap: controls.top >= map.bottom,
             alignedRight: Math.abs(reset.right - map.right) <= 2,
-            rightAligned: getComputedStyle(document.querySelector("#save-controls")).justifyContent
+            rightAligned: getComputedStyle(document.querySelector("#save-controls")).justifyContent,
+            sameRow: Math.abs(reset.top - movement.top) < 2
           };
         }""")
         self.assertTrue(position["belowMap"])
         self.assertTrue(position["alignedRight"], position)
         self.assertEqual(position["rightAligned"], "flex-end")
+        self.assertTrue(position["sameRow"], position)
 
     def test_about_hover_overview_and_dismissal(self):
         self.page.evaluate("localStorage.clear()")
