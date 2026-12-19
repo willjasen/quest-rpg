@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Explain why Java 8 or an absent Ghidra installation blocks a Ghidra trace, and document Intel macOS Homebrew/preflight steps.
+
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
 - [F01 main conflict sync](2026-12-19-f01-main-conflict-sync.md) — Merge current main into the F01 research branch and preserve both sets of findings.
 - [F01 movement input gates](2026-12-19-f01-movement-input-gates.md) — Trace the trade-control visibility gate and repeated native key polling.
