@@ -4,7 +4,7 @@
 
 ## Existing behavior and evidence
 
-[Building entry](../../runbooks/2026-12-19-building-entry-recovery.md) identifies Mining 249, Armory 119/120/143, Witch 329 and Barracks 330. Subsequent [map transition recovery](../../runbooks/2026-12-19-f02-map-transition-recovery.md) shows that tiles 23/33 enable a control and reset a skill menu, not a confirmed building entry; the enabled control's action is still unknown. [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) shows that named buildings open distinct service views; not every building requires an interior map.
+[Building entry](../../runbooks/2026-12-19-building-entry-recovery.md) identifies Mining 249, Armory 119/120/143, Witch 329 and Barracks 330. [Chest control recovery](../../runbooks/2026-12-19-f02-chest-control-recovery.md) maps the control enabled by tiles 23/33 outside region 4 to `pbChest`; the branch refreshes `lstChest` and `lblChestGold` and resets a skill menu. This does not establish a building entry or complete storage semantics. [Service recovery](../../runbooks/2026-12-19-building-services-recovery.md) shows that named buildings open distinct service views; not every building requires an interior map.
 
 The decompiled exit handler at `0x4B31E0` compares the current location name and sets native raw world-position coordinates:
 
@@ -24,19 +24,19 @@ These are native raw-position values, not browser tiles. The separate `RestartNe
 
 Implement the native destination and return lifecycle for each verified entrance. Load an interior only where native behavior and an authorized asset establish one.
 
-The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler; tiles 23/33 instead show a provisional unidentified-action notice. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position. The recovered raw coordinates are not applied until F01 establishes their mapping to browser coordinates.
+The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler; tiles 23/33 instead show a provisional chest-related notice, not working storage. The browser does not implement the native region condition. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position. The recovered raw coordinates are not applied until F01 establishes their mapping to browser coordinates.
 
 ## Dependencies and unresolved decisions
 
 - Requires F01's coordinate/map contract and destination-specific assets from F18 where applicable.
-- Tile triggers `0x4B7480`, location state `0x4C1740`, exit handler `0x4B31E0` and menu callback `0x49AA00` have been decompiled; the enabled control's action and browser coordinate mapping remain unresolved. Do not assume 23/33 lead to Piggy's Pub.
+- Tile triggers `0x4B7480`, chest refresh `0x486770`, selected chest event handlers, location state `0x4C1740`, exit handler `0x4B31E0` and menu callback `0x49AA00` have been decompiled. Chest operations, native region mapping and browser coordinate mapping remain unresolved. Do not assume 23/33 lead to Piggy's Pub.
 
 ## Implementation plan
 
 1. Catalog each entrance condition, destination type, map restriction, entry position and exit rule with evidence.
 2. Introduce explicit transition states that clear held/queued input and prevent battle or duplicate-entry races; preserve existing modal guards.
 3. Load only verified maps/assets and retain the return context. Service views delegate to F07-F10 rather than simulating fictional interiors.
-4. Convert native exit coordinates using F01; restore documented world/UI settings on return and keep unidentified tile actions explicitly provisional.
+4. Convert native exit coordinates using F01; restore documented world/UI settings on return and keep chest interactions explicitly provisional until their storage semantics are recovered.
 
 ## Acceptance criteria
 

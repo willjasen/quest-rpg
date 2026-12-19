@@ -33,8 +33,8 @@ def synthetic_map():
         (97, 101): 4,    # Safe paving.
         (99, 101): 5,    # Encounter-eligible grass.
         (100, 101): 249, # Recovered Mining entrance.
-        (97, 100): 23,   # Unidentified native tile action.
-        (96, 100): 33,   # Second tile with the same unidentified action.
+        (97, 100): 23,   # Chest-related native tile action.
+        (96, 100): 33,   # Second tile with the same chest-related action.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
     }.items():
@@ -278,7 +278,7 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry + 1)
 
-    def test_unidentified_tile_actions_show_notice_and_escape_returns(self):
+    def test_chest_tile_actions_show_notice_and_escape_returns(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.page.get_by_role("button", name="Move up").click()
@@ -288,11 +288,13 @@ class SoloMovementTests(unittest.TestCase):
                 location = self.page.locator("#solo-location")
                 expect(location).not_to_be_visible()
                 expect(self.page.locator("#enter-location")).to_be_enabled()
-                self.page.get_by_role("button", name="Open Unidentified tile action").click()
+                self.page.get_by_role("button", name="Open Chest-related tile action").click()
                 expect(location).to_be_visible()
-                expect(self.page.locator("#location-name")).to_have_text("Unidentified tile action")
+                expect(self.page.locator("#location-name")).to_have_text("Chest-related tile action")
                 expect(self.page.locator("#location-description")).to_contain_text(
-                    "The enabled control's action is not yet known.")
+                    "outside region 4 enable a chest panel and refresh its list and gold display.")
+                expect(self.page.locator("#location-description")).to_contain_text(
+                    "Chest storage is not implemented in solo play.")
                 expect(self.page.locator("#location-position")).to_have_text(
                     f"Tile action: Unresolved. Browser position: {x}, 100.")
                 expect(self.page.locator("#location-transition")).to_have_text(

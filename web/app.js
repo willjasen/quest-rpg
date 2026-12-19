@@ -70,8 +70,8 @@ const soloLocations = {
   barracks: { name: "Barracks", automatic: true,
     description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet.",
     destination: "Barracks clan log", destinationKind: "service" },
-  unresolved: { name: "Unidentified tile action", automatic: false,
-    description: "The native client updates controls and resets its skill menu on this tile. The enabled control's action is not yet known.",
+  unresolved: { name: "Chest-related tile action", automatic: false,
+    description: "Native tiles 23 and 33 outside region 4 enable a chest panel and refresh its list and gold display. Chest storage is not implemented in solo play.",
     destination: "Unresolved", destinationKind: "unresolved" }
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
