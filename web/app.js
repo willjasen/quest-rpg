@@ -73,9 +73,9 @@ const soloLocations = {
   barracks: { name: "Barracks", automatic: true,
     description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet.",
     destination: "Barracks clan log", destinationKind: "service" },
-  unresolved: { name: "Building entrance", automatic: false,
-    description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved.",
-    destination: "Unsupported destination", destinationKind: "unresolved" }
+  unresolved: { name: "Chest-related tile action", automatic: false,
+    description: "Native tiles 23 and 33 outside region 4 enable a chest panel and refresh its list and gold display. Chest storage is not implemented in solo play.",
+    destination: "Unresolved", destinationKind: "unresolved" }
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
   id: "character.solo-starter",
@@ -590,10 +590,12 @@ function openSoloLocation() {
   document.querySelector("#location-name").textContent = location.name;
   document.querySelector("#location-description").textContent = location.description;
   document.querySelector("#location-position").textContent =
-    `Destination: ${location.destination}. Browser return position: ${mapX}, ${mapY}.`;
+    location.destinationKind === "unresolved"
+      ? `Tile action: ${location.destination}. Browser position: ${mapX}, ${mapY}.`
+      : `Destination: ${location.destination}. Browser return position: ${mapX}, ${mapY}.`;
   document.querySelector("#location-transition").textContent =
     location.destinationKind === "unresolved"
-      ? "Transition unavailable: destination unresolved."
+      ? "Native action unavailable: behavior unresolved."
       : "Transition open: movement and encounters are paused.";
   locationDialog.showModal();
   soloLocationTransition = "open";

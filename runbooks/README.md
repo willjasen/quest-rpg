@@ -26,6 +26,10 @@
 - [F03 decompilation evidence](2026-12-19-f03-decompilation-evidence.md) — Record character-record and encounter-handler findings from the 69-routine client decompilation and distinguish them from unresolved server data.
 - [Playwright world movement tests](2026-12-19-playwright-world-tests.md) — Exercise solo movement and encounter guards with synthetic assets in a loopback browser.
 - [F02 location transitions](2026-12-19-f02-location-transitions.md) — Record verified destination panels, browser transition state, explicit unresolved entrances and the native exit-coordinate boundary.
+- [F02 native exit decompilation](2026-12-19-f02-native-exit-decompilation.md) — Recover location-specific native raw exit positions from the exact Beta 4.4.1 client, cross-check them in assembly and document why browser coordinate conversion remains unresolved.
+- [F02 map transition recovery](2026-12-19-f02-map-transition-recovery.md) — Trace the 23/33 tile callback to skill-menu state, document map-load branches and avoid naming an unconfirmed building.
+- [F02 chest control recovery](2026-12-19-f02-chest-control-recovery.md) — Map the 23/33 tile controls to a chest panel, list and gold display; retain storage and transition limitations.
+- [F02 native viewport recovery](2026-12-19-f02-native-viewport-recovery.md) — Trace main-form viewport dimensions against F01's probe formula without applying unverified coordinate conversion.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
