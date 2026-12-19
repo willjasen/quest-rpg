@@ -6,7 +6,7 @@ Sync with main and recover client inventory and equipment behavior for issue #24
 
 ## Analysis
 
-Merged `origin/main` into the task branch. Read the updated `AGENTS.md` and prior client, Armory and installer recovery runbooks. The archived installer passes the repository extractor's CRC check, but its `client.exe` payload fails DEFLATE decoding; 7-Zip also cannot open this old NSIS archive. The previously documented installed Beta 4.4.1 client is available and matches the prior research SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. This verifies identity with the earlier analyzed client, not byte-for-byte extraction from the archived installer.
+Merged `origin/main` into the task branch, then synced again after main advanced. Read the updated `AGENTS.md`, the [decompilation guide](../docs/quest-decompilation-guide.md), and prior client, Armory and installer recovery runbooks. The archived installer passes the repository extractor's CRC check, but its `client.exe` payload fails DEFLATE decoding; 7-Zip also cannot open this old NSIS archive. The previously documented installed Beta 4.4.1 client is available and matches the prior research SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. This verifies identity with the earlier analyzed client, not byte-for-byte extraction from the archived installer. The guide arrived on main after the initial export; after reading its provenance stop condition, further analysis was stopped.
 
 Analysis is read-only; the client is not executed and no account, game data, or protocol is accessed.
 
@@ -21,6 +21,6 @@ The installed-client import used Ghidra 12.2 and OpenJDK 26 with `QuestDecompile
 
 ## Verification and remaining work
 
-The three targeted Playwright cases for the view, starter fixture and solo rewards passed before a wording refinement; rerun them after syncing main. The expanded general exporter was interrupted while pausing and is not included in this change. Generated decompilation reports remain private.
+After the final main sync, three targeted Playwright cases passed for the view, starter fixture and solo rewards; two more passed for the merged Armory and chest behavior. `git diff --check` passed. The expanded general exporter was interrupted while pausing and is not included in this change. Generated decompilation reports remain private.
 
 Follow-ups: [#100](https://github.com/willjasen/quest-rpg/issues/100) tracks extraction and source correlation, [#108](https://github.com/willjasen/quest-rpg/issues/108) backpack record identity/capacity, [#110](https://github.com/willjasen/quest-rpg/issues/110) equipment semantics, and [#109](https://github.com/willjasen/quest-rpg/issues/109) the resulting validated snapshot and atomic operations. Existing [#84](https://github.com/willjasen/quest-rpg/issues/84), [#85](https://github.com/willjasen/quest-rpg/issues/85), and [#97](https://github.com/willjasen/quest-rpg/issues/97) track catalog, transaction reconciliation and chest behavior. No feature-completion claim is made for #24.
