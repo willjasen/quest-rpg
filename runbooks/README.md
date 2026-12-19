@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
+
 - [Forum Archive homepage link](2026-12-19-forum-archive-home-link.md) — Link the web homepage to the dated public forum capture and verify its destination.
 
 - [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.
