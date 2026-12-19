@@ -56,7 +56,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #asset-status [data-state="ready"] { color: #b7d49f; }
 #map-controls { display: flex; gap: .4rem; width: fit-content; margin: .5rem auto 0; }
 #map-controls button { width: 3rem; background: #4a90e2; color: #fff; }
-#save-controls { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+#save-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin: .5rem 0; }
 #save-controls button { width: auto; }
 #reset-save-home { width: auto; margin-top: .75rem; }
 .dialog-actions { display: flex; gap: .5rem; }
