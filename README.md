@@ -53,13 +53,13 @@ The package passes its NSIS CRC check, but the extractor cannot currently decode
 
 ### Browser prototype
 
-The web gateway can serve the saved forum at `/forum/` from the same port. Pass `--forum-dir PATH` with the local `wayback-downloads` directory; DocFind must be on PATH for forum search. No separate forum server is needed. The static solo package does not currently include the local archive.
+The web gateway can serve the saved forum at `/forum/` from the same port. Pass `--forum-dir PATH` with the local `wayback-downloads` directory; DocFind must be on PATH for forum search. The static solo package can now include the same saved forum under `/forum/`.
 
 The browser homepage includes descriptive title and social metadata, a canonical GitHub Pages URL, and public `robots.txt` and `sitemap.xml` files. The static packaging script includes these SEO files. See [the SEO maintenance guidance](AGENTS.md) before changing public metadata or hosting URLs.
 
 #### Solo play
 
-The homepage opens `/forum/` in a new tab. Start the gateway with `--forum-dir` to make that route available.
+The homepage opens `/forum/` in a new tab. The route works through the gateway with `--forum-dir` or in a static package built with `--forum-dir`.
 
 To serve the solo web app and saved forum on one loopback port, run:
 
@@ -70,22 +70,23 @@ To serve the solo web app and saved forum on one loopback port, run:
 
 This uses the installed game assets and local captured forum files. The browser remains solo-only.
 
-Package the web app once using the installed Quest assets. Build dependencies are in `requirements-web.txt`; Python and those packages are not needed by players using the resulting website.
+Package the web app and saved forum once using the installed Quest assets and local captures. Build dependencies are in `requirements-web.txt`, and the forum index needs DocFind on PATH; players using the resulting website need neither Python nor DocFind.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-web.txt
 .venv/bin/python scripts/package_quest_web.py \
-  --assets-dir "/path/to/installed/Quest" --output-dir dist/quest-web --apply
+  --assets-dir "/path/to/installed/Quest" --forum-dir "/path/to/wayback-downloads" \
+  --output-dir dist/quest-web --apply
 ```
 
-The output directory must be new; omitting `--apply` previews the package without writing. Serve the resulting directory with any static HTTP host. For local use:
+The output directory must be new; omitting `--apply` previews the package without writing. To add forum files to an existing package without overwriting its game files, run `python3 scripts/package_forum_static.py --forum-dir "/path/to/wayback-downloads" --output-dir dist/quest-web --apply`; the package must not already contain `forum/`. Serve the resulting directory with any static HTTP host. For local use:
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/quest-web
 ```
 
-Open **http://127.0.0.1:8080/**, enter a display name, and select **Play solo**. The browser automatically loads the packaged map, tilesheet, generic sprite and optional Slime portrait. There is no file picker, account, database access, WebSocket connection, or game server. Static HTTP hosting is still needed to deliver the files; opening `index.html` via `file://` is not supported. Solo starts with 23 HP; movement and battles reset on reload. Original assets and `dist/` are excluded from Git; do not publicly redistribute them without authorization. See the [solo play runbook](runbooks/2026-12-19-browser-solo-play.md).
+Open **http://127.0.0.1:8080/**, enter a display name, and select **Play solo**. The browser automatically loads the packaged map, tilesheet, generic sprite and optional Slime portrait. The forum is available at `/forum/`, with a static topic catalog and DocFind search. There is no file picker, account, database access, WebSocket connection, or game server. Static HTTP hosting is still needed to deliver the files; opening `index.html` via `file://` is not supported. Solo starts with 23 HP; movement and battles reset on reload. Original assets, forum captures and `dist/` are excluded from Git; do not publicly redistribute them without authorization. See the [solo play runbook](runbooks/2026-12-19-browser-solo-play.md).
 
 The browser prototype is solo-only. Hold the arrow keys to walk continuously, or use the on-screen buttons to step. Movement is animated unless reduced motion is enabled, and native blocked tiles reject a step before animation. Solo play shows safe/encounter terrain; completed steps on eligible terrain have a 1-in-90 encounter chance, and Find encounter is available only there. Town grass tile 146 and paving are safe. Solo attacks, rewards, allocation and defeat exit follow the recovered subset above. Reloading discards local changes.
 
