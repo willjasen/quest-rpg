@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Serve the Wayback forum locally](2026-12-19-serve-wayback-forum-locally.md) — Serve the downloaded snapshot on loopback and keep archived forum navigation on local routes.
 - [Capture Wayback forum threads](2026-12-19-capture-wayback-forum-threads.md) — Download indexed thread pages to ignored local storage and monitor progress in OrbStack.
 - [Wayback Machine Downloader with Docker](2026-12-19-wayback-machine-downloader-docker.md) — Run a digest-pinned archived-site downloader and keep its output local and ignored by Git.
 - [Slow movement in CrossOver](2026-11-13-quest-slow-movement.md) — Diagnose slow movement and compare the bottle display settings.
