@@ -1,5 +1,7 @@
 """Index the saved Quest forum. Pass --apply to serve on loopback."""
 import argparse
+import base64
+import hashlib
 import json
 from functools import lru_cache
 import subprocess
@@ -17,7 +19,30 @@ SUBJECT = re.compile(r'id="subject_(\d+)"[^>]*>\s*<a [^>]*href="[^"]*?topic[,=](
 PAGE = re.compile(r'Pages:.*?\[<(?:b|strong)>(\d+)</', re.I)
 ROUTE = re.compile(r'/forum/index\.php[/?](topic|board)[,=](\d+)\.(msg\d+|\d+)(?:\.html)?')
 LINK = re.compile(r'(<a\b[^>]*?\bhref=")(/forum/index\.php[/?](?:topic|board)[,=]\d+\.(?:msg)?\d+(?:\.html)?)(#[^"]*)?("[^>]*>)(.*?)</a>', re.I | re.S)
-NAV = '<nav style="padding:12px;background:#fff;color:#222;font:16px sans-serif"><a href="/">Forum home</a> · <a href="/topics">Browse saved topics</a></nav>'
+NAV = '<nav aria-label="Archive navigation"><a href="/forum/">Forum home</a> · <a href="/forum/topics">Browse saved topics</a> · <button type="button" id="theme-toggle">Theme: System</button></nav>'
+THEME_SCRIPT = '''(() => {
+  const modes = ['system', 'light', 'dark'];
+  let mode = localStorage.getItem('forum-theme');
+  if (!modes.includes(mode)) mode = 'system';
+  const apply = () => {
+    document.documentElement.dataset.theme = mode;
+    const button = document.getElementById('theme-toggle');
+    if (button) button.textContent = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+  };
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      mode = modes[(modes.indexOf(mode) + 1) % modes.length];
+      localStorage.setItem('forum-theme', mode);
+      apply();
+    });
+  });
+})();'''
+THEME_HASH = base64.b64encode(hashlib.sha256(THEME_SCRIPT.encode()).digest()).decode()
+THEME_TAG = f'<script>{THEME_SCRIPT}</script>'
+IMAGE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"[^>]*?/?>', re.I)
+IMAGE_LINK = re.compile(r'<a\b[^>]*>\s*(<img\b[^>]*\bsrc="[^"]+"[^>]*?/?>)\s*</a>', re.I)
 
 
 SEARCH_FORM = re.compile(r'<form\b[^>]*action="[^"]*action=search2[^"]*"[^>]*>.*?</form>', re.I | re.S)
@@ -25,7 +50,7 @@ SEARCH_LINK = re.compile(r'href="/forum/index\.php\?[^"]*action=search[^"]*"', r
 
 
 def search_form(query=''):
-    return ('<form action="/topics" method="get" role="search">'
+    return ('<form action="/forum/topics" method="get" role="search">'
             f'<input type="search" name="q" aria-label="Search saved forum" value="{escape(query)}" '
             'placeholder="Search posts, titles or topic numbers"> <button>Search</button></form>')
 
@@ -76,15 +101,17 @@ def build_search(archive):
         output = Path(temp) / 'index'
         source.write_text(json.dumps(documents, ensure_ascii=False), encoding='utf-8')
         subprocess.run(['docfind', source, output], check=True)
-        return {'/docfind.js': ((output / 'docfind.js').read_bytes(), 'text/javascript'),
-                '/docfind_bg.wasm': ((output / 'docfind_bg.wasm').read_bytes(), 'application/wasm'),
-                '/search.js': (Path(__file__).with_name('forum_search.js').read_bytes(), 'text/javascript')}
+        return {'/forum/docfind.js': ((output / 'docfind.js').read_bytes(), 'text/javascript'),
+                '/forum/docfind_bg.wasm': ((output / 'docfind_bg.wasm').read_bytes(), 'application/wasm'),
+                '/forum/search.js': (Path(__file__).with_name('forum_search.js').read_bytes(), 'text/javascript')}
 
 
 def document(title, content):
     return (f'<!doctype html><meta charset="utf-8"><title>{title}</title>'
+            f'{THEME_TAG}'
             '<style>body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:17px/1.6 system-ui}'
             'a{color:#174b87} input,button{font:inherit} input{width:min(65%,30rem)} ol li{margin-bottom:1rem;overflow-wrap:anywhere}</style>'
+            '<link rel="stylesheet" href="/forum/forum-preview.css">'
             f'{NAV}<h1>{title}</h1>{content}')
 
 
@@ -171,7 +198,7 @@ class Archive:
         results = ''
         if query:
             results = ('<section><h2>Matching posts</h2><p role="status">Searching saved posts…</p>'
-                       '<ol id="results"></ol></section><script type="module" src="/search.js"></script>'
+                       '<ol id="results"></ol></section><script type="module" src="/forum/search.js"></script>'
                        '<h2>Matching titles and topic numbers</h2>')
         return document('Saved forum topics', search_form(query) + results +
                         f'<p>{len(items)} matching topics</p><ul>{"".join(items)}</ul>')
@@ -187,7 +214,7 @@ class Archive:
                 detail += '<p>Saved pages from this discussion</p>' + self.page_links(topic)
             else:
                 detail += '<p>No posts from this discussion were found in the local archive.</p>'
-        return document('Page missing from archive', detail + '<p><a href="/topics">Find a saved discussion</a></p>')
+        return document('Page missing from archive', detail + '<p><a href="/forum/topics">Find a saved discussion</a></p>')
 
     def annotate(self, link):
         if self.resolve(link[2]):
@@ -200,60 +227,77 @@ class Archive:
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        request = urlsplit(self.path)
-        route = unquote(request.path)
-        archive = self.server.archive
-        if route in self.server.assets:
-            return self.reply(*self.server.assets[route], 200)
-        if route == '/forum/index.php' and 'action=search' in request.query:
-            self.send_response(302)
-            self.send_header('Location', '/topics')
+        body, content_type, status, location = forum_response(
+            self.server.archive, self.server.assets, self.path)
+        if location:
+            self.send_response(status)
+            self.send_header('Location', location)
             self.end_headers()
             return
-        if route == '/literal':
-            query = parse_qs(request.query).get('q', [''])[0].strip().casefold()
-            matches = []
-            for post in archive.documents:
-                if query and query in post['body'].casefold():
-                    matches.append(post)
-                    if len(matches) == 50:
-                        break
-            return self.reply(json.dumps(matches).encode(), 'application/json', 200)
-        if route == '/topics':
-            return self.html(archive.catalog(parse_qs(request.query).get('q', [''])[0].strip()))
-        if route == '/forum/index.php' and request.query:
-            route += '?' + unquote(request.query)
-        path = archive.resolve(route)
-        if not path:
-            return self.html(archive.missing(route), 404)
-        if 'index.php' in path.parts or path.name.startswith('index.php?') or path.suffix == '.html':
-            page = LINK.sub(archive.annotate, read_page(path))
-            page = SEARCH_FORM.sub('<archive-search></archive-search>', page)
-            page = re.sub(r'<(input|button|select|textarea)\b', r'<\1 disabled', page, flags=re.I)
-            page = page.replace('<archive-search></archive-search>', search_form())
-            page = SEARCH_LINK.sub('href="/topics"', page)
-            nav = NAV
-            match = ROUTE.fullmatch(route)
-            if match and match.groups() in archive.aliases and match.groups() not in archive.routes:
-                nav += '<p>The saved page for this topic does not contain the requested message.</p>'
-            page = re.sub(r'<body\b[^>]*>', lambda m: m[0] + nav, page, count=1, flags=re.I)
-            return self.html(page)
-        self.reply(path.read_bytes(), mimetypes.guess_type(path.name)[0] or 'application/octet-stream', 200)
-
-    def html(self, page, status=200):
-        self.reply(page.encode(), 'text/html; charset=utf-8', status)
+        self.reply(body, content_type, status)
 
     def reply(self, body, content_type, status):
         self.send_response(status)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store')
-        scripts = "'self' 'wasm-unsafe-eval'" if urlsplit(self.path).path == '/topics' else "'none'"
+        scripts = ("'self' 'wasm-unsafe-eval' " if urlsplit(self.path).path in ('/topics', '/forum/topics') else '') + f"'sha256-{THEME_HASH}'"
         self.send_header('Content-Security-Policy',
                          "default-src 'self'; style-src 'self' 'unsafe-inline'; "
                          f"script-src {scripts}; form-action 'self'; base-uri 'none'")
         self.end_headers()
         self.wfile.write(body)
+
+
+def forum_response(archive, assets, raw_path):
+    request = urlsplit(raw_path)
+    route = unquote(request.path)
+    if route in ('/forum-preview.css', '/forum/forum-preview.css'):
+        return (Path(__file__).with_name('forum_preview.css').read_bytes(), 'text/css', 200, None)
+    if route in assets:
+        return (*assets[route], 200, None)
+    if route == '/forum/index.php' and 'action=search' in request.query:
+        return (b'', 'text/plain', 302, '/forum/topics')
+    if route in ('/literal', '/forum/literal'):
+        query = parse_qs(request.query).get('q', [''])[0].strip().casefold()
+        matches = []
+        for post in archive.documents:
+            if query and query in post['body'].casefold():
+                matches.append(post)
+                if len(matches) == 50:
+                    break
+        return (json.dumps(matches).encode(), 'application/json', 200, None)
+    if route in ('/topics', '/forum/topics'):
+        return (archive.catalog(parse_qs(request.query).get('q', [''])[0].strip()).encode(), 'text/html; charset=utf-8', 200, None)
+    if route == '/forum/index.php' and request.query:
+        route += '?' + unquote(request.query)
+    path = archive.resolve(route)
+    if not path:
+        return (archive.missing(route).encode(), 'text/html; charset=utf-8', 404, None)
+    if 'index.php' in path.parts or path.name.startswith('index.php?') or path.suffix == '.html':
+        page = LINK.sub(archive.annotate, read_page(path))
+        def missing_image(match):
+            image = IMAGE.search(match[0])
+            if not image:
+                return match[0]
+            url = urlsplit(image[1])
+            return match[0] if url.path and archive.resolve(unquote(url.path)) else ''
+
+        page = IMAGE_LINK.sub(missing_image, page)
+        page = IMAGE.sub(missing_image, page)
+        page = re.sub(r'</head>', THEME_TAG + '<link rel="stylesheet" href="/forum/forum-preview.css"></head>',
+                      page, count=1, flags=re.I)
+        page = SEARCH_FORM.sub('<archive-search></archive-search>', page)
+        page = re.sub(r'<(input|button|select|textarea)\b', r'<\1 disabled', page, flags=re.I)
+        page = page.replace('<archive-search></archive-search>', search_form())
+        page = SEARCH_LINK.sub('href="/forum/topics"', page)
+        nav = NAV
+        match = ROUTE.fullmatch(route)
+        if match and match.groups() in archive.aliases and match.groups() not in archive.routes:
+            nav += '<p>The saved page for this topic does not contain the requested message.</p>'
+        page = re.sub(r'<body\b[^>]*>', lambda m: m[0] + nav, page, count=1, flags=re.I)
+        return (page.encode(), 'text/html; charset=utf-8', 200, None)
+    return (path.read_bytes(), mimetypes.guess_type(path.name)[0] or 'application/octet-stream', 200, None)
 
 
 def main():
