@@ -576,6 +576,14 @@ class SoloMovementTests(unittest.TestCase):
         self.assertAlmostEqual(header["x"], world["x"], delta=1)
         self.assertAlmostEqual(header["width"], world["width"], delta=1)
 
+    def test_character_stats_groups_use_available_width_compactly(self):
+        for width, expected_columns in ((1280, 3), (768, 2), (375, 1)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                columns = self.page.locator("#stats").evaluate(
+                    "(element) => getComputedStyle(element).gridTemplateColumns.split(' ').length")
+                self.assertEqual(columns, expected_columns)
+
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
 
