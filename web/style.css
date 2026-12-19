@@ -25,7 +25,7 @@ h1, h2, h3 { font-family: Georgia, serif; }
 .stat-group h3 { margin: 0 0 .3rem; }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(4.4rem, 100%), 1fr)); gap: .25rem; margin: 0; }
 .stat-card { min-width: 0; padding: .35rem .4rem; background: #141a1a; border: 1px solid #536054; border-radius: .3rem; }
-.stat-card dt { color: #d3b86f; font-size: .75rem; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; overflow-wrap: anywhere; }
+.stat-card dt { color: #d3b86f; font-size: .75rem; font-weight: bold; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .stat-card dd { display: grid; gap: .15rem; min-width: 0; margin: .15rem 0 0; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
 .stat-card progress { display: block; width: 100%; min-width: 0; height: .6rem; accent-color: #85b46d; }
 .skill-grid { grid-template-columns: repeat(auto-fit, minmax(min(5rem, 100%), 1fr)); }
@@ -55,7 +55,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #chat { min-height: 8rem; max-height: 18rem; overflow-y: auto; background: #141a1a; padding: .6rem; }
 #chat p { margin: .4rem 0; overflow-wrap: anywhere; }
 #map { display: block; width: 100%; max-width: 1088px; height: auto; image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
-#map:focus { outline: 2px solid #d3b86f; }
+#map:focus { outline: none; }
 #asset-status { margin-top: .8rem; padding: .6rem .8rem; border: 1px solid #536054; background: #141a1a; }
 #asset-status h3 { margin-top: 0; }
 #asset-status ul { margin: 0; padding-left: 1.25rem; }

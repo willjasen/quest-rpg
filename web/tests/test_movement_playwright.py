@@ -175,7 +175,13 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(self.sockets, [])
 
     def assert_position(self, position, terrain):
-        expect(self.page.locator("#map-status")).to_have_count(0)
+        x, y = (int(value) for value in position.split(", "))
+        self.page.wait_for_function(
+            "([x, y]) => mapX === x && mapY === y && walking === null",
+            arg=[x, y])
+        actual_terrain = self.page.evaluate(
+            "soloEncounterTerrainReady() ? 'encounter terrain' : 'safe terrain'")
+        self.assertEqual(actual_terrain, terrain)
 
     def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
         self.page.evaluate("localStorage.clear()")
@@ -832,7 +838,7 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#save-status")).to_contain_text("storage may be unavailable")
         expect(self.page.locator("main > header")).to_be_visible()
         expect(self.page.locator("#play-modes")).to_be_visible()
-        expect(self.page.get_by_role("button", name="Reset saved game")).to_be_visible()
+        expect(self.page.get_by_role("button", name="reset game")).to_be_visible()
 
     def test_out_of_bounds_saved_position_shows_recovery(self):
         self.page.evaluate("""() => {
@@ -870,6 +876,19 @@ class SoloMovementTests(unittest.TestCase):
         self.assertTrue(bounds["belowMap"], bounds)
         self.assertTrue(bounds["centered"], bounds)
         self.assertEqual(bounds["colors"], ["rgb(74, 144, 226)"] * 4, bounds)
+
+    def test_map_click_and_keyboard_focus_do_not_show_outline(self):
+        map_canvas = self.page.locator("#map")
+        map_canvas.click()
+        expect(map_canvas).to_be_focused()
+        self.assertEqual(
+            map_canvas.evaluate("element => getComputedStyle(element).outlineStyle"),
+            "none")
+        self.page.keyboard.press("Tab")
+        map_canvas.focus()
+        self.assertEqual(
+            map_canvas.evaluate("element => getComputedStyle(element).outlineStyle"),
+            "none")
 
     def test_automatic_save_restores_the_saved_position_after_reload(self):
         expect(self.page.get_by_role("button", name="Save now")).to_have_count(0)
