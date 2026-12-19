@@ -624,7 +624,6 @@ async function startSolo(saved = null) {
   document.querySelector("#character").textContent = nickname;
   document.querySelector("#play-modes").hidden = true;
   document.querySelector("#world").hidden = false;
-  encounterStatus.textContent = "Walk in grass for a chance of a Slime encounter.";
   updateEncounterButton();
   if (saved?.battle) restoreBattle(saved.battle);
   saveSolo();
@@ -731,8 +730,6 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearMovementInput();
 });
 
-const encounterStatus = document.querySelector("#encounter-status");
-const findEncounter = document.querySelector("#find-encounter");
 const battleDialog = document.querySelector("#encounter");
 const battleMessage = document.querySelector("#battle-message");
 const attack = document.querySelector("#attack");
@@ -913,9 +910,6 @@ locationDialog.addEventListener("close", () => {
 });
 
 function updateEncounterButton() {
-  findEncounter.disabled = !worldMap || !!walking || !playerHealth || !encounterAvailable ||
-    battlePhase !== "idle" || locationDialog.open || !encountersReady() ||
-    (playMode === "solo" && !soloEncounterTerrainReady());
   const location = currentSoloLocation();
   locationEntry.hidden = !location;
   enterLocation.disabled = !!walking || battlePhase !== "idle" || locationDialog.open;
@@ -931,7 +925,6 @@ function showEncounterError(message) {
   encounterAvailable = false;
   battlePhase = "error";
   battleMessage.textContent = message;
-  encounterStatus.textContent = `${message} Reload to enable encounters again.`;
   attack.disabled = true;
   flee.disabled = true;
   leaveEncounter.hidden = false;
@@ -963,7 +956,6 @@ function requestEncounter() {
   leaveEncounter.hidden = true;
   allocationForm.hidden = true;
   battleMessage.textContent = "Looking for an encounter...";
-  encounterStatus.textContent = "Requesting a local encounter...";
   updateEncounterButton();
   battleDialog.showModal();
   if (playMode === "solo") {
@@ -987,8 +979,6 @@ function requestEncounter() {
     return;
   }
 }
-
-findEncounter.addEventListener("click", requestEncounter);
 
 function finishBattle(outcome) {
   cancelBattleScheduler();
@@ -1161,7 +1151,6 @@ function closeEncounter() {
   if (battlePhase === "enemy-turn") {
     cancelBattleScheduler();
     battlePhase = "fled";
-    encounterStatus.textContent = "Battle dismissed. Pending enemy turn canceled.";
     dismissedEnemyTurn = true;
   } else {
     cancelBattleScheduler();
@@ -1175,13 +1164,6 @@ function closeEncounter() {
     viewY = mapY;
     updateHealth();
     drawMap();
-    encounterStatus.textContent = soloCharacter ?
-      "Recovered at the provisional starting view; HP and MP restored." :
-      "Recovered at the starting view; local HP restored.";
-  } else if (!dismissedEnemyTurn && (battlePhase === "active" || battlePhase === "fled")) {
-    encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
-  } else if (battlePhase === "victory") {
-    encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local.`;
   }
   battlePhase = "idle";
   saveSolo();
@@ -1219,14 +1201,10 @@ function beginEnemyBattle(health) {
   const image = document.querySelector("#monster-image");
   image.hidden = true;
   image.onload = () => { image.hidden = false; };
-  image.onerror = () => {
-    encounterStatus.textContent = `${enemyName} portrait unavailable; battle controls still work.`;
-  };
   image.src = "./game-assets/slime.jpg";
   battlePhase = "active";
   addBattleLog(`A ${enemyName} appeared!`);
   battleMessage.textContent = "Your turn. Attack or flee.";
-  encounterStatus.textContent = `${enemyName} battle in progress.`;
   if (playMode === "solo") {
     initializeBattleScheduler("player");
   }

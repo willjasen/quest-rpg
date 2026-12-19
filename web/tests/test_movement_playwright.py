@@ -189,7 +189,7 @@ class SoloMovementTests(unittest.TestCase):
             "**/game-assets/slime.jpg",
             lambda route: route.fulfill(status=404, body=""))
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#encounter-status")).to_contain_text(
             "portrait unavailable")
@@ -589,7 +589,7 @@ class SoloMovementTests(unittest.TestCase):
     def test_reload_restores_battle_rewards_and_partial_allocation(self):
         self.move_to_encounter_terrain()
         self.page.evaluate("soloCharacter.experience = 28; saveSolo()")
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         self.page.get_by_role("button", name="Attack").click()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
         before = self.page.locator("#monster-hp").inner_text()
@@ -670,7 +670,7 @@ class SoloMovementTests(unittest.TestCase):
 
     def test_reload_during_enemy_turn_resumes_it_once(self):
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         self.page.evaluate("document.querySelector('#attack').click(); location.reload()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
@@ -700,7 +700,6 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("98, 101", "safe terrain")
         self.assert_no_battle()
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
 
     def test_map_edges_reject_keyboard_and_button_without_encounters(self):
         for x, y, key, button in (
@@ -725,7 +724,6 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
 
         self.page.keyboard.press("ArrowRight")
         self.assert_position("98, 101", "safe terrain")
@@ -735,14 +733,13 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("99, 101", "encounter terrain")
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 1)
         self.assert_no_battle()
-        expect(self.page.locator("#find-encounter")).to_be_enabled()
 
         self.page.get_by_role("button", name="Move up").click()
         self.page.wait_for_timeout(400)
         self.assert_position("99, 101", "encounter terrain")
         self.assertEqual(self.page.evaluate("window.testRandomCalls"), 1)
         self.assert_no_battle()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
@@ -759,7 +756,7 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#stats")).to_contain_text(
             "STR 1 DEF 1 DEX 1 INT 1")
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#monster-name")).to_have_text("Slime")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 5 / 5")
@@ -771,7 +768,7 @@ class SoloMovementTests(unittest.TestCase):
     def test_solo_combat_rejects_extra_actions_and_cancels_pending_turn(self):
         self.page.evaluate("window.testRandomValue = 0.99")
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
 
         attack = self.page.get_by_role("button", name="Attack")
         attack.click()
@@ -782,8 +779,6 @@ class SoloMovementTests(unittest.TestCase):
 
         self.page.keyboard.press("Escape")
         expect(self.page.locator("#encounter")).not_to_be_visible()
-        expect(self.page.locator("#encounter-status")).to_contain_text(
-            "Pending enemy turn canceled")
         self.page.wait_for_timeout(650)
         expect(self.page.locator("#battle-log")).not_to_contain_text(
             "The Slime hits you")
@@ -793,7 +788,7 @@ class SoloMovementTests(unittest.TestCase):
             ("hp: 5,", "hp: 8,"),
             ("power: 1,", "power: 7,"))
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#monster-hp")).to_have_text("HP: 8 / 8")
         expect(self.page.locator("#battle-rules")).to_contain_text("Slime HP 8/power 7")
 
@@ -814,7 +809,7 @@ class SoloMovementTests(unittest.TestCase):
             ("const enemy = SUPPORTED_SOLO_ENEMIES.slime;",
              "const enemy = null;"))
         self.move_to_encounter_terrain()
-        self.page.get_by_role("button", name="Find encounter").click()
+        self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_have_text(
             "No supported enemy is available for this encounter.")
@@ -837,7 +832,6 @@ class SoloMovementTests(unittest.TestCase):
             "Browser return mapping unresolved; placeholder: 100, 101.")
         expect(self.page.locator("#location-transition")).to_have_text(
             "Transition open: movement and encounters are paused.")
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry)
 
@@ -883,7 +877,6 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.get_by_label("Quantity", exact=True)).to_be_disabled()
         self.page.keyboard.press("ArrowRight")
         expect(self.page.locator("#stats")).to_have_text(stats_before)
-        expect(self.page.locator("#find-encounter")).to_be_disabled()
 
         self.page.get_by_role("button", name="Return to map").click()
         self.assert_position("96, 101", "safe terrain")
@@ -939,7 +932,7 @@ class SoloMovementTests(unittest.TestCase):
             [0.99, 0.99, *event, *event, 0.99, 0.99, *event, *event])
 
         for encounter in range(2):
-            self.page.get_by_role("button", name="Find encounter").click()
+            self.page.evaluate("requestEncounter()")
             expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
             for attempt in range(2):
                 self.page.get_by_role("button", name="Flee").click()
