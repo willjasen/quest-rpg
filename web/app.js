@@ -26,6 +26,7 @@ let viewX = 0;
 let viewY = 0;
 let walking = null;
 let queuedDirection = null;
+let mapLoadError = "";
 const heldDirections = new Set();
 const tileSize = 32;
 const playerColumn = 8;
@@ -430,11 +431,6 @@ function drawMap() {
   const centerX = playerColumn * tileSize;
   const centerY = playerRow * tileSize;
   drawCharacter(context, centerX, centerY);
-  const terrain = playMode === "solo" ?
-    (soloEncounterTerrainReady() ? " - encounter terrain" : " - safe terrain") : "";
-  const message = `Exploring Llirrem: ${mapX}, ${mapY}${terrain}`;
-  const mapStatus = document.querySelector("#map-status");
-  if (mapStatus.textContent !== message) mapStatus.textContent = message;
 }
 
 function startStep(direction) {
@@ -529,7 +525,6 @@ async function loadSprites() {
 }
 
 async function loadMap() {
-  const message = document.querySelector("#map-status");
   try {
     const response = await fetch("./game-assets/llirrem.qmp");
     if (!response.ok) throw new Error("Map unavailable. Include game-assets in the static package, or start the gateway with --assets-dir.");
@@ -572,7 +567,7 @@ async function loadMap() {
     updateEncounterButton();
     return true;
   } catch (error) {
-    message.textContent = `Could not load Llirrem: ${error.message}`;
+    mapLoadError = `Could not load Llirrem: ${error.message}`;
     return false;
   }
 }
@@ -600,7 +595,7 @@ async function startSolo(saved = null) {
     status.textContent = "";
     playMode = null;
     form.querySelector("button").disabled = !!saved;
-    document.querySelector("#map-error-message").textContent = document.querySelector("#map-status").textContent;
+    document.querySelector("#map-error-message").textContent = mapLoadError;
     document.querySelector("#map-error").showModal();
     return;
   }
