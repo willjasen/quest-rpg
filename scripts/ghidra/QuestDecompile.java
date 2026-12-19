@@ -189,7 +189,8 @@ public class QuestDecompile extends GhidraScript {
             "battle_exit_restore", "alternate_allocation_erase",
             "battle_exit_choice_candidate", "world_position_update",
             "world_tile_triggers", "world_movement_probe",
-            "world_blocked_tile", "world_encounter_tile", "world_map_setup"
+            "world_blocked_tile", "world_encounter_tile", "world_map_setup",
+            "world_location_state_candidate", "world_location_exit"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -208,7 +209,8 @@ public class QuestDecompile extends GhidraScript {
             0x4cdd00L, 0x4cde60L, 0x4cdfc0L,
             0x4de880L, 0x4df4f0L, 0x467e70L, 0x478fa0L,
             0x4dc4c0L, 0x4e63b0L, 0x4cd180L,
-            0x4b6dc0L, 0x4b7480L, 0x4b6fb0L, 0x4cbec0L, 0x4cbf40L, 0x4b4270L
+            0x4b6dc0L, 0x4b7480L, 0x4b6fb0L, 0x4cbec0L, 0x4cbf40L, 0x4b4270L,
+            0x4c1740L, 0x4b31e0L
         };
         // These assembly-confirmed leaf routines have no analyzed function boundaries.
         for (long entry : new long[]{0x4cbec0L, 0x4cbf40L}) {
@@ -242,7 +244,8 @@ public class QuestDecompile extends GhidraScript {
                     0x4ef420L, 0x4ef830L, 0x4ef7bcL, 0x4ef840L,
                     0x4ef0b0L, 0x4ef124L, 0x4ef128L, 0x4ef430L, 0x4ef434L, 0x4ef854L,
                     0x4ef848L, 0x4ef31cL, 0x4ef31eL, 0x4ef320L, 0x4ef322L,
-                    0x4ef7b7L, 0x4ef0e8L, 0x4ef0fcL, 0x4ef25cL, 0x4ef264L, 0x4ef268L}) {
+                    0x4ef7b7L, 0x4ef0e8L, 0x4ef0fcL, 0x4ef25cL, 0x4ef264L, 0x4ef268L,
+                    0x415f74L, 0x41fa5cL, 0x42c384L, 0x41d864L, 0x41d8e4L}) {
                 for (Reference reference : getReferencesTo(toAddr(global))) {
                     Function caller = getFunctionContaining(reference.getFromAddress());
                     globals.printf("%x\t%s\t%s\t%s%n", global, reference.getFromAddress(),

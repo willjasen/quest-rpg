@@ -60,10 +60,29 @@ const soloEncounterTiles = new Set([
   351, 352, 353, 354, 365, 366, 377, 378, 11, 20, 21
 ]);
 const soloEncounterChance = 1 / 90;
+const soloLocationTiles = new Map([
+  [249, "mining"], [119, "armory"], [120, "armory"], [143, "armory"],
+  [329, "witch"], [330, "barracks"], [23, "unresolved"], [33, "unresolved"]
+]);
+const soloLocations = {
+  mining: { name: "Mining", automatic: true,
+    description: "The native client opens Mining here. Mining actions and resource inventory are not implemented yet." },
+  armory: { name: "Armory", automatic: true,
+    description: "The native client opens the Armory here. Trading, equipment and prices are not implemented yet." },
+  witch: { name: "Witch", automatic: true,
+    description: "The native client opens the Witch location here. Its service rules have not been recovered yet." },
+  barracks: { name: "Barracks", automatic: true,
+    description: "The native client opens the Barracks here. Training and its costs are not implemented yet." },
+  unresolved: { name: "Building entrance", automatic: false,
+    description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved." }
+};
 const enemyTurnDelay = 550;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
+const locationDialog = document.querySelector("#solo-location");
+const locationEntry = document.querySelector("#location-entry");
+const enterLocation = document.querySelector("#enter-location");
 
 function randomInteger(minimum, maximum) {
   return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
@@ -235,6 +254,7 @@ function animateStep(timestamp) {
     walking = null;
     spriteFrame = 1;
     drawMap();
+    if (currentSoloLocation()?.automatic && openSoloLocation()) return;
     if (battlePhase === "idle" && encounterAvailable && playerHealth &&
         encountersReady() &&
         (playMode === "solo" ? soloEncounterTerrainReady() :
@@ -253,7 +273,8 @@ function animateStep(timestamp) {
 }
 
 function requestStep(direction) {
-  if (!worldMap || document.querySelector("#world").hidden || battlePhase !== "idle") return;
+  if (!worldMap || document.querySelector("#world").hidden || battlePhase !== "idle" ||
+      locationDialog.open) return;
   if (walking) queuedDirection = direction;
   else startStep(direction);
 }
@@ -396,6 +417,7 @@ document.querySelector("#map-controls").addEventListener("click", (event) => {
 const arrowDirections = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 document.addEventListener("keydown", (event) => {
   if (!worldMap || document.querySelector("#world").hidden || battlePhase !== "idle" ||
+      locationDialog.open ||
       event.altKey || event.ctrlKey || event.metaKey ||
       (event.target instanceof Element &&
        (event.target.closest("input, textarea, select") || event.target.isContentEditable))) return;
@@ -522,10 +544,46 @@ function soloEncounterTerrainReady() {
   return soloEncounterTiles.has(tile) && !blockedTiles.has(tile);
 }
 
+function currentSoloLocation() {
+  if (playMode !== "solo" || !worldMap) return null;
+  const tile = worldMap.tiles[mapY * worldMap.width + mapX];
+  return soloLocations[soloLocationTiles.get(tile)] || null;
+}
+
+function openSoloLocation() {
+  const location = currentSoloLocation();
+  if (!location || walking || battlePhase !== "idle" || locationDialog.open ||
+      document.querySelector("#world").hidden) return false;
+  clearMovementInput();
+  document.querySelector("#location-name").textContent = location.name;
+  document.querySelector("#location-description").textContent = location.description;
+  document.querySelector("#location-position").textContent = `Llirrem entrance: ${mapX}, ${mapY}`;
+  locationDialog.showModal();
+  updateEncounterButton();
+  document.querySelector("#leave-location").focus();
+  return true;
+}
+
+enterLocation.addEventListener("click", openSoloLocation);
+document.querySelector("#leave-location").addEventListener("click", () => locationDialog.close());
+locationDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  locationDialog.close();
+});
+locationDialog.addEventListener("close", () => {
+  clearMovementInput();
+  updateEncounterButton();
+  canvas.focus();
+});
+
 function updateEncounterButton() {
   findEncounter.disabled = !worldMap || !!walking || !playerHealth || !encounterAvailable ||
-    battlePhase !== "idle" || !encountersReady() ||
+    battlePhase !== "idle" || locationDialog.open || !encountersReady() ||
     (playMode === "solo" && !soloEncounterTerrainReady());
+  const location = currentSoloLocation();
+  locationEntry.hidden = !location;
+  enterLocation.disabled = !!walking || battlePhase !== "idle" || locationDialog.open;
+  if (location) enterLocation.textContent = `Open ${location.name}`;
 }
 
 function showEncounterError(message) {
@@ -547,7 +605,8 @@ function showEncounterError(message) {
 
 function requestEncounter() {
   if (battlePhase !== "idle" || walking || !worldMap || !playerHealth || !encounterAvailable ||
-      !encountersReady() || (playMode === "solo" && !soloEncounterTerrainReady())) return;
+      locationDialog.open || !encountersReady() ||
+      (playMode === "solo" && !soloEncounterTerrainReady())) return;
   clearMovementInput();
   battlePhase = "requesting";
   monsterHealth = null;

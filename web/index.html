@@ -67,6 +67,11 @@
         <button type="button" data-direction="right" aria-label="Move right">→</button>
       </div>
       <p id="map-note" hidden>This starting view approximates the supplied town screenshot; the original spawn position is unknown. The sprite is generic, and movement is local and unsaved.</p>
+      <div id="location-entry" hidden>
+        <h3>Location entrance</h3>
+        <button id="enter-location" type="button">Open location</button>
+        <p>Recovered entrances open a location panel. Trading, training and other services are not implemented yet.</p>
+      </div>
       <div id="encounter-area">
         <h3>Local encounter</h3>
         <p>Solo battles start only on encounter-eligible terrain, not town grass or paving.
@@ -83,6 +88,13 @@
         </form>
       </div>
     </section>
+    <dialog id="solo-location" aria-labelledby="location-name">
+      <h2 id="location-name"></h2>
+      <p id="location-position"></p>
+      <p id="location-description"></p>
+      <p>No gold, stats or inventory are changed by this panel. It is not a recovered interior map.</p>
+      <button id="leave-location" type="button">Return to map</button>
+    </dialog>
     <dialog id="encounter" aria-labelledby="battle-title">
       <h2 id="battle-title">Slime battle</h2>
       <p id="battle-rules"></p>
