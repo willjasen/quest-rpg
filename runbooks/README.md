@@ -1,5 +1,6 @@
 # Runbooks
 
+- [F01 movement input gates](2026-12-19-f01-movement-input-gates.md) — Trace the trade-control visibility gate and repeated native key polling.
 - [F01 form activation and buffer sizing](2026-12-19-f01-form-activation.md) — Trace the form activation handler, runtime buffer assignments and serialized parent scale.
 - [F01 buffer properties and bounds](2026-12-19-f01-buffer-properties.md) — Identify probe Width/Height getters and corroborate serialized buffer bounds.
 - [F01 timer runtime references](2026-12-19-f01-timer-runtime.md) — Cross-check timer accessor and property slots against a native VB6 example and trace direct Quest timer references.
