@@ -1,5 +1,6 @@
 # Script tests
 
+- [Forum search](../../web/tests/test_forum_search.py) uses the Playwright environment below plus DocFind 0.5.1 on PATH. Run `.venv/bin/python -m unittest web.tests.test_forum_search` for search form navigation, WASM loading, reply links, topic numbers and empty results.
 - `test_quest_registration_server.py` covers Quest framing across TCP reads, version acceptance and rejection, race previews, starter fixture initialization, encounter selection validation, battle outcomes, attribute and skill persistence across database reopen and sign-in, duplicate nicknames, recognized no-response `lc` handling, authenticated chat dispatch, and a two-client loopback chat relay with a temporary SQLite database.
 
 Run from the project root with `python3 -m unittest discover -s scripts/tests`.
