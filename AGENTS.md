@@ -8,6 +8,7 @@ Keep indexes current when their subjects change: update [`scripts/README.md`](sc
 
 ## Research and implementation
 
+- For work on the game's web version, only focus on the solo version of the game. The original game's online server from the original developers is no longer active and hasn't been for a long time, so there is no definitive reference to use. If work requires the server, notate this in the issue, notify me, and stop working. Do not guess those mechanics.
 - Only one Quest app can run at a time; do not load more than one Quest app.
 - Treat conclusions from static strings, archived files, and observed client traffic as evidence with stated limits. Mark hypotheses and unresolved protocol details clearly; do not present them as established behavior.
 - Before Quest-behavior research or implementation that involves decompilation or claims native fidelity, consult the [Quest decompilation guide](docs/quest-decompilation-guide.md) and relevant current feature evidence. This does not require decompilation for unrelated documentation or UI work.

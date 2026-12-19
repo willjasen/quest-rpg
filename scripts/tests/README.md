@@ -1,5 +1,6 @@
 # Script tests
 
+- `test_extract_legacy_nsis.py` covers legacy NSIS 2.0b3 stored-block decoding, standard stored/fixed/dynamic raw-DEFLATE samples, and the exact Beta 4.4.1 `client.exe` installer payload hash. Run it with `python3 scripts/tests/test_extract_legacy_nsis.py` on the Intel MacBook Pro development host or any host with Python 3.10+.
 - [Forum search](../../web/tests/test_forum_search.py) uses the Playwright environment below plus DocFind 0.5.1 on PATH. Run `.venv/bin/python -m unittest web.tests.test_forum_search` for search form navigation, WASM loading, reply links, topic numbers and empty results.
 - [Gateway forum](../../web/tests/test_gateway_forum_playwright.py) uses the Playwright environment, web dependencies and DocFind on PATH. Run `.venv/bin/python -m unittest web.tests.test_gateway_forum_playwright` to verify the homepage opens `/forum/` in a new tab and that search and reply pages work through the same gateway.
   The test replaces the saved post data with an empty response, so its search assertion depends on DocFind and the WASM index.
