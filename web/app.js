@@ -102,6 +102,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
 const locationDialog = document.querySelector("#solo-location");
+const armoryPanel = document.querySelector("#armory");
+const armoryCategory = document.querySelector("#armory-category");
 const locationEntry = document.querySelector("#location-entry");
 const enterLocation = document.querySelector("#enter-location");
 let soloLocationTransition = "idle";
@@ -567,6 +569,14 @@ function currentSoloLocation() {
   return soloLocations[soloLocationTiles.get(tile)] || null;
 }
 
+function updateArmoryCategory() {
+  const category = armoryCategory.selectedOptions[0].textContent;
+  document.querySelector("#armory-stock-status").textContent =
+    `${category} stock is unavailable: no recovered solo catalog or prices.`;
+}
+
+armoryCategory.addEventListener("change", updateArmoryCategory);
+
 function openSoloLocation() {
   const location = currentSoloLocation();
   if (!location || walking || battlePhase !== "idle" || locationDialog.open ||
@@ -586,6 +596,11 @@ function openSoloLocation() {
     location.destinationKind === "unresolved"
       ? "Transition unavailable: destination unresolved."
       : "Transition open: movement and encounters are paused.";
+  armoryPanel.hidden = location !== soloLocations.armory;
+  if (!armoryPanel.hidden) {
+    armoryCategory.selectedIndex = 0;
+    updateArmoryCategory();
+  }
   locationDialog.showModal();
   soloLocationTransition = "open";
   updateEncounterButton();

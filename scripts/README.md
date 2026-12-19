@@ -29,6 +29,7 @@ Dispatch selectors:
 
 | Selector | Targets |
 | --- | --- |
+| `stock` | Native Armory entry and ten-category stock loader |
 | `core` | Six purchase, neighboring and travelbag/player-store functions; **excludes** the large dispatcher and main event |
 | `edges` | Receive caller, travelbag/backpack loaders and offer-name helper |
 | `sales` | Three weapon/armor/flask sale-quote initiators |

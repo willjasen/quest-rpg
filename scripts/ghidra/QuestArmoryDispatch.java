@@ -42,6 +42,10 @@ public class QuestArmoryDispatch extends GhidraScript {
         String[] names;
         long[] entries;
         switch (selector) {
+            case "stock":
+                names = new String[]{"armory_entry_4ac0f0", "store_stock_4ae6e0"};
+                entries = new long[]{0x4ac0f0L, 0x4ae6e0L};
+                break;
             case "core":
                 names = new String[]{"store_neighbor_4b15c0", "store_neighbor_4b1c90",
                     "store_neighbor_4b1f00", "travel_bag_setup_4c0ef0",

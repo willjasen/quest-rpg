@@ -37,6 +37,7 @@ def synthetic_map():
         (97, 100): 23,   # Entrance action with an unresolved destination.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
+        (96, 101): 119, # Recovered Armory entrance.
     }.items():
         offset = (y * width + x) * 3
         records[offset:offset + 3] = bytes((0, tile, 0))
@@ -324,6 +325,47 @@ class SoloMovementTests(unittest.TestCase):
         self.assert_position("99, 101", "encounter terrain")
         self.assertEqual(
             self.page.evaluate("window.testRandomCalls"), random_calls_before_entry + 1)
+
+    def test_armory_categories_keep_unrecovered_trading_unavailable(self):
+        stats_before = self.page.locator("#stats").inner_text()
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        self.page.get_by_role("button", name="Move left").click()
+        expect(self.page.locator("#solo-location")).to_be_visible()
+        expect(self.page.locator("#location-name")).to_have_text("Armory")
+        expect(self.page.locator("#armory")).to_be_visible()
+        category = self.page.get_by_label("Stock category")
+        self.assertEqual(category.locator("option").evaluate_all(
+            "(options) => options.map(option => option.value)"), [
+                "armor", "bows", "staves", "swordsaxes", "bluntweapons",
+                "claws", "daggers", "spears", "thrownweapons", "potions"])
+        for value, label in [("armor", "Armor"), ("potions", "Potions"),
+                             ("swordsaxes", "Swords and axes")]:
+            category.select_option(value)
+            expect(self.page.locator("#armory-stock-status")).to_have_text(
+                f"{label} stock is unavailable: no recovered solo catalog or prices.")
+            expect(self.page.get_by_role("button", name="Buy", exact=True)).to_be_disabled()
+            expect(self.page.get_by_role("button", name="Sell", exact=True)).to_be_disabled()
+        expect(self.page.get_by_label("Quantity", exact=True)).to_be_disabled()
+        self.page.keyboard.press("ArrowRight")
+        expect(self.page.locator("#stats")).to_have_text(stats_before)
+        expect(self.page.locator("#find-encounter")).to_be_disabled()
+
+        self.page.get_by_role("button", name="Return to map").click()
+        self.assert_position("96, 101", "safe terrain")
+        self.page.get_by_role("button", name="Open Armory").click()
+        expect(category).to_have_value("armor")
+        self.page.keyboard.press("Escape")
+        self.assert_position("96, 101", "safe terrain")
+        for position, terrain in [("97, 101", "safe terrain"),
+                                  ("98, 101", "safe terrain"),
+                                  ("99, 101", "encounter terrain")]:
+            self.page.get_by_role("button", name="Move right").click()
+            self.assert_position(position, terrain)
+        self.page.get_by_role("button", name="Move right").click()
+        expect(self.page.locator("#location-name")).to_have_text("Mining")
+        expect(self.page.locator("#armory")).to_be_hidden()
+        expect(self.page.locator("#stats")).to_have_text(stats_before)
 
     def test_unresolved_entrance_requires_manual_action_and_escape_returns(self):
         self.page.get_by_role("button", name="Move left").click()

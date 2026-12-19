@@ -1,6 +1,6 @@
 # F07: Armory stock, buying and selling
 
-**Status:** Browser panel only; native purchase request is partly recovered, but trading remains unsupported pending stock and transaction recovery. [Roadmap](../README.md).
+**Status:** Decompilation-backed category panel implemented; purchases and sales remain unsupported pending stock and transaction recovery. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
@@ -11,6 +11,8 @@ A bounded [transaction decompilation](../../runbooks/2026-12-19-f07-armory-decom
 Follow-up dispatch recovery maps incoming `store`, `30` and `103` to the stock/item parsers and identifies general wallet/backpack replacement. Weapon/armor/flask sale initiators send bare `31`, `36` or `37` after a quote prompt, rejecting literal `0` item names and names containing `Rare`. Incoming offers supply the displayed amount and send `31:1`, `36:1` or `37:1` on a second Yes. Neither stage credits gold or removes gear. Price calculation, quote correlation, location restrictions and transaction outcomes remain unresolved. `110`'s `Purchase Complete!` message is not correlated to Armory purchases and must not be treated as their acknowledgement.
 
 [Pricing boundary recovery](../../runbooks/2026-12-19-armory-pricing-boundary.md) identifies a received item `Cost` used for client-side purchase checking and a received sale offer used for the second sale confirmation. The authoritative store/quote source, settlement and exact numeric edge behavior remain unavailable. Unknown prices, classes and invalid amounts stay non-actionable; no guessed sell fraction is supported.
+
+The [resumed native pass](../../runbooks/2026-12-19-f07-native-armory-panel.md) directly decompiled Armory entry and the stock loader with the preserved bounded exporter. The browser now displays their ten category keys, reports unavailable solo stock/prices, and keeps quantity/buy/sell disabled. No inventory or gold mutations occur. This implements the recovered category subset, not native UI layout or completed trading.
 
 ## Objective and scope
 
