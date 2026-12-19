@@ -66,13 +66,13 @@ const soloLocationTiles = new Map([
 ]);
 const soloLocations = {
   mining: { name: "Mining", automatic: true,
-    description: "The native client opens Mining here. Mining actions and resource inventory are not implemented yet." },
+    description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet." },
   armory: { name: "Armory", automatic: true,
     description: "The native client opens the Armory here. Trading, equipment and prices are not implemented yet." },
   witch: { name: "Witch", automatic: true,
-    description: "The native client opens the Witch location here. Its service rules have not been recovered yet." },
+    description: "The Witch offers appearance changes, not a recovered spell shop. Appearance eligibility, selection and confirmation are not implemented in solo play yet." },
   barracks: { name: "Barracks", automatic: true,
-    description: "The native client opens the Barracks here. Training and its costs are not implemented yet." },
+    description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet." },
   unresolved: { name: "Building entrance", automatic: false,
     description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved." }
 };

@@ -26,6 +26,94 @@ import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 
 public class QuestDecompile extends GhidraScript {
+    private void writeMainMethodSlots(Path output) throws Exception {
+        long info = 0x40b20cL;
+        long object = Integer.toUnsignedLong(currentProgram.getMemory().getInt(toAddr(info + 0x18)));
+        int count = currentProgram.getMemory().getInt(toAddr(object + 0x1c));
+        long names = Integer.toUnsignedLong(currentProgram.getMemory().getInt(toAddr(object + 0x20)));
+        long descriptor = Integer.toUnsignedLong(currentProgram.getMemory().getInt(toAddr(info + 0x0c)));
+        long prototypes = Integer.toUnsignedLong(
+            currentProgram.getMemory().getInt(toAddr(descriptor + 0x18)));
+        if (prototypes != 0x4491a8L) {
+            throw new IllegalStateException("Expected public prototype table was not identified.");
+        }
+        if (count != 212 || names != 0x4142ecL) {
+            throw new IllegalStateException("Expected frmMain metadata was not identified.");
+        }
+        int privateBase = 0;
+        for (int i = 0; i < count; i++) {
+            if (currentProgram.getMemory().getInt(toAddr(names + i * 4L)) == 0) continue;
+            long prototype = Integer.toUnsignedLong(
+                currentProgram.getMemory().getInt(toAddr(prototypes + i * 4L)));
+            if (prototype != 0) {
+                int slot = Short.toUnsignedInt(
+                    currentProgram.getMemory().getShort(toAddr(prototype + 2))) & ~1;
+                privateBase = Math.max(privateBase, slot + 4);
+            }
+        }
+        if (privateBase != 0x7e8) {
+            throw new IllegalStateException("Unexpected private-method vtable base.");
+        }
+        int[] anchorSlots = {0x934, 0x938, 0xa60, 0xa64};
+        long[] anchorTargets = {0x4b6fb0L, 0x4b7480L, 0x4cbec0L, 0x4cbf40L};
+        boolean[] anchors = new boolean[anchorSlots.length];
+        int privateIndex = 0;
+        try (PrintWriter slots = new PrintWriter(
+                Files.newBufferedWriter(output.resolve("main_method_slots.tsv"), StandardCharsets.UTF_8))) {
+            slots.println("procedure_index\tvisibility\tname\tvtable_offset\tthunk\tnative_entry");
+            for (int i = 0; i < count; i++) {
+                long nameAddress = Integer.toUnsignedLong(
+                    currentProgram.getMemory().getInt(toAddr(names + i * 4L)));
+                boolean publicMethod = nameAddress != 0;
+                StringBuilder name = new StringBuilder();
+                if (publicMethod) {
+                    for (int j = 0; j < 128; j++) {
+                        int character = Byte.toUnsignedInt(
+                            currentProgram.getMemory().getByte(toAddr(nameAddress + j)));
+                        if (character == 0) break;
+                        if (character < 32 || character > 126 || j == 127) {
+                            throw new IllegalStateException("Invalid public method name.");
+                        }
+                        name.append((char)character);
+                    }
+                }
+                int slot;
+                if (publicMethod) {
+                    long prototype = Integer.toUnsignedLong(
+                        currentProgram.getMemory().getInt(toAddr(prototypes + i * 4L)));
+                    if (prototype == 0) throw new IllegalStateException("Missing public prototype.");
+                    slot = Short.toUnsignedInt(
+                        currentProgram.getMemory().getShort(toAddr(prototype + 2))) & ~1;
+                } else {
+                    slot = privateBase + privateIndex++ * 4;
+                }
+                long thunk = 0x41311aL + i * 13L;
+                // The first procedure does not fit the remaining fixed-stride thunks.
+                if (i == 0) {
+                    slots.printf("%d\tpublic\t%s\t%x\t\tunresolved_first_stub%n", i, name, slot);
+                    continue;
+                }
+                if (currentProgram.getMemory().getInt(toAddr(thunk)) != 0x04246c81 ||
+                        currentProgram.getMemory().getByte(toAddr(thunk + 8)) != (byte)0xe9) {
+                    throw new IllegalStateException("Unexpected native method thunk.");
+                }
+                long target = thunk + 13 + currentProgram.getMemory().getInt(toAddr(thunk + 9));
+                for (int j = 0; j < anchorSlots.length; j++) {
+                    if (slot == anchorSlots[j]) {
+                        if (target != anchorTargets[j]) {
+                            throw new IllegalStateException("World-method slot cross-check failed.");
+                        }
+                        anchors[j] = true;
+                    }
+                }
+                slots.printf("%d\t%s\t%s\t%x\t%x\t%x%n",
+                    i, publicMethod ? "public" : "private", name, slot, thunk, target);
+            }
+        }
+        for (boolean anchor : anchors) {
+            if (!anchor) throw new IllegalStateException("Missing world-method slot anchor.");
+        }
+    }
     private void annotateSharedReturn(long entry, long push, long sharedReturn,
             long continuation, long end) throws Exception {
         Function function = getFunctionAt(toAddr(entry));
@@ -167,6 +255,7 @@ public class QuestDecompile extends GhidraScript {
             throw new IllegalArgumentException("Output directory already exists; refusing to overwrite.");
         }
         Files.createDirectories(output);
+        writeMainMethodSlots(output);
         annotateNumericHelpers();
         String[] labels = {
             "encounter_request", "encounter_reply", "battle_render",
@@ -190,7 +279,10 @@ public class QuestDecompile extends GhidraScript {
             "battle_exit_choice_candidate", "world_position_update",
             "world_tile_triggers", "world_movement_probe",
             "world_blocked_tile", "world_encounter_tile", "world_map_setup",
-            "world_location_state_candidate", "world_location_exit"
+            "world_location_state_candidate", "world_location_exit",
+            "armory_service", "mining_service", "witch_service", "clan_log_service",
+            "mining_entry", "mining_panel", "witch_change_success",
+            "witch_available_sprites", "store_stock", "witch_exit", "witch_change_request"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -210,16 +302,24 @@ public class QuestDecompile extends GhidraScript {
             0x4de880L, 0x4df4f0L, 0x467e70L, 0x478fa0L,
             0x4dc4c0L, 0x4e63b0L, 0x4cd180L,
             0x4b6dc0L, 0x4b7480L, 0x4b6fb0L, 0x4cbec0L, 0x4cbf40L, 0x4b4270L,
-            0x4c1740L, 0x4b31e0L
+            0x4c1740L, 0x4b31e0L,
+            0x4ac0f0L, 0x4ac560L, 0x4ac570L, 0x4ae2a0L,
+            0x4e5110L, 0x49b2c0L, 0x4ad890L, 0x4adae0L, 0x4ae6e0L, 0x4ad660L,
+            0x49b920L
         };
-        // These assembly-confirmed leaf routines have no analyzed function boundaries.
-        for (long entry : new long[]{0x4cbec0L, 0x4cbf40L}) {
+        // These assembly-confirmed compact routines have no analyzed function boundaries.
+        for (long entry : new long[]{0x4cbec0L, 0x4cbf40L, 0x4ac560L}) {
+            if (entry == 0x4ac560L &&
+                    (currentProgram.getMemory().getByte(toAddr(entry)) != (byte)0xe8 ||
+                    entry + 5 + currentProgram.getMemory().getInt(toAddr(entry + 1)) != 0x4e5110L)) {
+                throw new IllegalStateException("Expected mining-module call was not identified.");
+            }
             if (getFunctionAt(toAddr(entry)) == null) {
                 if (getInstructionAt(toAddr(entry)) == null && !disassemble(toAddr(entry))) {
-                    throw new IllegalStateException("Could not disassemble tile predicate " + entry);
+                    throw new IllegalStateException("Could not disassemble native entry " + entry);
                 }
                 if (createFunction(toAddr(entry), null) == null) {
-                    throw new IllegalStateException("Could not define tile predicate " + entry);
+                    throw new IllegalStateException("Could not define native entry " + entry);
                 }
             }
         }
@@ -245,7 +345,8 @@ public class QuestDecompile extends GhidraScript {
                     0x4ef0b0L, 0x4ef124L, 0x4ef128L, 0x4ef430L, 0x4ef434L, 0x4ef854L,
                     0x4ef848L, 0x4ef31cL, 0x4ef31eL, 0x4ef320L, 0x4ef322L,
                     0x4ef7b7L, 0x4ef0e8L, 0x4ef0fcL, 0x4ef25cL, 0x4ef264L, 0x4ef268L,
-                    0x415f74L, 0x41fa5cL, 0x42c384L, 0x41d864L, 0x41d8e4L}) {
+                    0x415f74L, 0x41fa5cL, 0x42c384L, 0x41d864L, 0x41d8e4L,
+                    0x42ba78L, 0x41e3c0L, 0x42a3f0L, 0x4ef870L, 0x4ef6f6L}) {
                 for (Reference reference : getReferencesTo(toAddr(global))) {
                     Function caller = getFunctionContaining(reference.getFromAddress());
                     globals.printf("%x\t%s\t%s\t%s%n", global, reference.getFromAddress(),
