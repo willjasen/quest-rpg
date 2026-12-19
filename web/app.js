@@ -1256,10 +1256,6 @@ function restoreBattle(battle) {
   if (battlePhase === "enemy-turn") startEnemyTurn();
 }
 
-document.querySelector("#save-now").addEventListener("click", () => {
-  saveSolo();
-});
-
 document.querySelector("#load-save").addEventListener("click", () => {
   const saved = readSoloSave();
   if (!saved) {
