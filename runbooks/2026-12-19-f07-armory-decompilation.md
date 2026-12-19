@@ -27,10 +27,26 @@ Ten follow-up decompilations completed. Dispatcher `0x46C3C0` and main event `0x
 
 No purchase-specific acknowledgement/rejection/rollback, authoritative stock source or fixed catalog was established. The recovered sale prompts are not a complete sale transaction. These scope-limited negative results do not prove missing code is absent. See the [earlier service findings](2026-12-19-building-services-recovery.md) for entry and loader context.
 
+## Sale-quote initiation pass
+
+Exact literal references identified three complete 608-byte initiators, which decompiled successfully without retrying the large dispatcher. Private reports are under the source session's `files/quest-decompilation/armory-sale-literals`, `armory-sale-handlers` and `armory-sale-ui`.
+
+| Item | Initiator | Main-form private slot | Item-name global | Request | Send call |
+| --- | --- | --- | --- | --- | --- |
+| Weapon | `0x498510` | `0x8B0` | `0x4EF484` | `31` | `0x498759` |
+| Armor | `0x497FB0` | `0x8A8` | `0x4EF43C` | `36` | `0x4981F9` |
+| Flask | `0x498260` | `0x8AC` | `0x4EF460` | `37` | `0x4984A9` |
+
+Each compares its item-name global to literal `0`, rejecting the no-item case; rejects names containing literal `Rare`; then prompts `Request Quote?` and proceeds only on Yes. The exact InStr case-sensitivity convention is unresolved. After Yes it disables the associated control (getters `0x64C`, `0x648`, `0x644` respectively) and sends the bare command through `0x478FA0`. No item name, ID, quantity or price is appended. Declining returns before disabling or sending. None of these complete handlers credits the wallet or removes an item.
+
+The separately recovered incoming `31`/`36`/`37` branches supply the displayed offer amount and require another Yes before acceptance. This is evidence consistent with quote/accept stages, not proof of quote identity, lifetime, server pricing or exactly-once completion. Prompts refer to the store owner, but the initiators do not check the location global or compare to `Armory`; UI/server location restrictions remain unresolved.
+
+The additional complete `0x4863E0` decompilation establishes only a five-record backpack picture renderer. It reads record names/types, blanks empty/`0` records, and updates a picture-control collection. Known callers include travelbag/backpack loading, Travel_Bag_Setup and UpdateScreenStats. It neither inserts items, mutates the wallet nor re-enables quote controls.
+
 ## Implementation boundary
 
 Keep the browser Armory informational and trading unsupported until a provenance-backed stock/price source and the remaining transaction semantics are recovered, or the user explicitly approves an offline adaptation. Do not infer sale proceeds, server success from UI helpers, or exactly-once behavior from the outbound purchase request.
 
 ## Final state and remaining work
 
-The native client's purchase request, inbound stock/detail dispatch, general state replacement and three sale-acceptance packets are better understood, but Issue #26 is not implemented. Remaining priority is tracing the initiating `31`/`36`/`37` sale actions and establishing which server updates actually follow `18`/`19`/`20`. Authoritative stock/prices, inventory-field meanings, complete sale outcomes, quantity/capacity policies, rollback and numeric edge cases remain unresolved. No client or repository source was modified during the reported decompilation passes.
+The native client's purchase request, inbound stock/detail dispatch, general state replacement, sale-quote initiation and sale-acceptance packets are better understood, but Issue #26 is not implemented. Remaining priority is locating a provenance-backed catalog and establishing purchase/sale completion or control re-enabling. Authoritative prices, inventory-field meanings, complete sale outcomes, quantity/capacity policies, rollback and numeric edge cases remain unresolved. No client or repository source was modified during the reported decompilation passes.

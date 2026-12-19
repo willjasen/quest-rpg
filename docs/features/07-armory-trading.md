@@ -8,7 +8,7 @@
 
 A bounded [transaction decompilation](../../runbooks/2026-12-19-f07-armory-decompilation.md) identifies ten stock categories, the item-detail `Cost` field, and a purchase request shaped as `<type>:<category>:<item-name>:<quantity>`. The client checks capacity and funds, prompts for confirmation, then debits its wallet before sending. This is optimistic local behavior; it does not establish server acceptance, rollback or exactly-once handling. A fixed catalog, authoritative stock quantities and sale flow remain unrecovered.
 
-Follow-up dispatch recovery maps incoming `store`, `30` and `103` to the stock/item parsers and identifies general wallet/backpack replacement. Incoming weapon/armor/flask sale offers prompt for confirmation and send `31:1`, `36:1` or `37:1` on Yes, but do not themselves credit gold or remove gear. Sale initiation, price calculation and transaction outcomes remain unresolved. `110`'s `Purchase Complete!` message is not correlated to Armory purchases and must not be treated as their acknowledgement.
+Follow-up dispatch recovery maps incoming `store`, `30` and `103` to the stock/item parsers and identifies general wallet/backpack replacement. Weapon/armor/flask sale initiators send bare `31`, `36` or `37` after a quote prompt, rejecting literal `0` item names and names containing `Rare`. Incoming offers supply the displayed amount and send `31:1`, `36:1` or `37:1` on a second Yes. Neither stage credits gold or removes gear. Price calculation, quote correlation, location restrictions and transaction outcomes remain unresolved. `110`'s `Purchase Complete!` message is not correlated to Armory purchases and must not be treated as their acknowledgement.
 
 ## Objective and scope
 
@@ -21,7 +21,7 @@ Make the Armory usable in solo through documented local stock and transaction ru
 
 ## Implementation plan
 
-1. Trace sale initiation and correlate purchase/sale requests with state replacement and outcomes. Purchase requests, incoming stock/detail dispatch and sale-offer acceptance packets are recovered; full sale and authoritative completion are not.
+1. Correlate purchase/sale requests with state replacement, control re-enabling and outcomes. Purchase requests, incoming stock/detail dispatch, sale initiation and acceptance packets are recovered; full sale and authoritative completion are not.
 2. Establish the stock source and transaction schema with provenance; do not treat display text or optimistic client wallet changes as authoritative server results.
 3. Implement stock/category, quantity, affordability and inventory controls only for supported data. Validate the complete operation and server outcome before reporting a committed transaction.
 4. Surface rejection/rollback behavior and expose persistence hooks to F16 once transaction semantics are established. Keep connected authoritative transactions separate through F19.
