@@ -1,14 +1,21 @@
 import ghidra.app.script.GhidraScript;
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
+import ghidra.program.model.address.AddressSet;
+import ghidra.program.model.listing.FlowOverride;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.FunctionIterator;
+import ghidra.program.model.listing.Instruction;
 import ghidra.program.model.listing.ParameterImpl;
+import ghidra.program.model.listing.ReturnParameterImpl;
+import ghidra.program.model.data.DataType;
 import ghidra.program.model.data.FloatDataType;
+import ghidra.program.model.data.Float10DataType;
 import ghidra.program.model.data.IntegerDataType;
 import ghidra.program.model.data.PointerDataType;
 import ghidra.program.model.data.ShortDataType;
 import ghidra.program.model.symbol.Reference;
+import ghidra.program.model.symbol.RefType;
 import ghidra.program.model.symbol.SourceType;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -16,6 +23,40 @@ import java.nio.charset.StandardCharsets;
 import java.io.PrintWriter;
 
 public class QuestDecompile extends GhidraScript {
+    private void annotateSharedReturn(long entry, long push, long sharedReturn,
+            long continuation, long end) throws Exception {
+        Function function = getFunctionAt(toAddr(entry));
+        Instruction instruction = getInstructionAt(toAddr(sharedReturn));
+        if (function == null || instruction == null ||
+                !"RET".equalsIgnoreCase(instruction.getMnemonicString()) ||
+                currentProgram.getMemory().getByte(toAddr(push)) != (byte)0x68 ||
+                Integer.toUnsignedLong(currentProgram.getMemory().getInt(toAddr(push + 1))) != continuation) {
+            throw new IllegalStateException("Expected numeric continuation was not identified.");
+        }
+        instruction.setFlowOverride(FlowOverride.BRANCH);
+        currentProgram.getReferenceManager().addMemoryReference(instruction.getAddress(),
+            toAddr(continuation), RefType.UNCONDITIONAL_JUMP, SourceType.USER_DEFINED, -1);
+        if (getInstructionAt(toAddr(continuation)) == null && !disassemble(toAddr(continuation))) {
+            throw new IllegalStateException("Numeric return epilogue could not be disassembled.");
+        }
+        AddressSet body = new AddressSet(function.getBody());
+        body.addRange(toAddr(continuation), toAddr(end));
+        function.setBody(body);
+    }
+
+    private void annotateX87Conversion(Function function) throws Exception {
+        String name = function.getName();
+        DataType result = name.equals("__vbaFPInt") ? Float10DataType.dataType :
+            name.equals("__vbaFpI4") ? IntegerDataType.dataType : ShortDataType.dataType;
+        String register = name.equals("__vbaFPInt") ? "ST0" :
+            name.equals("__vbaFpI4") ? "EAX" : "AX";
+        function.updateFunction("__cdecl",
+            new ReturnParameterImpl(result, currentProgram.getRegister(register), currentProgram),
+            Function.FunctionUpdateType.CUSTOM_STORAGE, true, SourceType.USER_DEFINED,
+            new ParameterImpl("number", Float10DataType.dataType,
+                currentProgram.getRegister("ST0"), currentProgram));
+    }
+
     private void annotateNumericHelpers() throws Exception {
         Function random = getFunctionAt(toAddr(0x4612f0L));
         if (random == null) {
@@ -39,6 +80,7 @@ public class QuestDecompile extends GhidraScript {
             new ParameterImpl("player_level_override", new PointerDataType(ShortDataType.dataType), currentProgram));
         FunctionIterator imports = currentProgram.getFunctionManager().getExternalFunctions();
         boolean randomImportFound = false;
+        int conversionsFound = 0;
         while (imports.hasNext()) {
             Function imported = imports.next();
             if (imported.getName().equals("Ordinal_593")) {
@@ -48,11 +90,18 @@ public class QuestDecompile extends GhidraScript {
                 imported.replaceParameters(Function.FunctionUpdateType.DYNAMIC_STORAGE_ALL_PARAMS,
                     true, SourceType.USER_DEFINED,
                     new ParameterImpl("number", new PointerDataType(), currentProgram));
+            } else if (imported.getName().equals("__vbaFPInt") ||
+                    imported.getName().equals("__vbaFpI4") ||
+                    imported.getName().equals("__vbaR8IntI2")) {
+                annotateX87Conversion(imported);
+                conversionsFound++;
             }
         }
-        if (!randomImportFound) {
-            throw new IllegalStateException("Expected VB random import Ordinal_593 was not identified.");
+        if (!randomImportFound || conversionsFound != 3) {
+            throw new IllegalStateException("Expected VB random and x87 conversion imports were not identified.");
         }
+        annotateSharedReturn(0x4612f0L, 0x461362L, 0x461373L, 0x461374L, 0x461389L);
+        annotateSharedReturn(0x4805d0L, 0x48074cL, 0x480767L, 0x480768L, 0x48077dL);
     }
 
     public void run() throws Exception {
@@ -77,7 +126,10 @@ public class QuestDecompile extends GhidraScript {
             "turn_dispatch", "gauge_setup", "attack_action_candidate",
             "battle_action_candidate_a", "battle_action_candidate_b", "character_record",
             "battle_control_setup", "ranged_attack_candidate", "enable_battle_actions",
-            "melee_attack_candidate", "skill_multiplier_candidate"
+            "melee_attack_candidate", "skill_multiplier_candidate",
+            "equipment_attack_aggregate", "equipment_defense_aggregate",
+            "intelligence_ratio_candidate", "skill_progress_candidate",
+            "skill_names", "skill_threshold", "skill_increase_candidate"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -87,7 +139,9 @@ public class QuestDecompile extends GhidraScript {
             0x4d8570L, 0x4d8250L, 0x4d9e20L,
             0x4db9c0L, 0x4dbda0L, 0x483bb0L,
             0x4de4c0L, 0x4db100L, 0x4d87a0L,
-            0x4daa40L, 0x4dd8d0L
+            0x4daa40L, 0x4dd8d0L,
+            0x480380L, 0x480360L, 0x4803c0L, 0x487080L,
+            0x486ec0L, 0x487050L, 0x487bb0L
         };
         DecompInterface decompiler = new DecompInterface();
         decompiler.toggleCCode(true);
@@ -126,8 +180,8 @@ public class QuestDecompile extends GhidraScript {
         } finally {
             decompiler.dispose();
         }
-        println("Numeric signatures are assembly-backed annotations, not recovered symbols.");
-        println("VB6 shared-return epilogues may still yield incorrect pseudocode; verify against assembly.");
+        println("Numeric signatures and two shared-return flows are assembly-backed analysis annotations.");
+        println("Other VB6 return paths and arithmetic remain unreliable; verify against assembly.");
         println("Quest candidate decompilation saved locally to " + output);
     }
 }
