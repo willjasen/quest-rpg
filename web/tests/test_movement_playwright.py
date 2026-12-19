@@ -118,7 +118,8 @@ class SoloMovementTests(unittest.TestCase):
         link = self.page.get_by_role("link", name="Forum Archive", exact=True)
         expect(link).to_be_visible()
         expect(link).to_have_attribute(
-            "href", "https://web.archive.org/web/20150602001907/http://www.questrpg.org/forum/")
+            "href", "/forum/")
+        expect(link).to_have_attribute("target", "_blank")
 
     def test_homepage_is_solo_only(self):
         self.page.reload()

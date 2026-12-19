@@ -24,7 +24,7 @@ Solo entrances now open named panels for the recovered Armory, Barracks, Witch a
 
 ## Contents
 
-- [Browse saved forum topics](http://127.0.0.1:8080/topics) — search post text, titles and topic numbers with the [local DocFind preview](runbooks/2026-12-19-forum-docfind.md). Local styling hides absent archive images and follows the system's light or dark appearance, with a saved theme choice. Board links marked [missing] lack a matching local page.
+- [Browse saved forum topics](http://127.0.0.1:8080/forum/topics) — search post text, titles and topic numbers through the web gateway with [local DocFind](runbooks/2026-12-19-forum-docfind.md). Local styling hides absent archive images and follows the system's light or dark appearance, with a saved theme choice. Board links marked [missing] lack a matching local page.
 - [`docs/README.md`](docs/README.md) — remaining-feature roadmap with 19 issue-linked implementation plans, dependencies, recovery gates and acceptance criteria.
 - [Forum mechanics research](research/forum-mechanics.md) — archived gameplay evidence by version and design guidance for an original RPG.
 - [Quest Beta 4.4.1 full installer](archive/quest/quest-beta-4.4.1-full-installer.exe) — original NSIS 2.0b3 package, 3,407,566 bytes, from the [March 15, 2007 Internet Archive capture](https://web.archive.org/web/20070315194123id_/http://questrpg.org/download/questfullrt.exe). SHA-256: `423f7e3875b9777244c7c69bce54a82b7b6fe866dc31a4cd059b548c78d92a6c`.
@@ -53,11 +53,20 @@ The package passes its NSIS CRC check, but the extractor cannot currently decode
 
 ### Browser prototype
 
-The Wayback snapshot described below also uses port 8080. If it is running, choose another port (for example 8083) for the static host or pass `--port 8083` to the gateway; do not start two services on the same address.
+The web gateway can serve the saved forum at `/forum/` from the same port. Pass `--forum-dir PATH` with the local `wayback-downloads` directory; DocFind must be on PATH for forum search. No separate forum server is needed. The static solo package does not currently include the local archive.
 
 #### Solo play
 
-The homepage links to the [June 2, 2015 Forum Archive](https://web.archive.org/web/20150602001907/http://www.questrpg.org/forum/).
+The homepage opens `/forum/` in a new tab. Start the gateway with `--forum-dir` to make that route available.
+
+To serve the solo web app and saved forum on one loopback port, run:
+
+```sh
+.venv/bin/python scripts/quest_web_gateway.py --assets-dir "/path/to/installed/Quest" \
+  --forum-dir "/path/to/wayback-downloads"
+```
+
+This uses the installed game assets and local captured forum files. The browser remains solo-only.
 
 Package the web app once using the installed Quest assets. Build dependencies are in `requirements-web.txt`; Python and those packages are not needed by players using the resulting website.
 
@@ -102,7 +111,7 @@ docker run --rm -v "$PWD/wayback-downloads:/downloads" --entrypoint curl docker.
 
 The previous conversation suggests also researching `quest.dfxwebs.com` because older captures may exist there. See the [Wayback downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for details. The downloader image is pinned by digest for repeatable pulls.
 
-The latest usable forum HTML crawl is June 2, 2015. Its 11 pages and indexed thread captures are under `wayback-downloads/latest/www.questrpg.org/forum/`; the thread pass saved 865 pages, skipped 10 existing pages, and recorded 45 failures. Later captures through August 2024 are theme assets. The local snapshot is served at [http://127.0.0.1:8080/](http://127.0.0.1:8080/) while its loopback-only Python server is running. That server rewrites original-domain forum links to local routes and maps older path-style board links to the available query-style captures. A partial set of earlier pages is kept separately under `wayback-downloads/earlier-2006-2015-partial/`. CDX inventories, manifests, errors, and downloaded content are local under `wayback-downloads/` and ignored by Git. See the [thread capture runbook](runbooks/2026-12-19-capture-wayback-forum-threads.md), [local serving and link runbook](runbooks/2026-12-19-serve-wayback-forum-locally.md), and [downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for scope and limitations.
+The latest usable forum HTML crawl is June 2, 2015. Its 11 pages and indexed thread captures are under `wayback-downloads/latest/www.questrpg.org/forum/`; the thread pass saved 865 pages, skipped 10 existing pages, and recorded 45 failures. Later captures through August 2024 are theme assets. With `--forum-dir`, the web gateway serves the local snapshot at [http://127.0.0.1:8080/forum/](http://127.0.0.1:8080/forum/) and searches at `/forum/topics`. The renderer rewrites original-domain forum links to local routes and maps older path-style board links to available query-style captures. A partial set of earlier pages is kept separately under `wayback-downloads/earlier-2006-2015-partial/`. CDX inventories, manifests, errors, and downloaded content are local under `wayback-downloads/` and ignored by Git. See the [gateway runbook](runbooks/2026-12-19-forum-on-web-gateway.md), [thread capture runbook](runbooks/2026-12-19-capture-wayback-forum-threads.md), and [downloader setup runbook](runbooks/2026-12-19-wayback-machine-downloader-docker.md) for scope and limitations.
 
 The container runs as an unprivileged user. For local password setup, first create a character through the client, then run:
 
