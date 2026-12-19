@@ -196,6 +196,29 @@ class SoloMovementTests(unittest.TestCase):
         section_center = bounds["x"] + bounds["width"] / 2
         self.assertAlmostEqual(section_center, viewport["width"] / 2, delta=1)
 
+    def test_homepage_header_aligns_with_solo_section(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        for width in (1280, 375):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                header = self.page.locator("main > header").bounding_box()
+                panel = self.page.locator("#play-modes").bounding_box()
+                self.assertIsNotNone(header)
+                self.assertIsNotNone(panel)
+                self.assertAlmostEqual(header["x"], panel["x"], delta=1)
+                self.assertAlmostEqual(header["width"], panel["width"], delta=1)
+
+        self.page.set_viewport_size({"width": 1280, "height": 900})
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        header = self.page.locator("main > header").bounding_box()
+        world = self.page.locator("#world").bounding_box()
+        self.assertIsNotNone(header)
+        self.assertIsNotNone(world)
+        self.assertAlmostEqual(header["x"], world["x"], delta=1)
+        self.assertAlmostEqual(header["width"], world["width"], delta=1)
+
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
 

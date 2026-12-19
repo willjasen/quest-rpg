@@ -29,3 +29,6 @@ the fetched base was `0972c67`.
   gateway-forum and static-forum Playwright tests then passed.
 - A fourth merge incorporated the subsequent horizontal-centering fix at
   `cb2d35f`; all 24 browser tests passed again.
+- A fifth merge incorporated header alignment at `bc2cc43`; its landing-page
+  test likewise starts without an autosave before measuring and starting play.
+  All 25 browser tests passed.
