@@ -1,6 +1,8 @@
 # Runbooks
 
 - [Issue #108 backpack identity and capacity recovery](2026-12-19-issue-108-backpack-recovery.md) — Record the exact-hash bounded RetDec pass, five-record loader boundary and unresolved identity, quantity, stacking and capacity evidence.
+- [Distinct attribution button color](2026-12-19-distinct-attribution-button-color.md) — Give Attribution a distinct lavender background and verify the homepage controls.
+- [Narrow attribution alignment](2026-12-19-attribution-narrow-alignment.md) — Reproduce and correct button alignment with wrapped label metrics on narrow screens.
 - [Homepage attribution popup](2026-12-19-attribution-popup.md) — Add floating original-author credits and a rights disclaimer beside Forum Archive.
 - [Ghidra 12.2 Intel verified installation](2026-12-19-ghidra-intel-verified-install.md) — Record the Intel Homebrew dependency failure, official release checksum, existing x86_64 JDK, and correct macOS `buildNatives` invocation.
 - [Issue #109 inventory recovery](2026-12-19-issue-109-inventory-recovery.md) — Cross-check the archived client's five-record backpack loader in Ghidra and RetDec, and document why item identity, quantity semantics and atomic operations remain blocked.
