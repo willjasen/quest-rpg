@@ -103,7 +103,8 @@ def build_search(archive):
         subprocess.run(['docfind', source, output], check=True)
         return {'/forum/docfind.js': ((output / 'docfind.js').read_bytes(), 'text/javascript'),
                 '/forum/docfind_bg.wasm': ((output / 'docfind_bg.wasm').read_bytes(), 'application/wasm'),
-                '/forum/search.js': (Path(__file__).with_name('forum_search.js').read_bytes(), 'text/javascript')}
+                '/forum/search.js': (Path(__file__).with_name('forum_search.js').read_bytes(), 'text/javascript'),
+                '/forum/posts.json': (source.read_bytes(), 'application/json')}
 
 
 def document(title, content):
