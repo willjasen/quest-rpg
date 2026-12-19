@@ -22,6 +22,8 @@ Solo entrances now open named panels for the recovered Armory, Barracks, Witch a
 
 Follow-up Armory dispatch recovery identifies incoming stock/item-detail messages, general wallet/backpack replacement, and weapon/armor/flask quote requests followed by separately confirmed sale-acceptance packets. Initiators reject absent or `Rare` item names; offer amounts are received rather than locally calculated. Proceeds calculation, quote correlation and purchase/sale completion remain unresolved; neither generic state updates nor a nearby `Purchase Complete!` message establish Armory transaction success. See the [F07 recovery record](runbooks/2026-12-19-f07-armory-decompilation.md).
 
+The bounded F07 recovery is complete, but it did not locate a usable local catalog or transaction-completion callback. Remaining source requirements are tracked under [catalog/stock #84](https://github.com/willjasen/quest-rpg/issues/84), [pricing/proceeds #83](https://github.com/willjasen/quest-rpg/issues/83), and [completion/reconciliation #85](https://github.com/willjasen/quest-rpg/issues/85). This does not prove embedded data or another callback is absent.
+
 ## Contents
 
 - [Browse saved forum topics](http://127.0.0.1:8080/topics) — search by title or topic number while the [local archive server](runbooks/2026-12-19-forum-navigation.md) runs. Board links marked [missing] lack a matching local page.

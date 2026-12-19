@@ -19,6 +19,8 @@ Make the Armory usable in solo through documented local stock and transaction ru
 - Requires F06 inventory operations and its F04 money contract.
 - Recover an authoritative stock source, item/response semantics, quantity and capacity limits, sale handler/proceeds and confirmation/rollback flow. If server-owned rules/data are unavailable, obtain an explicitly approved offline adaptation or leave transactions unsupported.
 
+Bounded recovery is complete without establishing a usable local catalog or correlated transaction completion. The recovered path demonstrably receives stock/prices; that does not prove all pricing is exclusively server-side. Track remaining work through [catalog/stock #84](https://github.com/willjasen/quest-rpg/issues/84), [pricing/proceeds #83](https://github.com/willjasen/quest-rpg/issues/83), and [completion/reconciliation #85](https://github.com/willjasen/quest-rpg/issues/85), all linked to parent #26. Matching server source/data or provenance-backed payloads/traces are required to resolve these gaps without an approved adaptation.
+
 ## Implementation plan
 
 1. Correlate purchase/sale requests with state replacement, control re-enabling and outcomes. Purchase requests, incoming stock/detail dispatch, sale initiation and acceptance packets are recovered; full sale and authoritative completion are not.

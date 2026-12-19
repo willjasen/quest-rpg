@@ -43,6 +43,22 @@ The separately recovered incoming `31`/`36`/`37` branches supply the displayed o
 
 The additional complete `0x4863E0` decompilation establishes only a five-record backpack picture renderer. It reads record names/types, blanks empty/`0` records, and updates a picture-control collection. Known callers include travelbag/backpack loading, Travel_Bag_Setup and UpdateScreenStats. It neither inserts items, mutates the wallet nor re-enables quote controls.
 
+## Final bounded source and completion check
+
+The source session reverified the installed client SHA above, inventoried 188 installed files, and inspected bounded public help/readme/version-history material. No separately identifiable item/catalog/database file or authoritative price table was found. Settings and backups were not read. These results do not exclude embedded data or another native path.
+
+On the recovered path, `store` supplies category/item strings and `30` supplies the item Cost field. Sale-offer bodies supply displayed quote amounts. Server-supplied stock/prices are demonstrated; exclusively server-side storage or calculation is not.
+
+Positive-control searches found the known quote-control disables at getters `0x644`/`0x648`/`0x64C`, but no additional direct references in the bounded known routines and exported dispatcher/event assembly. Complete decompilations of UpdateScreenStats `0x4C3420`, startup stats `0x4C4D20`, and two capped direct callees `0x486B70`/`0x489A30` found display/helper behavior, not quote-control release or transaction completion. Private reports are in `armory-completion` and `armory-completion-items`. This is a bounded negative result, not proof no callback exists.
+
+Concrete source requirements and tracking:
+
+- [Catalog and stock source #84](https://github.com/willjasen/quest-rpg/issues/84): matching original server source/data or complete archived `store` and `30` payloads covering supported items/categories.
+- [Pricing and sale proceeds #83](https://github.com/willjasen/quest-rpg/issues/83): matching NPC sale rules/data or provenance-backed quotes with item identity/state; supplied amounts alone do not recover a formula.
+- [Completion and reconciliation #85](https://github.com/willjasen/quest-rpg/issues/85): matching server handlers or complete purchase/sale traces with resulting wallet/equipment/backpack updates and rejection/cancellation behavior. Exact control release additionally needs original form/source metadata or an identified callback.
+
+All three issues link to parent [#26](https://github.com/willjasen/quest-rpg/issues/26). The bounded passes are complete; no further whole-program search, client execution or network probing was performed.
+
 ## Implementation boundary
 
 Keep the browser Armory informational and trading unsupported until a provenance-backed stock/price source and the remaining transaction semantics are recovered, or the user explicitly approves an offline adaptation. Do not infer sale proceeds, server success from UI helpers, or exactly-once behavior from the outbound purchase request.
