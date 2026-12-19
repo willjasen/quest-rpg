@@ -12,7 +12,7 @@ Fix [issue #74](https://github.com/willjasen/quest-rpg/issues/74). The solo web 
 
 ## Verification and final state
 
-Playwright tests for the synthetic static package, gateway and forum search passed. A live browser check on port 8083 opened `/forum/` in a new tab and returned a DocFind result with the post-data fallback disabled. The captures and generated package remain outside Git. The running static server did not need a restart.
+The full Playwright suite passed (`python -m unittest discover -s web/tests -q`: 14 tests). The static package test covered the new tab, a saved topic and DocFind with post-data fallback disabled. A live browser check on port 8083 opened `/forum/` in a new tab and returned a DocFind result with the same fallback disabled. The captures and generated package remain outside Git. The running static server did not need a restart.
 
 ## Recovery
 
