@@ -92,12 +92,13 @@ public class QuestDecompile extends GhidraScript {
                     new ParameterImpl("number", new PointerDataType(), currentProgram));
             } else if (imported.getName().equals("__vbaFPInt") ||
                     imported.getName().equals("__vbaFpI4") ||
+                    imported.getName().equals("__vbaFpI2") ||
                     imported.getName().equals("__vbaR8IntI2")) {
                 annotateX87Conversion(imported);
                 conversionsFound++;
             }
         }
-        if (!randomImportFound || conversionsFound != 3) {
+        if (!randomImportFound || conversionsFound != 4) {
             throw new IllegalStateException("Expected VB random and x87 conversion imports were not identified.");
         }
         annotateSharedReturn(0x4612f0L, 0x461362L, 0x461373L, 0x461374L, 0x461389L);
@@ -129,7 +130,9 @@ public class QuestDecompile extends GhidraScript {
             "melee_attack_candidate", "skill_multiplier_candidate",
             "equipment_attack_aggregate", "equipment_defense_aggregate",
             "intelligence_ratio_candidate", "skill_progress_candidate",
-            "skill_names", "skill_threshold", "skill_increase_candidate"
+            "skill_names", "skill_threshold", "skill_increase_candidate",
+            "enemy_gauge_update", "battle_message_update", "sleep_thunk",
+            "timing_writer_a", "timing_writer_b"
         };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
@@ -141,7 +144,9 @@ public class QuestDecompile extends GhidraScript {
             0x4de4c0L, 0x4db100L, 0x4d87a0L,
             0x4daa40L, 0x4dd8d0L,
             0x480380L, 0x480360L, 0x4803c0L, 0x487080L,
-            0x486ec0L, 0x487050L, 0x487bb0L
+            0x486ec0L, 0x487050L, 0x487bb0L,
+            0x4d88c0L, 0x4d9d20L, 0x416e20L,
+            0x455b20L, 0x4e7920L
         };
         DecompInterface decompiler = new DecompInterface();
         decompiler.toggleCCode(true);
@@ -152,9 +157,21 @@ public class QuestDecompile extends GhidraScript {
         try (PrintWriter summary = new PrintWriter(
                 Files.newBufferedWriter(output.resolve("summary.tsv"), StandardCharsets.UTF_8));
              PrintWriter callers = new PrintWriter(
-                Files.newBufferedWriter(output.resolve("references.tsv"), StandardCharsets.UTF_8))) {
+                Files.newBufferedWriter(output.resolve("references.tsv"), StandardCharsets.UTF_8));
+             PrintWriter globals = new PrintWriter(
+                Files.newBufferedWriter(output.resolve("global_references.tsv"), StandardCharsets.UTF_8))) {
             summary.println("candidate\trequested_address\tfunction_entry\tcompleted\tmessage");
             callers.println("candidate\tfunction_entry\treference_from\treference_type\tcontaining_function");
+            globals.println("global_address\treference_from\treference_type\tcontaining_function");
+            for (long global : new long[] {
+                    0x4ef0b8L, 0x4ef861L, 0x4ef834L, 0x4ef418L,
+                    0x4ef83cL, 0x4ef836L, 0x4ef838L}) {
+                for (Reference reference : getReferencesTo(toAddr(global))) {
+                    Function caller = getFunctionContaining(reference.getFromAddress());
+                    globals.printf("%x\t%s\t%s\t%s%n", global, reference.getFromAddress(),
+                        reference.getReferenceType(), caller == null ? "unknown" : caller.getEntryPoint());
+                }
+            }
             for (int i = 0; i < labels.length; i++) {
                 Function function = getFunctionContaining(toAddr(addresses[i]));
                 if (function == null) {
