@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Quest restart and allocation lifecycle recovery](2026-12-19-quest-restart-recovery.md) — Trace client-local defeat-exit HP/MP restoration, the Leave Area choice and allocation descriptor erasure.
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
