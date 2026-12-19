@@ -1,5 +1,6 @@
 # Runbooks
 
+- [F01 buffer properties and bounds](2026-12-19-f01-buffer-properties.md) — Identify probe Width/Height getters and corroborate serialized buffer bounds.
 - [F01 timer runtime references](2026-12-19-f01-timer-runtime.md) — Cross-check timer accessor and property slots against a native VB6 example and trace direct Quest timer references.
 - [F01 timer interval and main sync](2026-12-19-f01-timer-interval.md) — Corroborate the timer's serialized design-time interval and retain its runtime and coordinate limitations.
 - [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the `Timer3` event and document the initial interval hypothesis and state gates.
