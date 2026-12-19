@@ -20,6 +20,7 @@
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
 - [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
+- [Web feature decompilation policy](2026-12-19-web-feature-decompilation-policy.md) — Require relevant client-routine decompilation before implementing or claiming native fidelity for web features.
 - [Browser solo play](2026-12-19-browser-solo-play.md) — Package automatically loaded static assets and run local Slime battles without a game server.
 - [Grass Slime battles](2026-11-13-grass-slime-battles.md) — Trigger provisional local-only Slime battles when walking on grass.
 - [Smooth browser movement](2026-11-13-smooth-browser-movement.md) — Animate local tile movement and support held arrow keys without interfering with text entry.
