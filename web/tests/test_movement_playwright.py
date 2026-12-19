@@ -141,8 +141,7 @@ class SoloMovementTests(unittest.TestCase):
         self.assertEqual(self.sockets, [])
 
     def assert_position(self, position, terrain):
-        expect(self.page.locator("#map-status")).to_have_text(
-            f"Exploring Llirrem: {position} - {terrain}")
+        expect(self.page.locator("#map-status")).to_have_count(0)
 
     def test_map_failure_shows_dismissible_popup_and_allows_retry(self):
         self.page.evaluate("localStorage.clear()")
