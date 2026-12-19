@@ -185,15 +185,14 @@ class SoloMovementTests(unittest.TestCase):
             "Character artwork is unavailable")
         self.assert_position("98, 101", "safe terrain")
 
-    def test_missing_enemy_portrait_is_reported_without_disabling_battle(self):
+    def test_missing_enemy_portrait_keeps_battle_controls_available(self):
         self.page.route(
             "**/game-assets/slime.jpg",
             lambda route: route.fulfill(status=404, body=""))
         self.move_to_encounter_terrain()
         self.page.evaluate("requestEncounter()")
         expect(self.page.locator("#encounter")).to_be_visible()
-        expect(self.page.locator("#encounter-status")).to_contain_text(
-            "portrait unavailable")
+        expect(self.page.locator("#monster-image")).to_be_hidden()
         expect(self.page.get_by_role("button", name="Attack")).to_be_enabled()
         expect(self.page.get_by_role("button", name="Flee")).to_be_enabled()
 
@@ -672,11 +671,16 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.page.get_by_role("button", name="Save now").click()
-        expect(self.page.locator("#save-status")).to_contain_text("Progress saved")
-        saved = self.page.evaluate("localStorage.getItem('quest-solo-save-v1')")
+        saved = self.page.evaluate("""() => {
+            const snapshot = JSON.parse(localStorage.getItem('quest-solo-save-v1'));
+            return { raw: localStorage.getItem('quest-solo-save-v1'), position: snapshot.position };
+        }""")
+        self.assertEqual(saved["position"], {"x": 97, "y": 101})
         self.page.get_by_role("button", name="Move right").click()
         self.assert_position("98, 101", "safe terrain")
-        self.page.evaluate("""saved => localStorage.setItem('quest-solo-save-v1', saved)""", saved)
+        self.page.evaluate(
+            """saved => localStorage.setItem('quest-solo-save-v1', saved)""",
+            saved["raw"])
         self.page.get_by_role("button", name="Load saved game").click()
         expect(self.page.locator("#world")).to_be_visible()
         self.assert_position("97, 101", "safe terrain")

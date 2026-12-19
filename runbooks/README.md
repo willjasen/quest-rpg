@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Character stats main sync](2026-12-19-character-stats-main-sync.md) — Merge the latest browser-test fixes into the character-stats PR without rewriting history.
 - [Character stats layout](2026-12-19-character-stats-layout.md) — Replace the dense solo character-stat line with responsive resource, attribute and skill cards, preserving live values and progression.
 - [Saved-game refresh homepage flash](2026-12-19-refresh-homepage-flash.md) — Keep the solo homepage hidden while restoring a saved game and retain startup error recovery.
 - [Netlify game assets](2026-12-19-netlify-game-assets.md) — Package the approved browser artwork and map for the Netlify static publish directory.
@@ -7,6 +8,7 @@
 - [About branch main sync](2026-12-19-about-main-sync.md) — Merge explicit save controls into the About popup branch while preserving both features.
 - [Homepage About popup](2026-12-19-about-popup.md) — Add a teal About control left of Forum Archive with shared floating-panel behavior.
 - [F16 explicit solo save controls](2026-12-19-f16-explicit-save-controls.md) — Add explicit save-now, load-saved-game and confirmed-reset controls for the browser-local solo slot.
+- [Fix recent Playwright failures](2026-12-19-fix-recent-playwright-failures.md) — Update stale browser assertions to verify saved state and missing-portrait fallback behavior without restoring removed UI copy.
 - [F18 browser asset status](2026-12-19-f18-asset-status.md) — Show consolidated map, character-art and portrait availability while preserving missing-art fallbacks.
 - [Issue #121 loading-label loopback capture](2026-12-19-issue-121-loading-label-loopback.md) — Record the live-client preflight, confirm the missing loopback capture, and preserve the protocol evidence boundary for issue #14.
 - [Issue #108 backpack identity and capacity recovery](2026-12-19-issue-108-backpack-recovery.md) — Record the exact-hash bounded RetDec pass, five-record loader boundary and unresolved identity, quantity, stacking and capacity evidence.
