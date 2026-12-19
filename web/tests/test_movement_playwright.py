@@ -1,0 +1,162 @@
+"""Exercise solo movement and encounters with synthetic, non-Quest assets."""
+
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import struct
+import threading
+import unittest
+import zlib
+
+from playwright.sync_api import expect, sync_playwright
+
+
+WEB_DIR = Path(__file__).resolve().parents[1]
+
+
+def solid_png(width, height):
+    def chunk(kind, data):
+        return (struct.pack(">I", len(data)) + kind + data +
+                struct.pack(">I", zlib.crc32(kind + data)))
+
+    pixels = (b"\x00" + b"\x60\xa0\x60" * width) * height
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) +
+            chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
+
+
+def synthetic_map():
+    width = height = 180
+    records = bytearray(b"\x00\x04\x00" * (width * height))
+    for (x, y), tile in {
+        (98, 101): 146,  # Town grass, the provisional browser starting point.
+        (97, 101): 4,    # Safe paving.
+        (99, 101): 5,    # Encounter-eligible grass.
+        (98, 100): 73,   # Both blocked and encounter-eligible.
+        (99, 100): 73,
+    }.items():
+        offset = (y * width + x) * 3
+        records[offset:offset + 3] = bytes((0, tile, 0))
+    name = "standard2"
+    return (bytes((len(name),)) + name.encode("utf-16le") +
+            struct.pack("<HH", width, height) + records)
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):
+        pass
+
+
+class SoloMovementTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(QuietHandler, directory=str(WEB_DIR)))
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.addClassCleanup(cls.thread.join)
+        cls.addClassCleanup(cls.server.server_close)
+        cls.addClassCleanup(cls.server.shutdown)
+        cls.playwright = sync_playwright().start()
+        cls.addClassCleanup(cls.playwright.stop)
+        cls.browser = cls.playwright.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+        cls.assets = {
+            "llirrem.qmp": ("application/octet-stream", synthetic_map()),
+            "standard2.bmp": ("image/png", solid_png(384, 1024)),
+            "sprites.bmp": ("image/png", solid_png(3168, 256)),
+            "slime.jpg": ("image/png", solid_png(32, 32)),
+        }
+
+    def setUp(self):
+        self.context = self.browser.new_context(reduced_motion="reduce")
+        self.addCleanup(self.context.close)
+        self.context.add_init_script("""
+            window.testRandomValue = 0.99;
+            window.testRandomCalls = 0;
+            Math.random = () => {
+                window.testRandomCalls++;
+                return window.testRandomValue;
+            };
+        """)
+
+        def route_request(route):
+            url = route.request.url
+            if not url.startswith(f"http://127.0.0.1:{self.server.server_port}/"):
+                route.abort()
+            elif "/game-assets/" in url:
+                asset = self.assets.get(url.rsplit("/", 1)[-1])
+                if asset is None:
+                    route.abort()
+                else:
+                    route.fulfill(status=200, content_type=asset[0], body=asset[1])
+            else:
+                route.continue_()
+
+        self.context.route("**/*", route_request)
+        self.page = self.context.new_page()
+        self.errors = []
+        self.sockets = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        self.page.on("websocket", lambda socket: self.sockets.append(socket.url))
+        self.page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("98, 101", "safe terrain")
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+        self.assertEqual(self.sockets, [])
+
+    def assert_position(self, position, terrain):
+        expect(self.page.locator("#map-status")).to_have_text(
+            f"Exploring Llirrem: {position} - {terrain}")
+
+    def assert_no_battle(self):
+        expect(self.page.locator("#encounter")).not_to_be_visible()
+
+    def test_blocked_keyboard_and_button_do_not_move_or_draw(self):
+        self.page.evaluate("window.testRandomValue = 0")
+        self.page.keyboard.press("ArrowUp")
+        self.page.get_by_role("button", name="Move up").click()
+        self.page.wait_for_timeout(400)
+        self.assert_position("98, 101", "safe terrain")
+        self.assert_no_battle()
+        self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
+        expect(self.page.locator("#find-encounter")).to_be_disabled()
+
+    def test_safe_and_eligible_terrain_and_manual_encounter(self):
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
+        expect(self.page.locator("#find-encounter")).to_be_disabled()
+
+        self.page.keyboard.press("ArrowRight")
+        self.assert_position("98, 101", "safe terrain")
+        self.assertEqual(self.page.evaluate("window.testRandomCalls"), 0)
+        self.page.evaluate("window.testRandomValue = 1 / 90")
+        self.page.keyboard.press("ArrowRight")
+        self.assert_position("99, 101", "encounter terrain")
+        self.assertEqual(self.page.evaluate("window.testRandomCalls"), 1)
+        self.assert_no_battle()
+        expect(self.page.locator("#find-encounter")).to_be_enabled()
+
+        self.page.get_by_role("button", name="Move up").click()
+        self.page.wait_for_timeout(400)
+        self.assert_position("99, 101", "encounter terrain")
+        self.assertEqual(self.page.evaluate("window.testRandomCalls"), 1)
+        self.assert_no_battle()
+        self.page.get_by_role("button", name="Find encounter").click()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+
+    def test_successful_eligible_step_can_start_automatic_encounter(self):
+        self.page.evaluate("window.testRandomValue = 1 / 90 - 0.000001")
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("99, 101", "encounter terrain")
+        expect(self.page.locator("#encounter")).to_be_visible()
+        expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
+
+
+if __name__ == "__main__":
+    unittest.main()

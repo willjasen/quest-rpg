@@ -10,4 +10,5 @@
 The Quest server can also run in Docker Compose from the repository root. Compose builds from the same script, mounts the existing local Quest data directory, and defaults to publishing TCP only on host loopback. See the [Docker Compose setup](../README.md#run-the-local-server-with-docker-compose).
 - [`install_monster_pack.py`](install_monster_pack.py) — Verifies the archived Monster Pack ZIP and previews where it will install its JPEGs. Uses Python 3.10+ and the standard library. Run `python3 scripts/install_monster_pack.py monsterpack.zip QUEST_DIR` with the directory containing `client.exe`. Add `--apply` to install into a new `graphics/monsters` directory; existing files are left alone.
 
-See the [test index](tests/README.md) for automated checks.
+See the [test index](tests/README.md) for automated checks, including the separate
+Playwright browser tests and their dependencies.
