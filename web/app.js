@@ -66,15 +66,20 @@ const soloLocationTiles = new Map([
 ]);
 const soloLocations = {
   mining: { name: "Mining", automatic: true,
-    description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet." },
+    description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet.",
+    destination: "The Mines", destinationKind: "interior" },
   armory: { name: "Armory", automatic: true,
-    description: "The native client opens the Armory here. Trading, equipment and prices are not implemented yet." },
+    description: "The native client opens the Armory here. Trading, equipment and prices are not implemented yet.",
+    destination: "Armory service view", destinationKind: "service" },
   witch: { name: "Witch", automatic: true,
-    description: "The Witch offers appearance changes, not a recovered spell shop. Appearance eligibility, selection and confirmation are not implemented in solo play yet." },
+    description: "The Witch offers appearance changes, not a recovered spell shop. Appearance eligibility, selection and confirmation are not implemented in solo play yet.",
+    destination: "Witch appearance service", destinationKind: "service" },
   barracks: { name: "Barracks", automatic: true,
-    description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet." },
+    description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet.",
+    destination: "Barracks clan log", destinationKind: "service" },
   unresolved: { name: "Building entrance", automatic: false,
-    description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved." }
+    description: "The native client offers an entrance action on this tile. Its destination and services are still unresolved.",
+    destination: "Unsupported destination", destinationKind: "unresolved" }
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({
   id: "character.solo-starter",
@@ -106,6 +111,8 @@ const context = canvas.getContext("2d");
 const locationDialog = document.querySelector("#solo-location");
 const locationEntry = document.querySelector("#location-entry");
 const enterLocation = document.querySelector("#enter-location");
+let soloLocationTransition = "idle";
+let soloLocationReturnContext = null;
 
 function randomInteger(minimum, maximum) {
   return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
@@ -604,25 +611,50 @@ function currentSoloLocation() {
 function openSoloLocation() {
   const location = currentSoloLocation();
   if (!location || walking || battlePhase !== "idle" || locationDialog.open ||
-      document.querySelector("#world").hidden) return false;
+      document.querySelector("#world").hidden || soloLocationTransition !== "idle") return false;
   clearMovementInput();
+  soloLocationTransition = "entering";
+  soloLocationReturnContext = {
+    x: mapX,
+    y: mapY,
+    tile: worldMap.tiles[mapY * worldMap.width + mapX],
+  };
   document.querySelector("#location-name").textContent = location.name;
   document.querySelector("#location-description").textContent = location.description;
-  document.querySelector("#location-position").textContent = `Llirrem entrance: ${mapX}, ${mapY}`;
+  document.querySelector("#location-position").textContent =
+    `Destination: ${location.destination}. Browser return position: ${mapX}, ${mapY}.`;
+  document.querySelector("#location-transition").textContent =
+    location.destinationKind === "unresolved"
+      ? "Transition unavailable: destination unresolved."
+      : "Transition open: movement and encounters are paused.";
   locationDialog.showModal();
+  soloLocationTransition = "open";
   updateEncounterButton();
   document.querySelector("#leave-location").focus();
   return true;
 }
 
+function closeSoloLocation() {
+  if (!locationDialog.open || soloLocationTransition !== "open") return;
+  clearMovementInput();
+  soloLocationTransition = "exiting";
+  document.querySelector("#location-transition").textContent =
+    soloLocationReturnContext
+      ? `Returning to the browser entrance position ${soloLocationReturnContext.x}, ${soloLocationReturnContext.y}.`
+      : "Returning to the map.";
+  locationDialog.close();
+}
+
 enterLocation.addEventListener("click", openSoloLocation);
-document.querySelector("#leave-location").addEventListener("click", () => locationDialog.close());
+document.querySelector("#leave-location").addEventListener("click", closeSoloLocation);
 locationDialog.addEventListener("cancel", (event) => {
   event.preventDefault();
-  locationDialog.close();
+  closeSoloLocation();
 });
 locationDialog.addEventListener("close", () => {
   clearMovementInput();
+  soloLocationTransition = "idle";
+  soloLocationReturnContext = null;
   updateEncounterButton();
   canvas.focus();
 });

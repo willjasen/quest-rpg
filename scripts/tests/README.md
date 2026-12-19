@@ -5,9 +5,11 @@
 Run from the project root with `python3 -m unittest discover -s scripts/tests`.
 
 The separate [Playwright browser tests](../../web/tests/test_movement_playwright.py)
-exercise solo movement, encounter guards, starter fixture values, selected-enemy
-rewards and unsupported-enemy feedback using synthetic assets. From the project
-root, using Python 3.13:
+exercise solo movement, encounters, location transitions, starter fixture
+values, selected-enemy rewards and unsupported-enemy feedback using synthetic
+assets. They cover verified Mining entry, paused movement/encounters, return to
+the entrance position, and unresolved entrances requiring manual entry. From
+the project root, using Python 3.13:
 
 ```sh
 python3.13 -m venv .venv

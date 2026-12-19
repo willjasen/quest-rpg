@@ -70,7 +70,7 @@
       <div id="location-entry" hidden>
         <h3>Location entrance</h3>
         <button id="enter-location" type="button">Open location</button>
-        <p>Recovered entrances open a location panel. Trading, training and other services are not implemented yet.</p>
+        <p>Recovered entrances open named panels or an explicit unresolved-building panel. Movement and encounters pause until return.</p>
       </div>
       <div id="encounter-area">
         <h3>Local encounter</h3>
@@ -92,7 +92,8 @@
       <h2 id="location-name"></h2>
       <p id="location-position"></p>
       <p id="location-description"></p>
-      <p>No gold, stats or inventory are changed by this panel. It is not a recovered interior map.</p>
+      <p id="location-transition"></p>
+      <p>No gold, stats or inventory are changed by this panel. Native interior/exit behavior is not claimed where unrecovered.</p>
       <button id="leave-location" type="button">Return to map</button>
     </dialog>
     <dialog id="encounter" aria-labelledby="battle-title">
