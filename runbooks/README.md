@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Issue 104 ranged-runtime verification](2026-12-19-issue-104-ranged-runtime-verification.md) — Record the local-loopback runtime-verification blocker and the evidence fields that remain unobserved.
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
 - [F01 main conflict sync](2026-12-19-f01-main-conflict-sync.md) — Merge current main into the F01 research branch and preserve both sets of findings.
 - [F01 movement input gates](2026-12-19-f01-movement-input-gates.md) — Trace the trade-control visibility gate and repeated native key polling.

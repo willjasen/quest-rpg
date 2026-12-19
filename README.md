@@ -10,6 +10,12 @@ The repository focuses on recovering archived Windows clients and developing a c
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
+Runtime verification of failed Throw/Bowshot control rolls remains blocked because
+the existing CrossOver UI could not confirm a single live Quest launch; no
+protocol replies or runtime HP/message/control observations were attempted.
+See [issue #104](https://github.com/willjasen/quest-rpg/issues/104) and its
+[runtime-verification blocker](runbooks/2026-12-19-issue-104-ranged-runtime-verification.md).
+
 The [Quest decompilation guide](docs/quest-decompilation-guide.md) is the canonical, detailed workflow for separately authorized static research, source provenance, bounded exporters, assembly cross-checks and evidence review. It does not authorize running the client or changing the protocol.
 
 A local Ghidra exporter now covers 86 encounter, combat, progression, restart, character-record, rendering, world-rule and building-service candidates, with incoming/global-reference reports, a metadata-backed main-form method-slot report and assembly-backed annotations. Recovery establishes conditional escape, HP-scaled attacks, distinct Unarmed/weapon formulas and skill-hit multipliers. The ranged handler checks Throw/Bowshot control, then unconditionally overwrites the intermediate damage value before subtracting HP; whether a failed control roll can still damage the enemy remains unverified at runtime. Enemy attacks have a 95% mitigation cap, separate rounding and sequential miss/Parry/Dodge checks. Sleep-backed turn gauges favor the enemy when both are ready, unlike the prototype's fixed alternation. The configured battle delay defaults to a requested 2 milliseconds; gauge thresholds and actual elapsed pacing remain unresolved. See the [initial assessment](runbooks/2026-12-19-quest-decompilation.md), [combat recovery](runbooks/2026-12-19-quest-combat-decompilation.md), [attack recovery](runbooks/2026-12-19-quest-attack-recovery.md), [ranged-attack recovery](runbooks/2026-12-19-quest-ranged-recovery.md) and [enemy-turn recovery](runbooks/2026-12-19-quest-enemy-turn-recovery.md).
