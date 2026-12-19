@@ -1,5 +1,6 @@
 :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #141a1a; color: #e7e5d8; }
 body { margin: 0; }
+.restoring-save main > header, .restoring-save #startup-status { display: none; }
 main {
   box-sizing: border-box;
   min-height: 100vh;
