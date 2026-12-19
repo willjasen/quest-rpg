@@ -4,7 +4,7 @@
 
 The implementation boundary is recorded in [F01 world movement and town-safety recovery](../../runbooks/2026-12-19-f01-world-movement-recovery.md).
 
-Fresh [native movement decompilation](../../runbooks/2026-12-19-f01-native-movement-decompilation.md) identifies 32-unit tile dimensions, a four-iteration movement count at location-exit initialization, and the probe's row-major index calculation. Native code draws on every unblocked probe before checking encounter eligibility, while the browser draws only on eligible tiles. The user chose native ordering as the target once probe cadence is recovered. The movement caller is a `Timer3` event with a [20 ms design-time interval](../../runbooks/2026-12-19-f01-timer-interval.md); runtime overrides, actual delivery timing, control values and browser coordinate conversion remain unresolved.
+Fresh [native movement decompilation](../../runbooks/2026-12-19-f01-native-movement-decompilation.md) identifies 32-unit tile dimensions, a four-iteration movement count at location-exit initialization, and the probe's row-major index calculation. Native code draws on every unblocked probe before checking encounter eligibility, while the browser draws only on eligible tiles. The user chose native ordering as the target once probe cadence is recovered. The movement caller is a `Timer3` event with a [20 ms design-time interval](../../runbooks/2026-12-19-f01-timer-interval.md); its [direct references](../../runbooks/2026-12-19-f01-timer-runtime.md) enable and disable it. Indirect overrides, actual delivery timing, control values and browser coordinate conversion remain unresolved.
 
 ## Existing behavior and evidence
 
