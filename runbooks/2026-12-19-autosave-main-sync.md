@@ -23,5 +23,7 @@ the fetched base was `0972c67`.
 - The combined browser suite initially lacked the declared web dependencies;
   after installing `requirements-web.txt` into the private Playwright environment,
   all 23 game, gateway-forum and static-forum tests passed.
-- The base advanced again during validation; incorporate its narrower landing
-  panel before completing the sync.
+- A third merge incorporated base `d20cb3b` and its narrower landing panel.
+  Its initial layout test failed because autosave resumed gameplay; clearing the
+  test save before measuring the landing page fixed the setup. All 24 game,
+  gateway-forum and static-forum Playwright tests then passed.
