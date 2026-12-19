@@ -158,9 +158,13 @@ class SoloMovementTests(unittest.TestCase):
         position = self.page.evaluate("""() => {
           const panel = document.querySelector("#play-modes").getBoundingClientRect();
           const button = document.querySelector("#forum-archive").getBoundingClientRect();
+          const links = document.querySelector(".forum-link").getBoundingClientRect();
+          const attribution = document.querySelector("#attribution").getBoundingClientRect();
           return {
             belowPanel: button.top >= panel.bottom,
-            centered: Math.abs((button.left + button.width / 2) - (window.innerWidth / 2)) < 2
+            centered: Math.abs((links.left + links.width / 2) - (window.innerWidth / 2)) < 2,
+            attributionOnRight: attribution.left >= button.right &&
+                Math.abs(attribution.top - button.top) < 2
           };
         }""")
         colors = self.page.evaluate("""() => ({
@@ -169,7 +173,111 @@ class SoloMovementTests(unittest.TestCase):
         })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
+        self.assertTrue(position["attributionOnRight"])
         self.assertNotEqual(colors["forum"], colors["play"])
+
+    def test_attribution_hover_credits_and_dismissal(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="Attribution", exact=True)
+        panel = self.page.locator("#attribution-panel")
+        expect(panel).to_be_hidden()
+        button.hover()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(panel).to_contain_text("original authors, developers and contributors")
+        expect(panel).to_contain_text("artwork, music and other assets")
+        expect(panel).to_contain_text("Archived forum posts belong to their respective authors")
+        expect(panel).to_contain_text("Internet Archive's Wayback Machine")
+        expect(panel).to_contain_text("I do not own the rights to Quest or its original assets.")
+        expect(panel).to_contain_text("not affiliated with or endorsed")
+        expect(panel).to_contain_text("does not grant a license or permission to redistribute")
+        panel.get_by_role("heading", name="Attribution & credits").hover()
+        expect(panel).to_be_visible()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_hidden()
+        expect(button).to_have_attribute("aria-expanded", "false")
+
+        button.hover()
+        button.click()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.click()
+        expect(panel).to_be_hidden()
+        self.page.mouse.move(4, 4)
+        button.hover()
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        self.page.mouse.move(4, 4)
+        button.hover()
+        self.page.get_by_role("button", name="Close credits").focus()
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_visible()
+        button.focus()
+        self.page.keyboard.press("Tab")
+        self.page.keyboard.press("Tab")
+        expect(panel).to_be_hidden()
+
+    def test_attribution_keyboard_close_and_outside_click(self):
+        self.page.evaluate("localStorage.clear()")
+        self.page.reload()
+        button = self.page.get_by_role("button", name="Attribution", exact=True)
+        panel = self.page.get_by_role("region", name="Attribution & credits")
+        button.focus()
+        button.press("Enter")
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Tab")
+        close = self.page.get_by_role("button", name="Close credits")
+        expect(close).to_be_focused()
+        self.page.keyboard.press("Escape")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        expect(button).to_have_attribute("aria-expanded", "false")
+
+        button.press("Space")
+        expect(panel).to_be_visible()
+        self.page.keyboard.press("Tab")
+        close.press("Enter")
+        expect(panel).to_be_hidden()
+        expect(button).to_be_focused()
+        button.press("Enter")
+        self.page.mouse.click(4, 4)
+        expect(panel).to_be_hidden()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+
+    def test_attribution_touch_and_narrow_layout(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        button = page.get_by_role("button", name="Attribution", exact=True)
+        panel = page.locator("#attribution-panel")
+        button.tap()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        bounds = page.evaluate("""() => {
+          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
+          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const button = document.querySelector("#attribution").getBoundingClientRect();
+          return {
+            fits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            onRight: button.left >= forum.right && Math.abs(button.top - forum.top) < 2,
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertTrue(bounds["fits"])
+        self.assertTrue(bounds["onRight"])
+        self.assertTrue(bounds["noOverflow"])
+        page.get_by_role("button", name="Close credits").tap()
+        expect(panel).to_be_hidden()
+        button.tap()
+        expect(panel).to_be_visible()
+        button.tap()
+        expect(panel).to_be_hidden()
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")

@@ -77,7 +77,7 @@ The Netlify site publishes `web/`, which lacks the game map, tilesheet and forum
 
 #### Solo play
 
-The homepage opens `/forum/` in a new tab. The route works through the gateway with `--forum-dir` or in a static package built with `--forum-dir`.
+The homepage opens `/forum/` in a new tab. The route works through the gateway with `--forum-dir` or in a static package built with `--forum-dir`. **Attribution**, immediately to the right of Forum Archive, opens floating credits on hover or keyboard/click/tap activation; clicking pins the panel until dismissed with Close credits, Escape or an outside click. It credits the original Quest creators, asset contributors, forum authors and Internet Archive, and states that the maintainer does not own the original rights or grant redistribution permission.
 
 To serve the solo web app and saved forum on one loopback port, run:
 
