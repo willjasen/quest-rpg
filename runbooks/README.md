@@ -1,6 +1,6 @@
 # Runbooks
 
-- [Monster portrait gallery](2026-12-19-monster-portrait-gallery.md) — Include the authorized 144-image Monster Pack catalog in the browser gallery and static package; keep unsupported maps, UI art and music out of gameplay.
+- [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package; keep unsupported maps and MIDI out of gameplay.
 
 - [Netlify forum archive](2026-12-19-netlify-forum.md) — Export the latest public posts and verify browser search on the static site.
 - [Seamless reload main sync](2026-12-19-seamless-reload-main-sync.md) — Merge compact status layout changes into the seamless reload branch.

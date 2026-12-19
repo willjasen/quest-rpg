@@ -122,6 +122,7 @@ const enemyTurnPresentationDelay = 550;
 const combatGaugeThreshold = 1;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 loadMonsterGallery();
+loadClientArtworkGallery();
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
 const locationDialog = document.querySelector("#solo-location");
@@ -184,6 +185,37 @@ async function loadMonsterGallery() {
     status.textContent = `${manifest.portraits.length} monster portraits available.`;
   } catch (error) {
     status.textContent = "Monster portraits are unavailable; solo gameplay can continue.";
+  }
+}
+
+async function loadClientArtworkGallery() {
+  const status = document.querySelector("#client-art-gallery-status");
+  const grid = document.querySelector("#client-art-gallery-grid");
+  try {
+    const response = await fetch("./game-assets/client-art/manifest.json");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const manifest = await response.json();
+    if (!Array.isArray(manifest.artwork) || manifest.artwork.length !== 20) {
+      throw new Error("Unsupported artwork catalog");
+    }
+    for (const artwork of manifest.artwork) {
+      if (typeof artwork.name !== "string" || typeof artwork.src !== "string" ||
+          !/^\.\/game-assets\/client-art\/[A-Za-z0-9_-]+\.(?:jpg|bmp)$/.test(artwork.src)) {
+        throw new Error("Invalid artwork entry");
+      }
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = artwork.src;
+      image.alt = `${artwork.name} artwork`;
+      image.loading = "lazy";
+      const caption = document.createElement("figcaption");
+      caption.textContent = artwork.name;
+      figure.append(image, caption);
+      grid.append(figure);
+    }
+    status.textContent = `${manifest.artwork.length} additional client images available.`;
+  } catch (error) {
+    status.textContent = "Other client artwork is unavailable; solo gameplay can continue.";
   }
 }
 
