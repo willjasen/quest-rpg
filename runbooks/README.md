@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
 - [Browser solo play](2026-12-19-browser-solo-play.md) — Package automatically loaded static assets and run local Slime battles without a game server.
 - [Grass Slime battles](2026-11-13-grass-slime-battles.md) — Trigger provisional local-only Slime battles when walking on grass.
 - [Smooth browser movement](2026-11-13-smooth-browser-movement.md) — Animate local tile movement and support held arrow keys without interfering with text entry.
