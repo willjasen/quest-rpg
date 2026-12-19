@@ -114,6 +114,91 @@ const locationEntry = document.querySelector("#location-entry");
 const enterLocation = document.querySelector("#enter-location");
 let soloLocationTransition = "idle";
 let soloLocationReturnContext = null;
+const saveKey = "quest-solo-save-v1";
+let lastSave = null;
+let savingEnabled = true;
+
+function saveError(message) {
+  savingEnabled = false;
+  document.querySelector("#save-status").textContent = message;
+  document.querySelector("#battle-save-status").textContent = message;
+}
+
+function saveSolo() {
+  if (!savingEnabled || !soloCharacter || !playerHealth) return;
+  const phases = ["active", "enemy-turn", "victory", "defeat", "allocating"];
+  const battle = phases.includes(battlePhase) ? {
+    phase: battlePhase, health: monsterHealth, state: soloBattle,
+    log: [...battleLog.children].map((line) => line.textContent),
+  } : null;
+  const snapshot = JSON.stringify({
+    version: 1, nickname, character: soloCharacter, health: playerHealth,
+    position: { x: mapX, y: mapY }, battle,
+  });
+  try {
+    if (localStorage.getItem(saveKey) !== lastSave) {
+      saveError("Saving stopped: this game's save changed in another tab. Reload to see the saved version.");
+      return;
+    }
+    localStorage.setItem(saveKey, snapshot);
+    lastSave = snapshot;
+    document.querySelector("#save-status").textContent = "Progress saved in this browser.";
+    document.querySelector("#battle-save-status").textContent = "Progress saved in this browser.";
+  } catch (error) {
+    saveError("Could not save progress in this browser. Current changes may be lost on reload.");
+  }
+}
+
+function readSoloSave() {
+  try {
+    lastSave = localStorage.getItem(saveKey);
+    if (lastSave === null) return null;
+    const saved = JSON.parse(lastSave);
+    const integer = (value, min = 0) => Number.isSafeInteger(value) && value >= min;
+    const health = (value, min) => value && integer(value.max, 1) &&
+      integer(value.current, min) && value.current <= value.max;
+    const c = saved.character;
+    const b = saved.battle;
+    if (saved.version !== 1 || typeof saved.nickname !== "string" ||
+        !/^[A-Za-z0-9 _-]{3,20}$/.test(saved.nickname) ||
+        !c || c.id !== SOLO_CHARACTER_RECORD.id ||
+        !["level", "strength", "defense", "dexterity", "intelligence", "unarmed"]
+          .every((key) => integer(c[key], 1)) ||
+        !["experience", "gold", "dodge", "parry", "points"].every((key) => integer(c[key])) ||
+        !health(c.mana, 0) || !health(saved.health, 0) ||
+        !Array.isArray(c.allocations) || c.allocations.length !== 6 ||
+        !c.allocations.every((value) => integer(value) && value <= 3) || c.points > 5 ||
+        !saved.position || !integer(saved.position.x) || !integer(saved.position.y) ||
+        (b !== null && (!b || !["active", "enemy-turn", "victory", "defeat", "allocating"].includes(b.phase) ||
+          !health(b.health, 0) || !b.state || b.state.enemy?.id !== SUPPORTED_SOLO_ENEMIES.slime.id ||
+          b.health.max !== SUPPORTED_SOLO_ENEMIES.slime.hp ||
+          b.state.power !== SUPPORTED_SOLO_ENEMIES.slime.power ||
+          !integer(b.state.fleeAttempts) || b.state.fleeAttempts > 2 ||
+          typeof b.state.completed !== "boolean" ||
+          !Number.isFinite(b.state.playerGauge) || !Number.isFinite(b.state.enemyGauge) ||
+          !Array.isArray(b.log) || b.log.length > 60 || !b.log.every((line) => typeof line === "string") ||
+          (["victory", "defeat", "allocating"].includes(b.phase) !== b.state.completed) ||
+          (["active", "enemy-turn"].includes(b.phase) && (saved.health.current === 0 || b.health.current === 0)) ||
+          (["victory", "allocating"].includes(b.phase) && b.health.current !== 0) ||
+          (b.phase === "defeat" && saved.health.current !== 0) ||
+          (b.phase === "allocating" && c.points + c.allocations.reduce((a, v) => a + v, 0) !== 5)))) {
+      throw new Error("Unsupported save.");
+    }
+    return saved;
+  } catch (error) {
+    saveError("Could not read the solo save. It may be damaged, incompatible, or browser storage may be unavailable; it has not been replaced.");
+    document.querySelector("#solo-play button").disabled = true;
+    return null;
+  }
+}
+
+window.addEventListener("storage", (event) => {
+  if (event.key === saveKey || event.key === null) {
+    if (event.newValue !== lastSave) {
+      saveError("Saving stopped: this game's save changed in another tab. Reload to see the saved version.");
+    }
+  }
+});
 
 function randomInteger(minimum, maximum) {
   return Math.floor(Math.random() * (maximum - minimum + 1)) + minimum;
@@ -289,6 +374,7 @@ function animateStep(timestamp) {
     mapY = walking.targetY;
     walking = null;
     spriteFrame = 1;
+    saveSolo();
     drawMap();
     if (currentSoloLocation()?.automatic && openSoloLocation()) return;
     if (battlePhase === "idle" && encounterAvailable && playerHealth &&
@@ -399,15 +485,14 @@ async function loadMap() {
   }
 }
 
-document.querySelector("#solo-play").addEventListener("submit", async (event) => {
-  event.preventDefault();
+async function startSolo(saved = null) {
   if (playMode !== null) return;
-  const form = event.currentTarget;
+  const form = document.querySelector("#solo-play");
   if (location.protocol !== "http:" && location.protocol !== "https:") {
     status.textContent = "Solo play needs static HTTP hosting to load the bundled assets. It does not need a Quest server or gateway.";
     return;
   }
-  const name = form.elements.nickname.value.trim();
+  const name = saved ? saved.nickname : form.elements.nickname.value.trim();
   if (!/^[A-Za-z0-9 _-]{3,20}$/.test(name)) {
     status.textContent = "Use a character name with 3-20 letters, digits, spaces, underscores or hyphens.";
     return;
@@ -418,23 +503,44 @@ document.querySelector("#solo-play").addEventListener("submit", async (event) =>
   if (!await loadMap()) {
     status.textContent = document.querySelector("#map-status").textContent;
     playMode = null;
-    form.querySelector("button").disabled = false;
+    form.querySelector("button").disabled = !!saved;
+    return;
+  }
+  if (saved && (saved.position.x >= worldMap.width || saved.position.y >= worldMap.height)) {
+    saveError("The saved position is not valid for this map. The save has not been replaced.");
+    playMode = null;
     return;
   }
   nickname = name;
   spriteNumber = 1;
   await loadSprites();
-  playerHealth = { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.hp };
-  soloCharacter = createSoloCharacter(name);
+  playerHealth = saved ? saved.health : { max: SOLO_CHARACTER_RECORD.maxHp, current: SOLO_CHARACTER_RECORD.hp };
+  soloCharacter = saved ? saved.character : createSoloCharacter(name);
+  if (saved) {
+    mapX = viewX = saved.position.x;
+    mapY = viewY = saved.position.y;
+    drawMap();
+  }
   updateHealth();
   document.querySelector("#character").textContent = nickname;
-  document.querySelector("#motd").textContent = "Solo play: explore, fight Slimes, earn XP and gold, and allocate level-up points. Progress lasts until reload; no server or saved character data is used.";
+  document.querySelector("#motd").textContent = "Solo play: explore, fight Slimes, earn XP and gold, and allocate level-up points. Progress is stored in this browser; no server is used.";
   document.querySelector("#play-modes").hidden = true;
   document.querySelector("#world").hidden = false;
   encounterStatus.textContent = "Walk in grass for a chance of a Slime encounter.";
-  status.textContent = "Playing solo. Everything runs locally in this browser; progress is unsaved.";
+  status.textContent = "Playing solo. Everything runs locally in this browser.";
   updateEncounterButton();
+  if (saved?.battle) restoreBattle(saved.battle);
+  saveSolo();
   canvas.focus();
+}
+
+document.querySelector("#solo-play").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void startSolo();
+});
+
+document.querySelector("#forum-archive").addEventListener("click", () => {
+  window.open("/forum/", "_blank", "noopener,noreferrer");
 });
 
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -507,6 +613,7 @@ allocationForm.addEventListener("click", (event) => {
   soloCharacter.allocations[index] = value;
   soloCharacter.points -= change;
   updateAllocation();
+  saveSolo();
 });
 
 allocationForm.addEventListener("submit", (event) => {
@@ -527,6 +634,7 @@ allocationForm.addEventListener("submit", (event) => {
   battleMessage.textContent = "Level-up points applied. Leave the area to continue exploring.";
   leaveEncounter.hidden = false;
   updateHealth();
+  saveSolo();
   leaveEncounter.focus();
 });
 
@@ -757,7 +865,7 @@ function finishBattle(outcome) {
   battleMessage.textContent = playMode === "solo" ?
     outcome === "defeat" ? "Defeated. Leave the area to restore HP and MP at the provisional starting view." :
       outcome === "allocating" ? "Level increased! Allocate all five points before leaving." :
-        `${soloEnemyName()} defeated! XP and gold credited for this session.` :
+        `${soloEnemyName()} defeated! XP and gold credited.` :
     outcome === "defeat" ?
     "You were defeated. Return to the starting view to restore your local HP." :
     "You defeated the Slime! No rewards or progress are saved.";
@@ -766,6 +874,7 @@ function finishBattle(outcome) {
   leaveEncounter.hidden = outcome === "allocating";
   leaveEncounter.textContent = playMode === "solo" ? "Leave Area" :
     outcome === "defeat" ? "Recover at starting view" : "Continue exploring";
+  saveSolo();
   if (outcome === "allocating") allocationForm.querySelector("button:not(:disabled)").focus();
   else leaveEncounter.focus();
 }
@@ -818,6 +927,7 @@ function startPlayerTurn() {
   battleMessage.textContent = "Your turn. Attack or flee.";
   attack.disabled = false;
   flee.disabled = false;
+  saveSolo();
   attack.focus();
 }
 
@@ -834,6 +944,7 @@ function startEnemyTurn() {
   flee.disabled = true;
   const enemyName = playMode === "solo" ? soloEnemyName() : "Slime";
   battleMessage.textContent = `The ${enemyName} is taking its turn...`;
+  saveSolo();
   clearTimeout(battleTurnTimer);
   const scheduleGeneration = ++battleScheduleGeneration;
   battleTurnTimer = setTimeout(() => {
@@ -910,9 +1021,10 @@ function closeEncounter() {
   } else if (!dismissedEnemyTurn && (battlePhase === "active" || battlePhase === "fled")) {
     encounterStatus.textContent = "You fled the encounter. Local HP remains unchanged.";
   } else if (battlePhase === "victory") {
-    encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local and unsaved.`;
+    encounterStatus.textContent = `${soloEnemyName()} defeated. Battle results are local.`;
   }
   battlePhase = "idle";
+  saveSolo();
   clearMovementInput();
   battleDialog.close();
   updateEncounterButton();
@@ -958,7 +1070,7 @@ function beginEnemyBattle(health) {
   }
   startPlayerTurn();
   document.querySelector("#battle-rules").textContent = playMode === "solo" ?
-    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses, exact VB6 numeric compatibility and saving are not implemented.` :
+    `Recovered HP-scaled Unarmed attacks, enemy mitigation/defenses, conditional escape, rewards and allocation. Starter HP ${SOLO_CHARACTER_RECORD.hp}/${SOLO_CHARACTER_RECORD.maxHp}, MP ${SOLO_CHARACTER_RECORD.mp}/${SOLO_CHARACTER_RECORD.maxMp}, STR/DEF/DEX/INT ${SOLO_CHARACTER_RECORD.strength}/${SOLO_CHARACTER_RECORD.defense}/${SOLO_CHARACTER_RECORD.dexterity}/${SOLO_CHARACTER_RECORD.intelligence}, fixed skills (Unarmed ${SOLO_CHARACTER_RECORD.unarmed}, Dodge/Parry ${SOLO_CHARACTER_RECORD.dodge}/${SOLO_CHARACTER_RECORD.parry}), ${enemyName} HP ${soloBattle.enemy.hp}/power ${soloBattle.enemy.power}, absent equipment. Combat uses a cancelable logical gauge scheduler; native gauge thresholds and elapsed pacing remain unresolved, and the 550ms presentation delay is provisional. Skill training, weapons, spells, statuses and exact VB6 numeric compatibility are not implemented.` :
     "Prototype battle: attacks deal 2 HP; the Slime takes its turn afterward and hits for 1 HP. HP and results are local and unsaved.";
   if (playMode === "solo") {
     const initiative = randomInteger(2, 4);
@@ -970,3 +1082,35 @@ function beginEnemyBattle(health) {
     }
   }
 }
+
+function restoreBattle(battle) {
+  soloBattle = battle.state;
+  soloBattle.enemy = SUPPORTED_SOLO_ENEMIES.slime;
+  monsterHealth = battle.health;
+  battlePhase = battle.phase;
+  document.querySelector("#battle-player-name").textContent = nickname;
+  document.querySelector("#monster-name").textContent = soloEnemyName();
+  document.querySelector("#battle-rules").textContent =
+    "Battle restored from this browser's local save. Combat pacing and fixtures remain provisional.";
+  battleLog.replaceChildren();
+  battle.log.forEach(addBattleLog);
+  drawBattleCharacter();
+  updateHealth();
+  document.querySelector("#monster-image").src = "./game-assets/slime.jpg";
+  document.querySelector("#monster-image").hidden = false;
+  allocationForm.hidden = battlePhase !== "allocating";
+  attack.disabled = battlePhase !== "active";
+  flee.disabled = battlePhase !== "active";
+  leaveEncounter.hidden = !["victory", "defeat"].includes(battlePhase);
+  leaveEncounter.textContent = "Leave Area";
+  battleMessage.textContent = battlePhase === "allocating" ? "Level increased! Allocate all five points before leaving." :
+    battlePhase === "defeat" ? "Defeated. Leave the area to restore HP and MP at the provisional starting view." :
+      battlePhase === "victory" ? `${soloEnemyName()} defeated! XP and gold credited.` : "Your turn. Attack or flee.";
+  if (battlePhase === "allocating") updateAllocation();
+  battleDialog.showModal();
+  updateEncounterButton();
+  if (battlePhase === "enemy-turn") startEnemyTurn();
+}
+
+const existingSave = readSoloSave();
+if (existingSave) void startSolo(existingSave);

@@ -48,11 +48,10 @@ class GatewayForumTest(unittest.TestCase):
                     try:
                         page = browser.new_page()
                         page.goto(f"http://127.0.0.1:{port}/")
-                        link = page.get_by_role("link", name="Forum Archive", exact=True)
-                        expect(link).to_have_attribute("href", "/forum/")
-                        expect(link).to_have_attribute("target", "_blank")
+                        button = page.get_by_role("button", name="Forum Archive", exact=True)
+                        expect(button).to_be_visible()
                         with page.expect_popup() as popup:
-                            link.click()
+                            button.click()
                         archive = popup.value
                         expect(archive.get_by_role("heading", name="Saved Quest forum")).to_be_visible()
                         self.assertEqual(archive.url, f"http://127.0.0.1:{port}/forum/")

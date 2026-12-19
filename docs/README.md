@@ -10,7 +10,7 @@ Build a browser-native Quest client with useful server-free solo play. Do not st
 
 Already implemented: automatic static asset loading, Llirrem rendering and animated movement, Standard2 blocked-tile membership, solo encounter-tile guards, informational entrance panels, a recovered subset of Unarmed combat, defensive checks, initiative, fleeing, session rewards, capped allocation and defeat-exit HP/MP restoration. Connected registration, sign-in and chat remain a separate loopback prototype. Do not recreate these as new features.
 
-Still provisional: starter character/skills, spawn, Slime data, native combat gauge thresholds and elapsed pacing, browser RNG/numeric equivalence and native movement cadence. The browser uses a separate 550ms presentation delay and a cancelable logical scheduler. Building services do not work, remaining tile actions are unresolved, and solo state resets on reload. The exporter covers 86 candidates; successful export does not establish complete semantics.
+Still provisional: starter character/skills, spawn, Slime data, native combat gauge thresholds and elapsed pacing, browser RNG/numeric equivalence and native movement cadence. The browser uses a separate 550ms presentation delay and a cancelable logical scheduler. Building services do not work and remaining tile actions are unresolved. Supported solo state autosaves locally; it is not a native save or cross-device backup. The exporter covers 86 candidates; successful export does not establish complete semantics.
 
 This catalog covers the outstanding work evidenced by the current README and runbooks. It is not a claim that every feature of the historical game has been discovered.
 
@@ -37,7 +37,7 @@ Each feature has an open tracking issue linking [PR #10](https://github.com/will
 | F13 | [Spells](features/13-spells.md) | [#35](https://github.com/willjasen/quest-rpg/issues/35) | Spell catalog, MP costs and actions absent | F03 MP/INT; F05; F04; F14 for effect-bearing spells |
 | F14 | [Status effects](features/14-status-effects.md) | [#36](https://github.com/willjasen/quest-rpg/issues/36) | Counters partly recovered; named effects absent | F05 scheduling contract; F04 counter widths |
 | F15 | [Progression, defeat and restart lifecycle](features/15-progression-restart.md) | [#37](https://github.com/willjasen/quest-rpg/issues/37) | Core subset exists; callbacks/exit/reset semantics incomplete | F02 map transitions; F05 combat boundaries; F04 |
-| F16 | [Solo save/load](features/16-solo-save-load.md) | [#32](https://github.com/willjasen/quest-rpg/issues/32) | All state lost on reload | F03 schema; F15 snapshot boundary; F06/F11 adapters as added |
+| F16 | [Solo save/load](features/16-solo-save-load.md) | [#32](https://github.com/willjasen/quest-rpg/issues/32) | Browser-local autosave; slots, reset and migration remain | F03 schema; F15 snapshot boundary; F06/F11 adapters as added |
 | F17 | [Rust/WASM engine migration](features/17-rust-wasm.md) | [#34](https://github.com/willjasen/quest-rpg/issues/34) | Paused scaffold; no active WASM gameplay | Explicit resumption; stable F04/F05/F15 engine contracts |
 | F18 | [Browser UI, assets and audio](features/18-browser-ui-assets-audio.md) | [#38](https://github.com/willjasen/quest-rpg/issues/38) | Prototype UI, generic artwork and no native audio parity | Asset rights/formats; feature state contracts as integrated |
 | F19 | [Connected-mode compatibility](features/19-connected-compatibility.md) | [#39](https://github.com/willjasen/quest-rpg/issues/39) | Optional parallel track; gameplay/server parity incomplete | Verified protocol and core state adapters; not needed by solo |
@@ -47,7 +47,7 @@ Each feature has an open tracking issue linking [PR #10](https://github.com/will
 1. Recover and specify foundations: F01, F03 and F04; inventory/skill schemas from F06/F11 and asset needs from F18 can be investigated in parallel.
 2. Make one building useful end-to-end, rather than adding more placeholder panels. Establish F02/F06, then choose Armory, Mining or Witch according to which native rules and data are actually available. Keep F10 behind its solo/server decision.
 3. Complete combat fidelity incrementally: F05 and F11, then F12/F14/F13 and F15. Preserve the implemented normal-value subset while replacing only recovered gaps.
-4. Add versioned saves for supported, stable state through F16, then extend them as features land. Finish the relevant F18 screens/assets/audio without blocking basic gameplay on cosmetic parity.
+4. Extend F16 saves as features land, including deliberate reset, migrations and stronger multi-tab coordination. Finish the relevant F18 screens/assets/audio without blocking basic gameplay on cosmetic parity.
 5. Resume F17 only after a bounded engine baseline is specified and resumption is approved. F19 can proceed independently where protocol evidence is sufficient; it must never become a solo runtime dependency.
 
 These are proposed priorities, not dates or estimates. Recovery gates may change the sequence. Plan research can proceed before implementation dependencies are satisfied.

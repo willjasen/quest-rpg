@@ -1,6 +1,10 @@
 # Runbooks
 
 - [F06 equipment recovery](2026-12-19-issue-110-equipment-recovery.md) — Record Beta 4.4.1 client-side equipment request gates, unequip HP/MP ordering and stat aggregates; separate static findings from inactive-server uncertainties.
+
+- [Autosave branch main sync](2026-12-19-autosave-main-sync.md) — Merge current main while retaining landing-page updates and browser autosave.
+
+- [Browser solo autosave](2026-12-19-browser-autosave.md) — Preserve supported solo progress across reloads in browser-local storage.
 - [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Explain why Java 8 or an absent Ghidra installation blocks a Ghidra trace, and document Intel macOS Homebrew/preflight steps.
 
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
@@ -23,6 +27,7 @@
 - [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
 - [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
 - [Netlify deployment readiness](2026-12-19-netlify-deployment-readiness.md) — Correct the publish-directory configuration and track missing authorized build inputs and site verification.
+- [Netlify web-only deploys](2026-12-19-netlify-web-only-deploys.md) — Skip Git builds without `web/` changes and document the comparison and trigger limitations.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
 - [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
