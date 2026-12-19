@@ -21,7 +21,7 @@ Each feature has an open tracking issue linking [PR #10](https://github.com/will
 | ID | Feature and plan | GitHub issue | Current gap / status | Required inputs |
 | --- | --- | --- | --- | --- |
 | F01 | [World movement and town safety](features/01-world-movement.md) | [#21](https://github.com/willjasen/quest-rpg/issues/21) | Coordinate conversion, cadence, non-Standard2 rules and geographic semantics unresolved | Native movement/map evidence |
-| F02 | [Entrances, interiors and exits](features/02-location-transitions.md) | [#22](https://github.com/willjasen/quest-rpg/issues/22) | Panels exist; generic doors and native transitions do not | F01 coordinate contract; verified destination assets |
+| F02 | [Entrances, interiors and exits](features/02-location-transitions.md) | [#22](https://github.com/willjasen/quest-rpg/issues/22) | Named/unresolved panels and browser return state exist; native interiors and exit coordinates do not | F01 coordinate contract; verified destination assets |
 | F03 | [Character and enemy data](features/03-character-enemy-data.md) | [#25](https://github.com/willjasen/quest-rpg/issues/25) | Starter values, spawn and Slime are fixtures | Recovered initialization and encounter data |
 | F04 | [Numeric and RNG compatibility](features/04-numeric-rng.md) | [#29](https://github.com/willjasen/quest-rpg/issues/29) | Only selected conversions match native behavior | Runtime arithmetic/RNG evidence |
 | F05 | [Combat scheduling](features/05-combat-scheduling.md) | [#23](https://github.com/willjasen/quest-rpg/issues/23) | Initial initiative exists; ongoing turns are provisional | F03 actor state; F04 arithmetic/RNG contract |
