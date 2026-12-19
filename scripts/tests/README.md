@@ -14,7 +14,7 @@ exercise solo movement, encounters, location transitions, starter fixture
 values, selected-enemy rewards and unsupported-enemy feedback using synthetic
 assets. They also verify the recovered Armory category panel, unavailable
 stock/transaction controls, unchanged stats and panel reset/isolation. They cover verified Mining entry, paused movement/encounters, return to
-the entrance position, and provisional notices for chest-related tile actions. From
+the entrance position, and no chest action for Llirrem's region-4 tile 23/33 cells. From
 the project root, using Python 3.13:
 
 ```sh

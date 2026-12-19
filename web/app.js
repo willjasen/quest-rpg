@@ -58,7 +58,7 @@ const soloEncounterTiles = new Set([
 const soloEncounterChance = 1 / 90;
 const soloLocationTiles = new Map([
   [249, "mining"], [119, "armory"], [120, "armory"], [143, "armory"],
-  [329, "witch"], [330, "barracks"], [23, "unresolved"], [33, "unresolved"]
+  [329, "witch"], [330, "barracks"]
 ]);
 const soloNativeExitTargets = Object.freeze({
   mining: Object.freeze({ location: "The Mines", x: -426, y: -1447 }),
@@ -85,10 +85,6 @@ const soloLocations = {
   barracks: { name: "Barracks", automatic: true,
     description: "The native Barracks entrance opens the clan log, not a recovered training service. Clan data and actions are not implemented in solo play yet.",
     destination: "Barracks clan log", destinationKind: "service",
-    nativeExitTarget: null },
-  unresolved: { name: "Chest-related tile action", automatic: false,
-    description: "Native tiles 23 and 33 outside region 4 enable a chest panel and refresh its list and gold display. Chest storage is not implemented in solo play.",
-    destination: "Unresolved", destinationKind: "unresolved",
     nativeExitTarget: null }
 };
 const SOLO_CHARACTER_RECORD = Object.freeze({

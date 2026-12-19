@@ -900,31 +900,16 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#armory")).to_be_hidden()
         expect(self.page.locator("#stats")).to_have_text(stats_before)
 
-    def test_chest_tile_actions_show_notice_and_escape_returns(self):
+    def test_chest_tiles_do_not_expose_actions_in_region_four(self):
         self.page.get_by_role("button", name="Move left").click()
         self.assert_position("97, 101", "safe terrain")
         self.page.get_by_role("button", name="Move up").click()
         self.assert_position("97, 100", "safe terrain")
         for x in (97, 96):
             with self.subTest(x=x):
-                location = self.page.locator("#solo-location")
-                expect(location).not_to_be_visible()
-                expect(self.page.locator("#enter-location")).to_be_enabled()
-                self.page.get_by_role("button", name="Open Chest-related tile action").click()
-                expect(location).to_be_visible()
-                expect(self.page.locator("#location-name")).to_have_text("Chest-related tile action")
-                expect(self.page.locator("#location-description")).to_contain_text(
-                    "outside region 4 enable a chest panel and refresh its list and gold display.")
-                expect(self.page.locator("#location-description")).to_contain_text(
-                    "Chest storage is not implemented in solo play.")
-                expect(self.page.locator("#location-position")).to_have_text(
-                    f"Tile action: Unresolved. Browser position: {x}, 100.")
-                expect(self.page.locator("#location-transition")).to_have_text(
-                    "Native action unavailable: behavior unresolved.")
-                expect(self.page.locator("#find-encounter")).to_be_disabled()
-                self.page.keyboard.press("Escape")
-                expect(location).not_to_be_visible()
                 self.assert_position(f"{x}, 100", "safe terrain")
+                expect(self.page.locator("#location-entry")).to_be_hidden()
+                expect(self.page.locator("#enter-location")).to_be_hidden()
                 if x == 97:
                     self.page.get_by_role("button", name="Move left").click()
                     self.assert_position("96, 100", "safe terrain")
