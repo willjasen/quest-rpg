@@ -458,6 +458,30 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.get_by_role("button", name="Play solo")).to_be_disabled()
         self.assertEqual(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"), "{broken")
 
+    def test_explicit_save_and_load_restore_the_saved_position(self):
+        self.page.get_by_role("button", name="Move left").click()
+        self.assert_position("97, 101", "safe terrain")
+        self.page.get_by_role("button", name="Save now").click()
+        expect(self.page.locator("#save-status")).to_contain_text("Progress saved")
+        saved = self.page.evaluate("localStorage.getItem('quest-solo-save-v1')")
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("98, 101", "safe terrain")
+        self.page.evaluate("""saved => localStorage.setItem('quest-solo-save-v1', saved)""", saved)
+        self.page.get_by_role("button", name="Load saved game").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        self.assert_position("97, 101", "safe terrain")
+
+    def test_reset_save_requires_confirmation_and_returns_to_landing(self):
+        self.page.get_by_role("button", name="Reset saved game").click()
+        dialog = self.page.get_by_role("dialog", name="Reset saved game?")
+        expect(dialog).to_be_visible()
+        dialog.get_by_role("button", name="Cancel").click()
+        expect(dialog).to_be_hidden()
+        self.page.get_by_role("button", name="Reset saved game").click()
+        dialog.get_by_role("button", name="Reset saved game").click()
+        expect(self.page.locator("#play-modes")).to_be_visible()
+        self.assertIsNone(self.page.evaluate("localStorage.getItem('quest-solo-save-v1')"))
+
     def test_other_tab_change_stops_stale_saves(self):
         other = self.context.new_page()
         other.goto(f"http://127.0.0.1:{self.server.server_port}/")

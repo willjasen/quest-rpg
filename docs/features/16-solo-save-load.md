@@ -1,6 +1,6 @@
 # F16: Versioned solo save/load
 
-**Status:** Browser-local autosave and automatic resume implemented for current solo state; explicit slots, reset and migration remain open. [Roadmap](../README.md).
+**Status:** Browser-local autosave, automatic resume, explicit save/load and confirmed reset are implemented for the current solo state; multiple slots and schema migrations remain open. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
