@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Armory catalog source recovery](2026-12-19-armory-catalog-source.md) — Record the native stock-source evidence, schema gate, and solo catalog blocker for issue #84.
+
 - [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
 - [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).
 - [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
