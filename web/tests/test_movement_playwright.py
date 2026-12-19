@@ -1,4 +1,4 @@
-"""Exercise solo movement and encounters with synthetic, non-Quest assets."""
+"""Exercise solo play with bundled assets and movement with synthetic assets."""
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -50,6 +50,32 @@ def synthetic_map():
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
+
+
+class BundledAssetTests(unittest.TestCase):
+    def test_static_site_loads_bundled_game_assets(self):
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(QuietHandler, directory=str(WEB_DIR)))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page()
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.get_by_role("button", name="Play solo").click()
+            expect(page.locator("#world")).to_be_visible()
+            expect(page.locator("#asset-map")).to_have_attribute("data-state", "ready")
+            expect(page.locator("#asset-character")).to_have_attribute("data-state", "ready")
+            self.assertTrue(page.evaluate("""async () => {
+                const image = new Image();
+                image.src = "./game-assets/slime.jpg";
+                await image.decode();
+                return image.naturalWidth > 0 && image.naturalHeight > 0;
+            }"""))
+            browser.close()
 
 
 class SoloMovementTests(unittest.TestCase):
