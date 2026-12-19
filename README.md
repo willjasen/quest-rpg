@@ -55,6 +55,8 @@ The package passes its NSIS CRC check, but the extractor cannot currently decode
 
 The web gateway can serve the saved forum at `/forum/` from the same port. Pass `--forum-dir PATH` with the local `wayback-downloads` directory; DocFind must be on PATH for forum search. No separate forum server is needed. The static solo package does not currently include the local archive.
 
+The browser homepage includes descriptive title and social metadata, a canonical GitHub Pages URL, and public `robots.txt` and `sitemap.xml` files. The static packaging script includes these SEO files. See [the SEO maintenance guidance](AGENTS.md) before changing public metadata or hosting URLs.
+
 #### Solo play
 
 The homepage opens `/forum/` in a new tab. Start the gateway with `--forum-dir` to make that route available.
