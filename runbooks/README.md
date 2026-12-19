@@ -1,5 +1,7 @@
 # Runbooks
 
+- [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
+
 - [Forum Archive homepage link](2026-12-19-forum-archive-home-link.md) — Link the web homepage to the dated public forum capture and verify its destination.
 
 - [Forum search with DocFind](2026-12-19-forum-docfind.md) — index saved replies and search from archived pages.
