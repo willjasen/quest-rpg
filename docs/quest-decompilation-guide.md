@@ -68,6 +68,65 @@ Expect the exact hashes and installer size above; the client's size is not inter
 
 ## Prepare Ghidra and private storage
 
+### Intel macOS preflight
+
+The primary development host is an Intel x86_64 Mac. The repository does not include Ghidra or a JDK, and it must not be assumed that an existing `java` on `PATH` is suitable.
+
+The historical environment used Ghidra 12.2 PUBLIC with JDK 25 or newer. This does not mean every Ghidra task requires those exact versions: **check the selected release's installation guide**. Ghidra 12.2 requires JDK 25 or newer, while Java 8/21 is insufficient. Java 8 may remain the output of `/usr/bin/java` or `java -version` because an old system JVM, app plugin, or explicit `JAVA_HOME` is still selected.
+
+Run this bounded preflight before importing or tracing:
+
+```sh
+uname -m
+command -v brew
+brew info ghidra
+java -version
+/usr/bin/java -version
+```
+
+On Intel macOS, an x86_64 result is expected. A missing Ghidra formula, Java 25, or Java 26 is an environment blocker, not a reason to proceed with objdump, Cutter, Radare2, a previous Ghidra project, or runbook pseudocode.
+
+Homebrew 12.2 is a formula, not a cask. The repository host can verify availability with `brew info ghidra`; it does not require Homebrew and can instead use a separately downloaded official release. Do not install arbitrary third-party packages or execute downloaded installers without the user's authorization and normal checksum/trust checks.
+
+For the current Intel Mac Homebrew environment, the checked package options are:
+
+```sh
+brew install ghidra
+```
+
+The Homebrew `ghidra` formula at the checked revision installs Ghidra 12.2 and declares OpenJDK 25 as a required dependency. It is therefore sufficient to install `ghidra` alone for the dependency; `brew install openjdk@25` is optional only when explicitly managing a separate JDK. On this Intel host, the formula result should remain x86_64; verify with `file`.
+
+OpenJDK formulae are commonly keg-only. Do not rely on `java -version` alone after installation; select the exact JDK directory:
+
+```sh
+JAVA_HOME="$(brew --prefix openjdk@25)/libexec/openjdk.jdk/Contents/Home"
+export JAVA_HOME
+export PATH="$JAVA_HOME/bin:$PATH"
+"$JAVA_HOME/bin/java" -version
+```
+
+If a newer JDK is intentionally selected for the target Ghidra release, set `JAVA_HOME` to that installed JDK and verify its major version. For example, this host has x86_64 OpenJDK 26 available at the Homebrew `openjdk` prefix; use it only if the chosen Ghidra release explicitly supports it.
+
+Locate the installed headless entry instead of guessing a versioned directory:
+
+```sh
+GHIDRA_HEADLESS="$(
+  find "$(brew --prefix ghidra)" -type f \
+    -name analyzeHeadless -perm -111 -print -quit
+)"
+test -n "$GHIDRA_HEADLESS" || {
+  echo "Ghidra analyzeHeadless was not found" >&2
+  exit 1
+}
+test -x "$GHIDRA_HEADLESS"
+"$JAVA_HOME/bin/java" -version
+"$GHIDRA_HEADLESS" -help >/dev/null
+```
+
+The preflight must also verify the Ghidra distribution's architecture and JDK pairing where supplied. Intel macOS requires x86_64 Ghidra/JDK components; do not use an ARM-only Ghidra, JDK or native decompiler binary even if a generic project file can open. A Java 25 or 26 binary from `/usr/local/opt` must be checked with `file "$JAVA_HOME/bin/java"` before use.
+
+Stop and ask for a tool/source decision if Ghidra is absent, Java is 8/21 or otherwise below the release's minimum, `analyzeHeadless` cannot start, native decompiler components are missing, or only ARM binaries are available. Do not substitute a different decompiler, existing pseudocode, or a runbook address as evidence for the requested Ghidra trace.
+
 The historical environment was Ghidra **12.2 PUBLIC** with OpenJDK 26; that release required JDK 25 or newer. Check the release-specific [Ghidra installation instructions](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/InstallationGuide.md) and [repository releases](https://github.com/NationalSecurityAgency/ghidra/releases), since supported JDKs and command-line flags change. Verify the trusted distribution and its published checksums using your organization's process. Do not automatically download or execute arbitrary installers. Set these illustrative paths to existing local installations and an approved private workspace:
 
 ```sh
@@ -303,7 +362,10 @@ As another lifecycle check, the [restart record](../runbooks/2026-12-19-quest-re
 
 | Symptom | Bounded response |
 | --- | --- |
-| JDK rejected | Check the selected release's required JDK, `JAVA_HOME` and `java -version`; do not assume historical JDK 26 is required by every release. |
+| `java -version` prints 1.8 or Java 8 | Java 8 is a legacy system JVM and not sufficient for Ghidra 12.2. Install/select JDK 25+ with a Homebrew formula or the release's supported JDK, set `JAVA_HOME` and `PATH` explicitly, and re-run the preflight. Do not set a Java 8 `JAVA_HOME` and call the decompiler. |
+| Ghidra not found in `brew info`, PATH or Applications | Ghidra has not been installed or the task is using the wrong host/prefix. Do not substitute another decompiler or existing runbook pseudocode. Install only an authorized, checksum-verified distribution or stop for the user's tool decision. |
+| Homebrew says no `ghidra` cask | Use the Ghidra formula where available: `brew info ghidra`, then `brew install ghidra`, or use the official release. Do not invent or use an arbitrary cask/package. |
+| JDK rejected | Check the selected release's required JDK, `JAVA_HOME` and `java -version`; do not assume historical JDK 26 is required by every release. Verify an x86_64 JDK on Intel macOS. |
 | macOS decompiler native executable missing | Check the release installation guide and native-build prerequisites; only then consider the separately authorized `buildNatives` procedure above. |
 | Project path rejected due to hidden ancestor | Use a new project under the ignored non-hidden project parent described above; preserve the old project and private evidence. |
 | Program/project not found or locked | Verify the `.gpr`/`.rep` pair, project parent, case, internal program name and active Ghidra process. Close the other legitimate owner; do not delete lock files or overwrite a live project. |
