@@ -333,6 +333,18 @@ class SoloMovementTests(unittest.TestCase):
         button.click()
         self.assertEqual(self.page.evaluate("window.openArguments"),
                          ["/forum/", "_blank", "noopener,noreferrer"])
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        position = self.page.evaluate("""() => {
+          const arrows = document.querySelector("#map-controls").getBoundingClientRect();
+          const navigation = document.querySelector(".forum-link").getBoundingClientRect();
+          return {
+            belowArrows: navigation.top >= arrows.bottom,
+            belowWorld: navigation.top >= document.querySelector("#world").getBoundingClientRect().bottom
+          };
+        }""")
+        self.assertTrue(position["belowArrows"], position)
+        self.assertTrue(position["belowWorld"], position)
 
     def test_reset_saved_game_control_is_below_and_right_of_map(self):
         position = self.page.evaluate("""() => {
@@ -393,7 +405,26 @@ class SoloMovementTests(unittest.TestCase):
         for width, height in ((1280, 720), (320, 720)):
             with self.subTest(width=width):
                 self.page.set_viewport_size({"width": width, "height": height})
-                self.page.evaluate("window.scrollTo(0, 0)")
+                for name in ("about", "assets", "attribution"):
+                    button = self.page.locator(f"#{name}")
+                    panel = self.page.locator(f"#{name}-panel")
+                    button.hover()
+                    expect(panel).to_be_visible()
+                    bounds = panel.bounding_box()
+                    self.assertGreaterEqual(bounds["x"], 0, (name, bounds))
+                    self.assertGreaterEqual(bounds["y"], 0, (name, bounds))
+                    self.assertLessEqual(bounds["x"] + bounds["width"], width, (name, bounds))
+                    self.assertLessEqual(bounds["y"] + bounds["height"], height, (name, bounds))
+                    panel.get_by_role("button").last.hover()
+                    expect(panel).to_be_visible()
+                    self.page.mouse.move(1, 1)
+                    expect(panel).to_be_hidden()
+
+    def test_bottom_navigation_popups_open_above_buttons(self):
+        for width, height in ((1280, 720), (320, 720)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
                 for name in ("about", "assets", "attribution"):
                     button = self.page.locator(f"#{name}")
                     panel = self.page.locator(f"#{name}-panel")
@@ -405,7 +436,7 @@ class SoloMovementTests(unittest.TestCase):
                     self.assertGreaterEqual(bounds["y"], 0, (name, bounds))
                     self.assertLessEqual(bounds["x"] + bounds["width"], width, (name, bounds))
                     self.assertLessEqual(bounds["y"] + bounds["height"], height, (name, bounds))
-                    self.assertGreaterEqual(bounds["y"], button_bounds["y"] + button_bounds["height"] - 1)
+                    self.assertLessEqual(bounds["y"] + bounds["height"], button_bounds["y"] + 1)
                     panel.get_by_role("button").last.hover()
                     expect(panel).to_be_visible()
                     self.page.mouse.move(1, 1)

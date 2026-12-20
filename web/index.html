@@ -45,6 +45,72 @@
       </form>
       <button id="reset-save-home" type="button" hidden>reset game</button>
     </section>
+    <section id="world" class="panel" hidden>
+      <h2>Welcome, <span id="character"></span></h2>
+      <section id="stats" class="character-stats" aria-label="Character statistics">
+        <section class="stat-group" aria-labelledby="resource-stats-heading">
+          <h3 id="resource-stats-heading">Resources</h3>
+          <dl class="stat-grid">
+            <div class="stat-card"><dt>Level</dt><dd id="stat-level"></dd></div>
+            <div class="stat-card">
+              <dt>HP</dt>
+              <dd><span id="stat-hp-value"></span><progress id="stat-hp-bar" aria-label="Hit points"></progress></dd>
+            </div>
+            <div class="stat-card">
+              <dt>MP</dt>
+              <dd><span id="stat-mp-value"></span><progress id="stat-mp-bar" aria-label="Mana points"></progress></dd>
+            </div>
+            <div class="stat-card"><dt>XP</dt><dd id="stat-xp"></dd></div>
+            <div class="stat-card"><dt>Gold</dt><dd id="stat-gold"></dd></div>
+          </dl>
+        </section>
+        <section class="stat-group" aria-labelledby="attribute-stats-heading">
+          <h3 id="attribute-stats-heading">Attributes</h3>
+          <dl class="stat-grid attribute-grid">
+            <div class="stat-card"><dt>STR</dt><dd id="stat-strength"></dd></div>
+            <div class="stat-card"><dt>DEF</dt><dd id="stat-defense"></dd></div>
+            <div class="stat-card"><dt>DEX</dt><dd id="stat-dexterity"></dd></div>
+            <div class="stat-card"><dt>INT</dt><dd id="stat-intelligence"></dd></div>
+          </dl>
+        </section>
+        <section id="skill-progress" class="stat-group" aria-labelledby="skill-stats-heading">
+          <h3 id="skill-stats-heading">Skills</h3>
+          <dl class="stat-grid skill-grid">
+            <div class="stat-card">
+              <dt>Unarmed</dt>
+              <dd><span id="skill-unarmed-value"></span><progress id="skill-unarmed-bar" aria-label="Unarmed skill progress"></progress><span id="skill-unarmed-progress"></span></dd>
+            </div>
+            <div class="stat-card">
+              <dt>Dodge</dt>
+              <dd><span id="skill-dodge-value"></span><progress id="skill-dodge-bar" aria-label="Dodge skill progress"></progress><span id="skill-dodge-progress"></span></dd>
+            </div>
+            <div class="stat-card">
+              <dt>Parry</dt>
+              <dd><span id="skill-parry-value"></span><progress id="skill-parry-bar" aria-label="Parry skill progress"></progress><span id="skill-parry-progress"></span></dd>
+            </div>
+          </dl>
+        </section>
+        <p id="stats-fallback" hidden></p>
+      </section>
+      <p id="sprite-status" role="status"></p>
+      <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
+      <div id="game-controls">
+        <div id="save-controls" aria-label="Solo save controls">
+          <button id="reset-save" type="button">reset game</button>
+        </div>
+        <div id="map-controls" hidden aria-label="Map controls">
+          <button type="button" data-direction="up" aria-label="Move up">↑</button>
+          <button type="button" data-direction="left" aria-label="Move left">←</button>
+          <button type="button" data-direction="down" aria-label="Move down">↓</button>
+          <button type="button" data-direction="right" aria-label="Move right">→</button>
+        </div>
+      </div>
+      <div id="location-entry" hidden>
+        <h3>Location or tile action</h3>
+        <button id="enter-location" type="button">Open location</button>
+        <p>Known entrances open named panels. Movement and encounters pause until return.</p>
+      </div>
+    </section>
     <div class="forum-link" hidden>
       <div id="about-control" class="info-control">
         <button id="about" type="button" aria-expanded="false" aria-controls="about-panel">
@@ -124,72 +190,6 @@
         <span>Forum Archive</span>
       </button>
     </div>
-    <section id="world" class="panel" hidden>
-      <h2>Welcome, <span id="character"></span></h2>
-      <section id="stats" class="character-stats" aria-label="Character statistics">
-        <section class="stat-group" aria-labelledby="resource-stats-heading">
-          <h3 id="resource-stats-heading">Resources</h3>
-          <dl class="stat-grid">
-            <div class="stat-card"><dt>Level</dt><dd id="stat-level"></dd></div>
-            <div class="stat-card">
-              <dt>HP</dt>
-              <dd><span id="stat-hp-value"></span><progress id="stat-hp-bar" aria-label="Hit points"></progress></dd>
-            </div>
-            <div class="stat-card">
-              <dt>MP</dt>
-              <dd><span id="stat-mp-value"></span><progress id="stat-mp-bar" aria-label="Mana points"></progress></dd>
-            </div>
-            <div class="stat-card"><dt>XP</dt><dd id="stat-xp"></dd></div>
-            <div class="stat-card"><dt>Gold</dt><dd id="stat-gold"></dd></div>
-          </dl>
-        </section>
-        <section class="stat-group" aria-labelledby="attribute-stats-heading">
-          <h3 id="attribute-stats-heading">Attributes</h3>
-          <dl class="stat-grid attribute-grid">
-            <div class="stat-card"><dt>STR</dt><dd id="stat-strength"></dd></div>
-            <div class="stat-card"><dt>DEF</dt><dd id="stat-defense"></dd></div>
-            <div class="stat-card"><dt>DEX</dt><dd id="stat-dexterity"></dd></div>
-            <div class="stat-card"><dt>INT</dt><dd id="stat-intelligence"></dd></div>
-          </dl>
-        </section>
-        <section id="skill-progress" class="stat-group" aria-labelledby="skill-stats-heading">
-          <h3 id="skill-stats-heading">Skills</h3>
-          <dl class="stat-grid skill-grid">
-            <div class="stat-card">
-              <dt>Unarmed</dt>
-              <dd><span id="skill-unarmed-value"></span><progress id="skill-unarmed-bar" aria-label="Unarmed skill progress"></progress><span id="skill-unarmed-progress"></span></dd>
-            </div>
-            <div class="stat-card">
-              <dt>Dodge</dt>
-              <dd><span id="skill-dodge-value"></span><progress id="skill-dodge-bar" aria-label="Dodge skill progress"></progress><span id="skill-dodge-progress"></span></dd>
-            </div>
-            <div class="stat-card">
-              <dt>Parry</dt>
-              <dd><span id="skill-parry-value"></span><progress id="skill-parry-bar" aria-label="Parry skill progress"></progress><span id="skill-parry-progress"></span></dd>
-            </div>
-          </dl>
-        </section>
-        <p id="stats-fallback" hidden></p>
-      </section>
-      <p id="sprite-status" role="status"></p>
-      <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
-      <div id="game-controls">
-        <div id="save-controls" aria-label="Solo save controls">
-          <button id="reset-save" type="button">reset game</button>
-        </div>
-        <div id="map-controls" hidden aria-label="Map controls">
-          <button type="button" data-direction="up" aria-label="Move up">↑</button>
-          <button type="button" data-direction="left" aria-label="Move left">←</button>
-          <button type="button" data-direction="down" aria-label="Move down">↓</button>
-          <button type="button" data-direction="right" aria-label="Move right">→</button>
-        </div>
-      </div>
-      <div id="location-entry" hidden>
-        <h3>Location or tile action</h3>
-        <button id="enter-location" type="button">Open location</button>
-        <p>Known entrances open named panels. Movement and encounters pause until return.</p>
-      </div>
-    </section>
     <dialog id="map-error" aria-labelledby="map-error-title" aria-describedby="map-error-message">
       <h2 id="map-error-title">Unable to start solo play</h2>
       <p id="map-error-message"></p>
