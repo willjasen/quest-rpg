@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 from pathlib import Path
+import re
 import struct
 import subprocess
 
@@ -23,11 +24,28 @@ ASSETS = {
     "/style.css": ("style.css", "text/css"),
     "/robots.txt": ("robots.txt", "text/plain"),
     "/sitemap.xml": ("sitemap.xml", "application/xml"),
+    "/game-assets/client-resources/bitmaps.json":
+        ("game-assets/client-resources/bitmaps.json", "application/json"),
+    "/game-assets/maps/manifest.json": ("game-assets/maps/manifest.json", "application/json"),
+    "/game-assets/music/manifest.json": ("game-assets/music/manifest.json", "application/json"),
 }
 GAME_ASSETS = {
     "/game-assets/llirrem.qmp": ("maps/llirrem.qmp", "application/octet-stream"),
+    "/game-assets/maps/PKmap.qmp": ("PKmap.qmp", "application/octet-stream"),
+    "/game-assets/maps/Rothar.qmp": ("Rothar.qmp", "application/octet-stream"),
+    "/game-assets/maps/dungeon.qmp": ("dungeon.qmp", "application/octet-stream"),
+    "/game-assets/maps/noslin.qmp": ("noslin.qmp", "application/octet-stream"),
+    "/game-assets/maps/velgrad.qmp": ("velgrad.qmp", "application/octet-stream"),
     "/game-assets/standard2.bmp": ("graphics/standard2.bmp", "image/bmp"),
     "/game-assets/slime.jpg": ("graphics/monsters/level1/Slime.jpg", "image/jpeg"),
+    "/game-assets/music/NormalBattle.mid": ("NormalBattle.mid", "audio/midi"),
+    "/game-assets/music/Field.mid": ("Field.mid", "audio/midi"),
+    "/game-assets/music/Llirrem.mid": ("Llirrem.mid", "audio/midi"),
+    "/game-assets/music/CottagesBarracks.mid": ("CottagesBarracks.mid", "audio/midi"),
+    "/game-assets/music/Mines.mid": ("Mines.mid", "audio/midi"),
+    "/game-assets/music/PiggysPub.mid": ("PiggysPub.mid", "audio/midi"),
+    "/game-assets/music/PvPBattle.mid": ("PvPBattle.mid", "audio/midi"),
+    "/game-assets/music/Witch.mid": ("Witch.mid", "audio/midi"),
 }
 REQUIRED_GAME_ASSETS = ("/game-assets/llirrem.qmp", "/game-assets/standard2.bmp")
 CLIENT_ART_ASSETS = (
@@ -126,6 +144,21 @@ async def client_art_asset(request: web.Request) -> web.FileResponse:
         raise web.HTTPNotFound()
     return web.FileResponse(path, headers={
         "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+async def client_bitmap_asset(request: web.Request) -> web.FileResponse:
+    relative = Path(request.match_info["tail"])
+    if (len(relative.parts) != 1 or
+            not re.fullmatch(r"resource-[0-9]+\.bmp", relative.name)):
+        raise web.HTTPNotFound()
+    path = WEB_ROOT / "game-assets" / "client-resources" / "bitmaps" / relative
+    if path.is_symlink() or not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={
+        "Cache-Control": "no-store",
+        "Content-Type": "image/bmp",
         "X-Content-Type-Options": "nosniff",
     })
 
@@ -269,6 +302,7 @@ def main() -> None:
     app.router.add_get("/game-assets/sprites.bmp", sprite_asset)
     app.router.add_get("/game-assets/monsters/{tail:.*}", monster_asset)
     app.router.add_get("/game-assets/client-art/{tail:.*}", client_art_asset)
+    app.router.add_get("/game-assets/client-resources/bitmaps/{tail:.*}", client_bitmap_asset)
     app.router.add_get("/ws", websocket)
     app.router.add_get("/forum", forum_asset)
     app.router.add_get("/forum/{tail:.*}", forum_asset)

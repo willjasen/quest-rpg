@@ -123,6 +123,7 @@ const combatGaugeThreshold = 1;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 loadMonsterGallery();
 loadClientArtworkGallery();
+loadRemainingClientResources();
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
 const locationDialog = document.querySelector("#solo-location");
@@ -216,6 +217,80 @@ async function loadClientArtworkGallery() {
     status.textContent = `${manifest.artwork.length} additional client images available.`;
   } catch (error) {
     status.textContent = "Other client artwork is unavailable; solo gameplay can continue.";
+  }
+}
+
+async function loadRemainingClientResources() {
+  const status = document.querySelector("#client-resources-status");
+  const bitmapGrid = document.querySelector("#client-resources-grid");
+  const mapList = document.querySelector("#client-map-files");
+  const musicList = document.querySelector("#client-music-files");
+  try {
+    const [bitmapResponse, mapResponse, musicResponse] = await Promise.all([
+      fetch("./game-assets/client-resources/bitmaps.json"),
+      fetch("./game-assets/maps/manifest.json"),
+      fetch("./game-assets/music/manifest.json"),
+    ]);
+    if (!bitmapResponse.ok || !mapResponse.ok || !musicResponse.ok) {
+      throw new Error("A client asset catalog is unavailable");
+    }
+    const [bitmapCatalog, mapCatalog, musicCatalog] = await Promise.all([
+      bitmapResponse.json(), mapResponse.json(), musicResponse.json(),
+    ]);
+    if (!Array.isArray(bitmapCatalog.bitmaps) || bitmapCatalog.bitmaps.length !== 238 ||
+        !Array.isArray(mapCatalog.maps) || mapCatalog.maps.length !== 5 ||
+        !Array.isArray(musicCatalog.tracks) || musicCatalog.tracks.length !== 8) {
+      throw new Error("Unsupported client asset catalog");
+    }
+    for (const bitmap of bitmapCatalog.bitmaps) {
+      if (!Number.isSafeInteger(bitmap.id) || bitmap.id === 264 ||
+          !Number.isSafeInteger(bitmap.width) || !Number.isSafeInteger(bitmap.height) ||
+          ![4, 8, 24].includes(bitmap.bitsPerPixel) ||
+          bitmap.src !== `./game-assets/client-resources/bitmaps/resource-${bitmap.id}.bmp`) {
+        throw new Error("Invalid embedded bitmap entry");
+      }
+      const figure = document.createElement("figure");
+      const image = document.createElement("img");
+      image.src = bitmap.src;
+      image.alt = `Embedded client bitmap resource ${bitmap.id}`;
+      image.loading = "lazy";
+      const caption = document.createElement("figcaption");
+      caption.textContent = `Resource ${bitmap.id} · ${bitmap.width} × ${bitmap.height} · ${bitmap.bitsPerPixel}-bit`;
+      figure.append(image, caption);
+      bitmapGrid.append(figure);
+    }
+    for (const map of mapCatalog.maps) {
+      if (typeof map.name !== "string" || typeof map.file !== "string" ||
+          !["standard2", "dungeon"].includes(map.tileset) ||
+          !/^\.\/game-assets\/maps\/[A-Za-z0-9_-]+\.qmp$/.test(map.src) ||
+          map.src !== `./game-assets/maps/${map.file}`) {
+        throw new Error("Invalid map entry");
+      }
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = map.src;
+      link.download = map.file;
+      link.textContent = `${map.name} (${map.width} × ${map.height}, ${map.tileset}) — download`;
+      item.append(link);
+      mapList.append(item);
+    }
+    for (const track of musicCatalog.tracks) {
+      if (typeof track.name !== "string" || typeof track.file !== "string" ||
+          !/^\.\/game-assets\/music\/[A-Za-z0-9_-]+\.mid$/.test(track.src) ||
+          track.src !== `./game-assets/music/${track.file}`) {
+        throw new Error("Invalid MIDI entry");
+      }
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = track.src;
+      link.download = track.file;
+      link.textContent = `${track.name} — download MIDI`;
+      item.append(link);
+      musicList.append(item);
+    }
+    status.textContent = "238 embedded bitmaps, 5 map files and 8 MIDI tracks available.";
+  } catch (error) {
+    status.textContent = "Some embedded client resources are unavailable; solo gameplay can continue.";
   }
 }
 

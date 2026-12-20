@@ -100,6 +100,32 @@ class BundledAssetTests(unittest.TestCase):
                 }));
                 return results.length === 20 && results.every(Boolean);
             }"""))
+            page.locator("#client-resources-gallery summary").click()
+            expect(page.locator("#client-resources-status")).to_have_text(
+                "238 embedded bitmaps, 5 map files and 8 MIDI tracks available.")
+            expect(page.locator("#client-resources-grid figure")).to_have_count(238)
+            expect(page.locator("#client-map-files a")).to_have_count(5)
+            expect(page.locator("#client-music-files a")).to_have_count(8)
+            self.assertTrue(page.evaluate("""async () => {
+                const images = [...document.querySelectorAll("#client-resources-grid img")];
+                const results = await Promise.all(images.map(async (image) => {
+                    image.loading = "eager";
+                    try {
+                        await image.decode();
+                        return image.naturalWidth > 0 && image.naturalHeight > 0;
+                    } catch (error) {
+                        return false;
+                    }
+                }));
+                const assets = [...document.querySelectorAll(
+                    "#client-map-files a, #client-music-files a")];
+                const responses = await Promise.all(assets.map(async (link) => {
+                    try { return (await fetch(link.href)).ok; }
+                    catch (error) { return false; }
+                }));
+                return results.length === 238 && results.every(Boolean) &&
+                    responses.length === 13 && responses.every(Boolean);
+            }"""))
             page.get_by_role("button", name="Play solo").click()
             expect(page.locator("#world")).to_be_visible()
             self.assertTrue(page.evaluate("""async () => {

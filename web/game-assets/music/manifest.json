@@ -1,0 +1,44 @@
+{
+  "tracks": [
+    {
+      "name": "NormalBattle",
+      "file": "NormalBattle.mid",
+      "src": "./game-assets/music/NormalBattle.mid"
+    },
+    {
+      "name": "Field",
+      "file": "Field.mid",
+      "src": "./game-assets/music/Field.mid"
+    },
+    {
+      "name": "Llirrem",
+      "file": "Llirrem.mid",
+      "src": "./game-assets/music/Llirrem.mid"
+    },
+    {
+      "name": "CottagesBarracks",
+      "file": "CottagesBarracks.mid",
+      "src": "./game-assets/music/CottagesBarracks.mid"
+    },
+    {
+      "name": "Mines",
+      "file": "Mines.mid",
+      "src": "./game-assets/music/Mines.mid"
+    },
+    {
+      "name": "PiggysPub",
+      "file": "PiggysPub.mid",
+      "src": "./game-assets/music/PiggysPub.mid"
+    },
+    {
+      "name": "PvPBattle",
+      "file": "PvPBattle.mid",
+      "src": "./game-assets/music/PvPBattle.mid"
+    },
+    {
+      "name": "Witch",
+      "file": "Witch.mid",
+      "src": "./game-assets/music/Witch.mid"
+    }
+  ]
+}

@@ -134,4 +134,6 @@ dialog::backdrop { background: rgb(0 0 0 / 75%); }
   image-rendering: auto;
 }
 .monster-gallery-grid figcaption { font-size: 0.85rem; }
+.client-resource-links { columns: 2; }
+@media (max-width: 40rem) { .client-resource-links { columns: 1; } }
 [hidden] { display: none !important; }
