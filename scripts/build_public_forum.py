@@ -148,7 +148,7 @@ def build_files(boards: list[dict], posts: list[dict], forum_stats: dict) -> dic
         'index.html': page('Quest Online forum archive',
                            search_form() + home),
         'topics/index.html': page('Saved forum topics', search_form() +
-            '<main><h1>Matching posts</h1><p role="status"></p><ol id="results"></ol>'
+            '<main class="forum-layout"><h1>Matching posts</h1><p role="status"></p><ol id="results"></ol>'
             '<h2>Browse by board</h2>' + browse + '</main>'
             '<script type="module" src="/forum/search.js"></script>'),
         'posts.json': json.dumps(posts, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
