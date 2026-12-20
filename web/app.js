@@ -129,6 +129,24 @@ loadMonsterGallery();
 loadClientArtworkGallery();
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
+const gameBoard = document.querySelector("#game-board");
+const gameControls = document.querySelector("#game-controls");
+function fitGameBoard() {
+  if (canvas.hidden || gameBoard.clientHeight === 0) return;
+  const aspect = canvas.width / canvas.height;
+  const controlStyle = getComputedStyle(gameControls);
+  const gap = parseFloat(controlStyle.marginTop);
+  const wideHeight = gameBoard.clientHeight - parseFloat(controlStyle.minHeight) - gap;
+  const wideWidth = Math.min(gameBoard.clientWidth, wideHeight * aspect);
+  gameControls.classList.toggle("compact-controls", wideWidth < 480);
+  const height = gameBoard.clientHeight - gameControls.getBoundingClientRect().height - gap;
+  const width = Math.max(0, Math.floor(Math.min(gameBoard.clientWidth, (height - 2) * aspect + 2)));
+  canvas.style.width = `${width}px`;
+  gameControls.style.width = `${width}px`;
+}
+const gameBoardObserver = new ResizeObserver(fitGameBoard);
+gameBoardObserver.observe(gameBoard);
+gameBoardObserver.observe(gameControls);
 const locationDialog = document.querySelector("#solo-location");
 const armoryPanel = document.querySelector("#armory");
 const armoryCategory = document.querySelector("#armory-category");
