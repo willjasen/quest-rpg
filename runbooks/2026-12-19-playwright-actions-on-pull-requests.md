@@ -22,4 +22,10 @@ triggered by fork pull requests; fork failures remain visible in the PR check.
 
 - `go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/playwright.yml` passed.
 - `git diff --check` passed.
-- A hosted Actions run is required to verify the behavior on GitHub.
+- The hosted workflow ran on pull request creation, and the failure reporter
+  posted the PR, run, and head-commit links to the existing failure issue.
+- The Playwright job ran 53 tests and failed at
+  `test_public_forum` because the page title differed from its expected value.
+  The latest `main` run failed at the same assertion, so this is a pre-existing
+  test failure unrelated to the trigger change; resolving it is outside this
+  task's scope.
