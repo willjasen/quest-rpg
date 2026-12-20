@@ -28,4 +28,4 @@ The requester reviewed the generated forum and authorized adding the sanitized n
 
 ## Current state and recovery
 
-The tracked source is a normalized, filtered JSON export, not a raw archive. Generated `web/forum/` files remain available locally but ignored; rerun `python3 scripts/build_public_forum.py --apply` to recreate them. To undo the generator configuration or layout, revert the task-owned code and documentation changes; raw captures remain untouched.
+The tracked source is a normalized, filtered JSON export, not a raw archive. The feature branch was rebased onto `origin/main` at `302065e`; commits remain on `codex/forum-wayback-build` pending the requested merge. Generated `web/forum/` files remain available locally but ignored; rerun `python3 scripts/build_public_forum.py --apply` to recreate them. To undo the generator configuration or layout, revert the task-owned code and documentation changes; raw captures remain untouched.
