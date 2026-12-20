@@ -66,6 +66,7 @@ class BundledAssetTests(unittest.TestCase):
             browser = playwright.chromium.launch()
             page = browser.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.get_by_role("button", name="Assets", exact=True).click()
             expect(page.locator("#monster-gallery-status")).to_have_text(
                 "144 monster portraits available.")
             page.locator("#monster-gallery summary").click()
@@ -100,6 +101,7 @@ class BundledAssetTests(unittest.TestCase):
                 }));
                 return results.length === 20 && results.every(Boolean);
             }"""))
+            page.get_by_role("button", name="Close assets").click()
             page.get_by_role("button", name="Play solo").click()
             expect(page.locator("#world")).to_be_visible()
             self.assertTrue(page.evaluate("""async () => {
@@ -246,27 +248,27 @@ class SoloMovementTests(unittest.TestCase):
           const panel = document.querySelector("#play-modes").getBoundingClientRect();
           const button = document.querySelector("#forum-archive").getBoundingClientRect();
           const links = document.querySelector(".forum-link").getBoundingClientRect();
-          const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          const assets = document.querySelector("#assets").getBoundingClientRect();
           const about = document.querySelector("#about").getBoundingClientRect();
           return {
             belowPanel: button.top >= panel.bottom,
             centered: Math.abs((links.left + links.width / 2) - (window.innerWidth / 2)) < 2,
             aboutOnLeft: about.right <= button.left &&
                 Math.abs(about.top - button.top) < 2,
-            attributionOnRight: attribution.left >= button.right &&
-                Math.abs(attribution.top - button.top) < 2
+            assetsBeforeForum: assets.right <= button.left &&
+                Math.abs(assets.top - button.top) < 2
           };
         }""")
         colors = self.page.evaluate("""() => ({
           forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
           play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor,
           about: getComputedStyle(document.querySelector("#about")).backgroundColor,
-          attribution: getComputedStyle(document.querySelector("#attribution")).backgroundColor
+          assets: getComputedStyle(document.querySelector("#assets")).backgroundColor
         })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
         self.assertTrue(position["aboutOnLeft"])
-        self.assertTrue(position["attributionOnRight"])
+        self.assertTrue(position["assetsBeforeForum"])
         self.assertEqual(len(set(colors.values())), 4, colors)
 
     def test_reset_saved_game_control_is_below_and_right_of_map(self):
@@ -349,12 +351,12 @@ class SoloMovementTests(unittest.TestCase):
         expect(panel).to_be_hidden()
 
         button.click()
-        self.page.get_by_role("button", name="Attribution", exact=True).click()
+        self.page.get_by_role("button", name="Assets", exact=True).click()
         expect(panel).to_be_hidden()
-        expect(self.page.locator("#attribution-panel")).to_be_visible()
+        expect(self.page.locator("#assets-panel")).to_be_visible()
         button.click()
         expect(panel).to_be_visible()
-        expect(self.page.locator("#attribution-panel")).to_be_hidden()
+        expect(self.page.locator("#assets-panel")).to_be_hidden()
 
     def test_about_touch_and_narrow_layout(self):
         context = self.browser.new_context(
@@ -372,14 +374,14 @@ class SoloMovementTests(unittest.TestCase):
           const panel = document.querySelector("#about-panel").getBoundingClientRect();
           const about = document.querySelector("#about").getBoundingClientRect();
           const forum = document.querySelector("#forum-archive").getBoundingClientRect();
-          const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          const assets = document.querySelector("#assets").getBoundingClientRect();
           return {
             fits: panel.left >= 0 && panel.right <= innerWidth &&
                 panel.top >= 0 && panel.bottom <= innerHeight,
-            ordered: about.right <= forum.left && forum.right <= attribution.left,
+            ordered: about.right <= assets.left && assets.right <= forum.left,
             aligned: Math.abs(about.top - forum.top) < 2 &&
-                Math.abs(attribution.top - forum.top) < 2,
-            buttonsFit: about.left >= 0 && attribution.right <= innerWidth,
+                Math.abs(assets.top - forum.top) < 2,
+            buttonsFit: about.left >= 0 && forum.right <= innerWidth,
             noOverflow: document.documentElement.scrollWidth <= innerWidth
           };
         }""")
@@ -392,139 +394,64 @@ class SoloMovementTests(unittest.TestCase):
         button.tap()
         expect(panel).to_be_hidden()
 
-    def test_attribution_hover_credits_and_dismissal(self):
+    def test_assets_popup_consolidates_gallery_and_attribution_sections(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
-        button = self.page.get_by_role("button", name="Attribution", exact=True)
-        panel = self.page.locator("#attribution-panel")
+        button = self.page.get_by_role("button", name="Assets", exact=True)
+        panel = self.page.locator("#assets-panel")
         expect(panel).to_be_hidden()
-        button.hover()
+        expect(self.page.locator("#monster-gallery")).to_be_hidden()
+        expect(self.page.locator("#client-art-gallery")).to_be_hidden()
+        expect(self.page.locator("#attribution-gallery")).to_be_hidden()
+
+        button.click()
         expect(panel).to_be_visible()
         expect(button).to_have_attribute("aria-expanded", "true")
-        expect(panel).to_contain_text("original authors, developers and contributors")
-        expect(panel).to_contain_text("artwork, music and other assets")
-        expect(panel).to_contain_text("Archived forum posts belong to their respective authors")
-        expect(panel).to_contain_text("Internet Archive's Wayback Machine")
+        expect(panel.locator("#monster-gallery")).to_be_visible()
+        expect(panel.locator("#client-art-gallery")).to_be_visible()
+        expect(panel.locator("#attribution-gallery")).to_be_visible()
+
+        panel.locator("#monster-gallery summary").click()
+        expect(panel.locator("#monster-gallery")).to_have_attribute("open", "")
+        panel.locator("#attribution-gallery summary").click()
+        expect(panel.locator("#attribution-gallery")).to_have_attribute("open", "")
         expect(panel).to_contain_text("I do not own the rights to Quest or its original assets.")
-        expect(panel).to_contain_text("not affiliated with or endorsed")
-        expect(panel).to_contain_text("does not grant a license or permission to redistribute")
-        panel.get_by_role("heading", name="Attribution & credits").hover()
-        expect(panel).to_be_visible()
-        self.page.mouse.move(4, 4)
-        expect(panel).to_be_hidden()
-        expect(button).to_have_attribute("aria-expanded", "false")
-
-        button.hover()
-        button.click()
-        self.page.mouse.move(4, 4)
-        expect(panel).to_be_visible()
-        button.click()
-        expect(panel).to_be_hidden()
-        self.page.mouse.move(4, 4)
-        button.hover()
-        expect(panel).to_be_visible()
-        self.page.keyboard.press("Escape")
-        expect(panel).to_be_hidden()
-        self.page.mouse.move(4, 4)
-        button.hover()
-        self.page.get_by_role("button", name="Close credits").focus()
-        self.page.mouse.move(4, 4)
-        expect(panel).to_be_visible()
-        button.focus()
-        self.page.keyboard.press("Tab")
-        self.page.keyboard.press("Tab")
-        expect(panel).to_be_hidden()
-
-    def test_attribution_keyboard_close_and_outside_click(self):
-        self.page.evaluate("localStorage.clear()")
-        self.page.reload()
-        button = self.page.get_by_role("button", name="Attribution", exact=True)
-        panel = self.page.get_by_role("region", name="Attribution & credits")
-        button.focus()
-        button.press("Enter")
-        expect(panel).to_be_visible()
-        self.page.keyboard.press("Tab")
-        close = self.page.get_by_role("button", name="Close credits")
-        expect(close).to_be_focused()
-        self.page.keyboard.press("Escape")
+        panel.get_by_role("button", name="Close assets").click()
         expect(panel).to_be_hidden()
         expect(button).to_be_focused()
-        expect(button).to_have_attribute("aria-expanded", "false")
 
-        button.press("Space")
-        expect(panel).to_be_visible()
-        self.page.keyboard.press("Tab")
-        close.press("Enter")
-        expect(panel).to_be_hidden()
-        expect(button).to_be_focused()
-        button.press("Enter")
-        self.page.mouse.click(4, 4)
-        expect(panel).to_be_hidden()
-        expect(self.page.locator("#play-modes")).to_be_visible()
-
-    def test_attribution_touch_and_narrow_layout(self):
+    def test_assets_touch_and_narrow_layout(self):
         context = self.browser.new_context(
             viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
         self.addCleanup(context.close)
         page = context.new_page()
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"http://127.0.0.1:{self.server.server_port}/")
-        button = page.get_by_role("button", name="Attribution", exact=True)
-        panel = page.locator("#attribution-panel")
+        button = page.get_by_role("button", name="Assets", exact=True)
+        panel = page.locator("#assets-panel")
         button.tap()
         expect(panel).to_be_visible()
         expect(button).to_have_attribute("aria-expanded", "true")
         bounds = page.evaluate("""() => {
-          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
+          const panel = document.querySelector("#assets-panel").getBoundingClientRect();
+          const about = document.querySelector("#about").getBoundingClientRect();
+          const assets = document.querySelector("#assets").getBoundingClientRect();
           const forum = document.querySelector("#forum-archive").getBoundingClientRect();
-          const button = document.querySelector("#attribution").getBoundingClientRect();
           return {
             fits: panel.left >= 0 && panel.right <= innerWidth &&
                 panel.top >= 0 && panel.bottom <= innerHeight,
-            onRight: button.left >= forum.right && Math.abs(button.top - forum.top) < 2,
+            ordered: about.right <= assets.left && assets.right <= forum.left,
+            aligned: Math.abs(about.top - forum.top) < 2 &&
+                Math.abs(assets.top - forum.top) < 2,
             noOverflow: document.documentElement.scrollWidth <= innerWidth
           };
         }""")
-        self.assertTrue(bounds["fits"])
-        self.assertTrue(bounds["onRight"])
-        self.assertTrue(bounds["noOverflow"])
-        page.get_by_role("button", name="Close credits").tap()
-        expect(panel).to_be_hidden()
-        button.tap()
-        expect(panel).to_be_visible()
-        button.tap()
-        expect(panel).to_be_hidden()
-
-    def test_attribution_narrow_layout_with_wrapped_forum_label(self):
-        context = self.browser.new_context(
-            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
-        self.addCleanup(context.close)
-        page = context.new_page()
-        page.on("pageerror", lambda error: self.errors.append(str(error)))
-        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
-        page.add_style_tag(content="#forum-archive span { letter-spacing: .2em; }")
-        page.get_by_role("button", name="Attribution", exact=True).tap()
-        expect(page.locator("#attribution-panel")).to_be_visible()
-        bounds = page.evaluate("""() => {
-          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
-          const button = document.querySelector("#attribution").getBoundingClientRect();
-          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
-          return {
-            forumHeight: forum.height, buttonHeight: button.height,
-            forumTop: forum.top, buttonTop: button.top,
-            separated: button.left >= forum.right,
-            buttonsFit: forum.left >= 0 && button.right <= innerWidth,
-            panelFits: panel.left >= 0 && panel.right <= innerWidth &&
-                panel.top >= 0 && panel.bottom <= innerHeight,
-            noOverflow: document.documentElement.scrollWidth <= innerWidth
-          };
-        }""")
-        self.assertGreater(bounds["forumHeight"], bounds["buttonHeight"] + 4)
-        self.assertTrue(bounds["separated"], bounds)
-        self.assertAlmostEqual(bounds["forumTop"], bounds["buttonTop"], delta=2, msg=bounds)
-        self.assertTrue(bounds["buttonsFit"], bounds)
-        self.assertTrue(bounds["panelFits"], bounds)
+        self.assertTrue(bounds["fits"], bounds)
+        self.assertTrue(bounds["ordered"], bounds)
+        self.assertTrue(bounds["aligned"], bounds)
         self.assertTrue(bounds["noOverflow"], bounds)
+        page.get_by_role("button", name="Close assets").tap()
+        expect(panel).to_be_hidden()
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")

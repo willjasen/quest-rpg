@@ -39,14 +39,19 @@ main:has(> #play-modes:not([hidden])) > header,
 .forum-link svg { fill: currentColor; flex: 0 0 auto; }
 .info-control { position: relative; flex: 0 0 auto; }
 #about { min-width: 0; background: #85c5b5; }
-#attribution { min-width: 0; background: #b8a4cf; }
+#assets { min-width: 0; background: #b8a4cf; }
 .info-panel { box-sizing: border-box; position: absolute; z-index: 1; bottom: 100%; right: 0; width: min(24rem, calc(100vw - 2rem)); max-height: 60vh; overflow-y: auto; padding: 1.25rem; background: #232e2d; color: #e7e5d8; border: 1px solid #d3b86f; border-radius: .4rem; box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 40%); text-align: left; }
 #about-panel { left: 0; right: auto; }
+#assets-panel { left: 50%; right: auto; transform: translateX(-50%); }
 .info-panel h2 { margin-top: 0; font-size: 1.25rem; }
 .info-panel button { min-width: 0; }
+.asset-dropdown { margin-bottom: .5rem; padding: .75rem; background: #141a1a; border: 1px solid #536054; border-radius: .3rem; }
+.asset-dropdown summary { cursor: pointer; font-weight: bold; }
+.asset-dropdown p { margin-bottom: .5rem; }
 .info-control button:focus-visible { outline: 2px solid #d3b86f; outline-offset: 2px; }
 @media (max-width: 480px) {
   #forum-archive { min-width: 0; }
+  #assets-panel { position: fixed; inset: 1rem 1rem auto; width: auto; max-height: calc(100vh - 2rem); transform: none; }
 }
 label { display: block; margin: .8rem 0; }
 input, select, button { box-sizing: border-box; display: block; width: 100%; padding: .6rem; margin-top: .3rem; font: inherit; }
