@@ -242,7 +242,7 @@ class SoloMovementTests(unittest.TestCase):
         self.page.reload()
         button = self.page.get_by_role("button", name="Forum Archive", exact=True)
         expect(button).to_be_visible()
-        for name in ("About", "Assets", "Forum Archive", "Attribution"):
+        for name in ("About", "Assets", "Attribution", "Forum Archive"):
             expect(self.page.get_by_role("button", name=name, exact=True)).to_be_visible()
         panel = self.page.locator("#play-modes")
         expect(panel).to_be_visible()
@@ -258,9 +258,9 @@ class SoloMovementTests(unittest.TestCase):
             centered: Math.abs((links.left + links.width / 2) - (window.innerWidth / 2)) < 2,
             aboutOnLeft: about.right <= assets.left &&
                 Math.abs(about.top - button.top) < 2,
-            assetsBeforeForum: assets.right <= button.left &&
+            assetsBeforeAttribution: assets.right <= attribution.left &&
                 Math.abs(assets.top - button.top) < 2,
-            attributionAfterForum: button.right <= attribution.left &&
+            attributionBeforeForum: attribution.right <= button.left &&
                 Math.abs(attribution.top - button.top) < 2
           };
         }""")
@@ -274,8 +274,8 @@ class SoloMovementTests(unittest.TestCase):
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
         self.assertTrue(position["aboutOnLeft"])
-        self.assertTrue(position["assetsBeforeForum"])
-        self.assertTrue(position["attributionAfterForum"])
+        self.assertTrue(position["assetsBeforeAttribution"])
+        self.assertTrue(position["attributionBeforeForum"])
         self.assertEqual(len({colors[name] for name in ("forum", "about", "assets", "attribution")}), 4, colors)
         self.page.evaluate("window.open = (...args) => { window.openArguments = args; }")
         button.click()
@@ -436,7 +436,7 @@ class SoloMovementTests(unittest.TestCase):
         page.goto(f"http://127.0.0.1:{self.server.server_port}/")
         button = page.get_by_role("button", name="Assets", exact=True)
         panel = page.locator("#assets-panel")
-        for name in ("About", "Assets", "Forum Archive", "Attribution"):
+        for name in ("About", "Assets", "Attribution", "Forum Archive"):
             expect(page.get_by_role("button", name=name, exact=True)).to_be_visible()
         button.tap()
         expect(panel).to_be_visible()
@@ -445,20 +445,25 @@ class SoloMovementTests(unittest.TestCase):
           const panel = document.querySelector("#assets-panel").getBoundingClientRect();
           const buttons = [...document.querySelectorAll(
               "#about, #assets, #forum-archive, #attribution")];
+          const rectangles = buttons.map(button => button.getBoundingClientRect());
           return {
             fits: panel.left >= 0 && panel.right <= innerWidth &&
                 panel.top >= 0 && panel.bottom <= innerHeight,
             ordered: buttons.map(button => button.id).join(",") ===
-                "about,assets,forum-archive,attribution",
-            buttonsFit: buttons.every(button => {
-              const rect = button.getBoundingClientRect();
-              return rect.left >= 0 && rect.right <= innerWidth;
+                "about,assets,attribution,forum-archive",
+            visuallyOrdered: rectangles.every((rect, index) => {
+              if (!index) return true;
+              const previous = rectangles[index - 1];
+              return rect.top > previous.top + 2 ||
+                  (Math.abs(rect.top - previous.top) <= 2 && rect.left >= previous.right);
             }),
+            buttonsFit: rectangles.every(rect => rect.left >= 0 && rect.right <= innerWidth),
             noOverflow: document.documentElement.scrollWidth <= innerWidth
           };
         }""")
         self.assertTrue(bounds["fits"], bounds)
         self.assertTrue(bounds["ordered"], bounds)
+        self.assertTrue(bounds["visuallyOrdered"], bounds)
         self.assertTrue(bounds["buttonsFit"], bounds)
         self.assertTrue(bounds["noOverflow"], bounds)
         page.get_by_role("button", name="Close assets").tap()
