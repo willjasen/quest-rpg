@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Align the Netlify browser test with the generated forum index title.
 - [F06 inventory and equipment recovery](2026-12-19-f06-inventory-recovery.md) — Trace item and equipment behavior before implementing browser inventory.
 - [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package; keep unsupported maps and MIDI out of gameplay.
 - [Fix hosted 1024px stats labels](2026-12-19-fix-hosted-stats-labels.md) — Keep character-stat labels single-line at the 1024px hosted Chromium breakpoint.
