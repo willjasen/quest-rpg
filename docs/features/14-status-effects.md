@@ -1,10 +1,10 @@
 # F14: Named status effects and counter lifecycle
 
-**Status:** Counter behavior partly recovered; named effects absent. [Roadmap](../README.md).
+**Status:** Counter lifecycle model added for solo; named effects and action sources remain absent. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
-[Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) shows counters `0x4EF836` and `0x4EF838` suppress enemy-gauge increments after readiness checks. This ordering is established, but the effect names and complete application/expiration behavior are not.
+[Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) shows counters `0x4EF836` and `0x4EF838` suppress enemy-gauge increments after readiness checks. This ordering is established. [F14 decompilation](../../runbooks/2026-12-19-f14-status-effect-trace.md) identifies a signed-word attack-record writer, encounter reset, and a client-local attack catalog. The browser has shared counter replacement/tick/cleanup helpers, but no supported solo action applies an effect yet. Native effect names and complete application/expiration behavior remain unresolved.
 
 ## Objective and scope
 
@@ -13,7 +13,7 @@ Implement supported effects with explicit application, ticking, expiration and c
 ## Dependencies and unresolved decisions
 
 - Requires F05's scheduling/tick contract and F04 counter widths.
-- Recover names, sources, durations, stacking/reapplication, immunities and resets. F13 consumes the effect model but is not a prerequisite to recover it.
+- Recover names, sources, durations, stacking/reapplication, immunities and resets; see follow-ups [#238](https://github.com/willjasen/quest-rpg/issues/238) and [#239](https://github.com/willjasen/quest-rpg/issues/239). F13 consumes the effect model but is not a prerequisite to recover it.
 
 ## Implementation plan
 
