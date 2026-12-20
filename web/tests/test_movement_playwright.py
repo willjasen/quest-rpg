@@ -685,6 +685,19 @@ class SoloMovementTests(unittest.TestCase):
                 if width == 1280:
                     self.assertLessEqual(layout["height"], 207.39, layout)
 
+    def test_inventory_view_reports_unavailable_item_data(self):
+        inventory = self.page.locator("#inventory")
+        expect(inventory.locator("ol")).not_to_be_visible()
+        inventory.locator("summary").click()
+        expect(inventory).to_contain_text("does not establish a universal capacity")
+        expect(inventory.locator("ol li")).to_have_count(5)
+        expect(inventory.locator("ol li")).to_have_text(
+            ["Item data unavailable"] * 5)
+        expect(inventory).to_contain_text(
+            "Equipment data, item actions and effects are not implemented.")
+        expect(inventory.locator("button")).to_have_count(0)
+        self.assert_position("98, 101", "safe terrain")
+
     def assert_no_battle(self):
         expect(self.page.locator("#encounter")).not_to_be_visible()
 

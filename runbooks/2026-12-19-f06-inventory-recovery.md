@@ -1,0 +1,26 @@
+# F06 inventory and equipment recovery
+
+## Objective and initial state
+
+Sync with main and recover client inventory and equipment behavior for issue #24 before implementing it. The earlier browser foundation was reverted because its equipment semantics were not supported by client evidence.
+
+## Analysis
+
+Merged `origin/main` into the task branch after it advanced through the NSIS extraction fix, Intel macOS Ghidra setup guidance and updated solo-web instructions. Read the updated `AGENTS.md`, the [decompilation guide](../docs/quest-decompilation-guide.md), the [issue #100 extraction runbook](2026-12-19-issue-100-nsis-client-extraction.md), and the [Intel macOS Ghidra runbook](2026-12-19-ghidra-macos-intel.md). The extractor now decodes all 48 payloads from the archived installer. The `client.exe` payload is 4,521,984 bytes, SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`; this byte-identifies it with the previously analyzed installed client. Historical observations therefore have verified source identity, but the updated guide says not to substitute prior output for a fresh trace in this task.
+
+Analysis is read-only; the client is not executed and no account, game data, or protocol is accessed.
+
+The historical Ghidra 12.2/OpenJDK 26 import used `QuestDecompile.java`; all 84 candidates completed. A separate bounded private Ghidra script decompiled nine selected inventory, item-detail and chest-related routines against that project using `-process client.exe -noanalysis -readOnly`. All nine completed, and the backpack loader and aggregate helpers were cross-checked against bounded x86 disassembly. These are historical results, not a fresh trace for the current continuation. Following the latest `AGENTS.md`, checked `brew list --versions ghidra openjdk openjdk@25 openjdk@21`: Ghidra and `openjdk@25` are absent; OpenJDK 26 and 21 are installed. System `java -version` selects Java 8; the x86_64 OpenJDK 26 executable is at `/usr/local/opt/openjdk/libexec/openjdk.jdk/Contents/Home/bin/java`. `brew info ghidra` reports that Ghidra 12.2 requires `openjdk@25`. Per the user's Homebrew direction, attempted `brew install ghidra`; Homebrew refused because its OpenJDK dependency requires ARM64 on this x86_64 host. Do not bypass the architecture check or substitute prior output/another decompiler. The existing `F06` project has a lock file and remains untouched; no fresh Ghidra trace is available.
+
+## Historical findings and implementation boundary
+
+- On the hash-verified archived executable, prior analysis of `0x485BB0` reads five 36-byte backpack records, including three strings and eight 16-bit values; `0x4863E0` renders five positions. The renderer and loader do not establish a universal inventory capacity, stacking semantics, or the names of individual fields.
+- Prior analysis of `0x45F180` shows the chest equip event checks selected-item presence and existing weapon, armor or potion state before a request. It does not establish a complete local equip transaction. `0x45EEB0` checks for a free backpack entry before a chest-take request; server outcomes remain unknown.
+- Prior analysis of `0x480380` and `0x480360` shows equipment values combined, but individual meanings, conversions and overflow behavior are not established by these aggregates. No item catalog, price, stable ID or effect was inferred.
+- Added an informational browser view with five unavailable positions. It cites observations from the client now byte-verified against the archived installer, without asserting a universal capacity or native item behavior. It provides no item actions, snapshot contract or equipped stats; Unarmed behavior is unchanged.
+
+## Verification and remaining work
+
+After the final main sync, the current extractor's read-only listing decoded all 48 files with zero failures and confirmed valid installer CRC `ca308eef`; `client.exe` is 4,521,984 bytes with SHA-256 `2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c`. A private extraction using the preceding main revision also yielded the same exact hash and byte count. Three targeted Playwright cases had passed for the view, starter fixture and solo rewards; two more passed for the merged Armory and chest behavior. `git diff --check` passed before the latest sync. Ghidra was not rerun: the Homebrew installation attempt was blocked by the ARM64 dependency requirement. The expanded general exporter was interrupted while pausing and is not included in this change. Generated decompilation reports remain private.
+
+Follow-ups: extraction and source correlation are resolved by [#100](https://github.com/willjasen/quest-rpg/issues/100). Open [#108](https://github.com/willjasen/quest-rpg/issues/108) tracks backpack record identity/capacity, [#110](https://github.com/willjasen/quest-rpg/issues/110) equipment semantics, and [#109](https://github.com/willjasen/quest-rpg/issues/109) the validated snapshot and atomic operations. Existing [#84](https://github.com/willjasen/quest-rpg/issues/84), [#85](https://github.com/willjasen/quest-rpg/issues/85), and [#97](https://github.com/willjasen/quest-rpg/issues/97) track catalog, transaction reconciliation and chest behavior. These issues already link back to #24; no duplicate follow-ups are needed. No feature-completion claim is made for #24.

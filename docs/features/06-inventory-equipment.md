@@ -1,6 +1,6 @@
 # F06: Inventory and equipment
 
-**Status:** No usable inventory/equipment implementation. [Roadmap](../README.md).
+**Status:** Informational backpack view only; no usable inventory/equipment model. [Roadmap](../README.md).
 
 ## Existing behavior and evidence
 
@@ -9,6 +9,8 @@
 [Issue #110's client recovery](../../runbooks/2026-12-19-issue-110-equipment-recovery.md) traces seven equip-slot checks, chest occupancy checks, attack/defense aggregates and the local HP/MP update order in unequip handlers. These are static client findings, not proof of server acceptance or intended field semantics. Remaining client-side record semantics and formulas are tracked in [#144](https://github.com/willjasen/quest-rpg/issues/144); the original server is inactive, so [authoritative outcome and rollback evidence](https://github.com/willjasen/quest-rpg/issues/143) remains a separate blocker.
 
 The direct [issue #109 inventory recovery](../../runbooks/2026-12-19-issue-109-inventory-recovery.md) cross-checks the archived client's backpack loader in Ghidra and RetDec. It confirms five loaded records with a 36-byte stride, three string fields and eight Int16 conversions per record; it does not recover stable item IDs, field meanings, quantity/stacking rules, or per-item mutations. The five-record snapshot is not evidence of a universal capacity or an atomic add/remove contract. Backpack identity and capacity remain tracked in [#108](https://github.com/willjasen/quest-rpg/issues/108); no actionable inventory behavior is justified yet.
+
+The informational view added by this branch displays five positions from the hash-verified archived Beta 4.4.1 client, not five known items or a proven universal capacity. Item actions and equipment stats remain unavailable.
 
 ## Objective and scope
 
