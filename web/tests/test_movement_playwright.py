@@ -105,6 +105,13 @@ class BundledAssetTests(unittest.TestCase):
             page.get_by_role("button", name="Close assets").click()
             page.get_by_role("button", name="Play solo").click()
             expect(page.locator("#world")).to_be_visible()
+            page.set_viewport_size({"width": 1920, "height": 1080})
+            page.wait_for_function("document.querySelector('#map').clientWidth > 1100")
+            self.assertTrue(page.locator("#map").evaluate("""map => {
+                const ctx = map.getContext("2d");
+                return [[0, 0], [543, 0], [0, 383], [543, 383], [272, 192]]
+                    .every(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] === 255);
+            }"""))
             self.assertTrue(page.evaluate("""async () => {
                 const image = new Image();
                 image.src = "./game-assets/slime.jpg";
@@ -766,6 +773,75 @@ class SoloMovementTests(unittest.TestCase):
                 self.assertLessEqual(layout["map"]["right"], width)
                 self.assertLessEqual(layout["map"]["bottom"], height + 1)
 
+    def test_solo_viewport_uses_available_space_and_keeps_controls_usable(self):
+        for width, height, minimum_map_width in (
+                (1920, 1080, 1050), (1280, 720, 600), (1024, 768, 650),
+                (375, 720, 340), (320, 480, 140), (667, 375, 250),
+                (844, 390, 300)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.mouse.move(0, 0)
+                self.page.wait_for_function("""() => {
+                    const board = document.querySelector("#game-board");
+                    const map = document.querySelector("#map").getBoundingClientRect();
+                    const controls = document.querySelector("#game-controls");
+                    const gap = parseFloat(getComputedStyle(controls).marginTop);
+                    const available = Math.min(board.clientWidth,
+                        (board.clientHeight - controls.getBoundingClientRect().height - gap - 2) * 544 / 384 + 2);
+                    return Math.abs(map.width - available) < 2;
+                }""")
+                layout = self.page.evaluate("""() => {
+                    const rect = el => el.getBoundingClientRect();
+                    const map = document.querySelector("#map");
+                    const controls = [...document.querySelectorAll(
+                        "#map-controls button, #reset-save, .forum-link > .info-control > button, #forum-archive")];
+                    const fits = el => {
+                        const r = rect(el);
+                        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 &&
+                            r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+                    };
+                    return {
+                        map: rect(map).toJSON(),
+                        stats: [...document.querySelectorAll("#stats dt, #stats dd")].every(fits),
+                        controls: controls.every(el => {
+                            const r = rect(el);
+                            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                            return fits(el) && (hit === el || el.contains(hit));
+                        }),
+                        scroll: document.documentElement.scrollWidth > innerWidth ||
+                            document.documentElement.scrollHeight > innerHeight
+                    };
+                }""")
+                print(f"viewport {width}x{height}: map "
+                      f"{layout['map']['width']:.0f}x{layout['map']['height']:.0f}")
+                self.assertGreaterEqual(layout["map"]["width"], minimum_map_width, layout)
+                self.assertAlmostEqual((layout["map"]["width"] - 2) /
+                                       (layout["map"]["height"] - 2), 544 / 384, delta=.01)
+                self.assertTrue(layout["stats"], layout)
+                self.assertTrue(layout["controls"], layout)
+                self.assertFalse(layout["scroll"], layout)
+                self.page.mouse.wheel(0, 400)
+                self.page.evaluate("window.scrollTo(100, 100)")
+                self.assertEqual(self.page.evaluate("[scrollX, scrollY]"), [0, 0])
+                before = self.page.evaluate("[mapX, mapY]")
+                self.page.get_by_role("button", name="Move left").click()
+                self.assert_position(f"{before[0] - 1}, {before[1]}", "safe terrain")
+                self.page.locator("#map").click()
+                self.page.keyboard.press("ArrowRight")
+                self.assert_position(f"{before[0]}, {before[1]}", "safe terrain")
+                self.page.get_by_role("button", name="reset game", exact=True).click()
+                dialog = self.page.get_by_role("dialog", name="Reset saved game?")
+                expect(dialog).to_be_visible()
+                dialog.get_by_role("button", name="Cancel").click()
+                self.page.get_by_role("button", name="About", exact=True).click()
+                expect(self.page.locator("#about-panel")).to_be_visible()
+                self.page.keyboard.press("Escape")
+                self.page.reload()
+                expect(self.page.locator("#world")).to_be_visible()
+                self.assert_position(f"{before[0]}, {before[1]}", "safe terrain")
+                self.assertGreaterEqual(self.page.locator("#map").bounding_box()["width"],
+                                        minimum_map_width)
+
     def test_character_stats_groups_use_available_width_compactly(self):
         values = (
             "#stat-level", "#stat-hp-value", "#stat-mp-value", "#stat-xp",
@@ -774,9 +850,11 @@ class SoloMovementTests(unittest.TestCase):
             "#skill-dodge-value", "#skill-dodge-progress", "#skill-parry-value",
             "#skill-parry-progress",
         )
-        for width in (1280, 1024, 960, 959, 768, 375, 320):
+        for width, height in (
+                (1280, 900), (1024, 900), (960, 900), (959, 900),
+                (768, 900), (375, 900), (320, 900), (320, 480)):
             with self.subTest(width=width):
-                self.page.set_viewport_size({"width": width, "height": 900})
+                self.page.set_viewport_size({"width": width, "height": height})
                 for selector in values:
                     value = self.page.locator(selector)
                     expect(value).to_be_visible()
@@ -825,12 +903,13 @@ class SoloMovementTests(unittest.TestCase):
                 self.assertTrue(all(card["fits"] for group in layout["groups"]
                                     for card in group["cards"]), layout)
                 if width >= 1024:
-                    self.assertEqual(len({group["top"] for group in layout["groups"]}), 1, layout)
+                    self.assertEqual(len({group["top"] for group in layout["groups"]}), 3, layout)
                     for group in layout["groups"]:
                         self.assertEqual(len({card["top"] for card in group["cards"]}), 1, layout)
                         self.assertTrue(all(card["labelLines"] == 1 for card in group["cards"]), layout)
                 if width == 1280:
-                    self.assertLessEqual(layout["height"], 207.39, layout)
+                    self.assertLessEqual(self.page.locator("#stats").bounding_box()["width"],
+                                         240)
 
     def test_inventory_view_reports_unavailable_item_data(self):
         expect(self.page.locator("#world #inventory")).to_have_count(0)

@@ -32,7 +32,9 @@ class StaticForumTest(unittest.TestCase):
             (forum / 'index.php?topic=42.0').write_text(
                 '<title>Travel advice</title><body>Pages: [<b>1</b>]'
                 '<div id="subject_99"><a href="/forum/index.php/topic,42.msg99.html">Advice</a></div>'
-                '<div class="post"><div>Try meditation between encounters.</div></div></body>')
+                '<div class="post"><div>' +
+                '<p>Try meditation between encounters.</p>' * 80 +
+                '</div></div></body>')
             package = root / 'site'
             subprocess.run([sys.executable, str(ROOT / 'scripts/package_quest_web.py'),
                             '--assets-dir', str(assets), '--forum-dir', str(root / 'archive'),
@@ -64,6 +66,12 @@ class StaticForumTest(unittest.TestCase):
                         self.assertEqual(archive.url, f'http://127.0.0.1:{port}/forum/')
                         archive.get_by_role('link', name='Travel advice').click()
                         expect(archive.locator('.post')).to_contain_text('meditation')
+                        archive.set_viewport_size({'width': 375, 'height': 480})
+                        self.assertTrue(archive.evaluate(
+                            'document.documentElement.scrollHeight > innerHeight'))
+                        archive.mouse.move(180, 200)
+                        archive.mouse.wheel(0, 400)
+                        archive.wait_for_function('scrollY > 0')
                         wasm = []
                         archive.on('response', lambda response: wasm.append(response.status)
                                    if response.url.endswith('/forum/docfind_bg.wasm') else None)

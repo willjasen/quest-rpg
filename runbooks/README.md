@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Expand the solo game viewport](2026-12-19-expand-game-viewport.md) — Fill available play space proportionally without clipping controls or enabling game-page scrolling.
+
 - [Game page fixed viewport](2026-12-19-game-page-fixed-viewport.md) — Scope fixed, non-scrollable layout to the solo game page while preserving forum scrolling.
 - [Bottom navigation popup CI](2026-12-19-bottom-navigation-popup-ci.md) — Preserve popup positioning coverage after the navigation moved to the page bottom.
 - [Move homepage buttons below the arrows](2026-12-19-move-homepage-buttons-below-arrows.md) — Keep About, Assets, Attribution and Forum Archive after the map controls during solo play.
