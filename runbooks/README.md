@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Game page fixed viewport](2026-12-19-game-page-fixed-viewport.md) — Scope fixed, non-scrollable layout to the solo game page while preserving forum scrolling.
 - [Chest dispatcher RetDec cross-check](2026-12-19-chest-retdec-cross-check.md) — Compare the chest tile branch with assembly and document a misleading RetDec predicate.
 - [Provisional blue chest screen](2026-12-19-blue-chest-screen.md) — Match the reported chest to the bundled map and open a limited solo screen without inventing storage.
 - [Limit Playwright to browser test inputs](2026-12-19-playwright-input-paths.md) — Skip workflow-only changes while retaining browser, test, fixture, script and dependency coverage.
