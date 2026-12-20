@@ -35,7 +35,8 @@ body:has(.forum-layout) {
 
 body:has(.forum-layout) > nav,
 .forum-layout {
-  max-width: 1540px;
+  box-sizing: border-box;
+  max-width: 1100px;
   margin: 0 auto 16px;
   border-radius: 16px;
   background: var(--surface);
@@ -91,7 +92,8 @@ body:has(.forum-layout) > nav {
 .forum-info h2 { font-size: 1.25em; }
 
 body:has(.forum-layout) form[role="search"] {
-  max-width: 1540px;
+  box-sizing: border-box;
+  max-width: 1100px;
   margin: 0 auto 16px;
 }
 
@@ -159,7 +161,7 @@ nav[aria-label="Archive navigation"] button {
   .forum-board-info { grid-column: 1 / -1; }
   .forum-board-last { grid-column: 1 / -1; }
   .forum-category h1 { margin: 1.2em 0; }
-  body:has(.forum-layout) form[role="search"] { margin: 0 6px 8px; }
+  body:has(.forum-layout) form[role="search"] { margin: 0 auto 8px; }
   #wrapper { width: auto !important; margin: 8px; }
   #header, #content_section, #footer_section { padding: 8px; }
   table { display: block; overflow-x: auto; }
