@@ -23,6 +23,7 @@ The requester reviewed the generated forum and authorized adding the sanitized n
 - A pattern scan across all 1,986 post titles, bodies, authors and dates found no remaining URLs, email addresses, IP addresses, phone numbers, long numeric identifiers or credential/session patterns.
 - Parsed `netlify.toml` with Python `tomllib`; confirmed the required source, pinned DocFind build command and source-aware deploy skip paths.
 - Generated `/forum/` and `/forum/board/16/` returned HTTP 200 from the local server. Browser inspection confirmed the six three-column index rows, non-expandable index, missing-post labels, archived aggregate forum stats, and the Game Mechanics description and saved topic link.
+- `python -m unittest web.tests.test_netlify_forum_playwright -v` — passed after updating the browser flow to navigate from the compact index through a board page to a saved topic. The test also checks the Game Mechanics description.
 - Local preview remains running with `python3 -m http.server 8080 --bind 127.0.0.1 --directory web` in the feature worktree.
 
 ## Current state and recovery
