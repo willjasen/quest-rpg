@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Limit Playwright to browser test inputs](2026-12-19-playwright-input-paths.md) — Skip workflow-only changes while retaining browser, test, fixture, script and dependency coverage.
 - [Restrict Playwright to feature branch pull requests](2026-12-19-playwright-feature-branches.md) — Run browser validation against pull request heads, never pushes or merges to main.
 - [Move inventory and equipment under Assets](2026-12-19-inventory-assets-panel.md) — Place the solo inventory notice in the Assets menu instead of below character stats.
 - [Fix forum navigation CI overlap](2026-12-19-forum-navigation-ci-fix.md) — Reserve space for navigation links and the centered title across font metrics.

@@ -8,12 +8,21 @@ on:
       - opened
       - synchronize
       - reopened
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'protocol/**'
-      - 'research/**'
-      - 'runbooks/**'
+    paths:
+      - 'web/**'
+      - '!web/**/*.md'
+      - 'wayback/forum-source.json'
+      - 'requirements-playwright.txt'
+      - 'requirements-web.txt'
+      - 'scripts/build_public_forum.py'
+      - 'scripts/forum_preview.css'
+      - 'scripts/forum_reader.js'
+      - 'scripts/forum_search.js'
+      - 'scripts/package_forum_static.py'
+      - 'scripts/package_quest_web.py'
+      - 'scripts/quest_registration_server.py'
+      - 'scripts/quest_web_gateway.py'
+      - 'scripts/serve_forum.py'
 
 permissions:
   contents: read
