@@ -29,7 +29,7 @@ body:has(.forum-layout) {
   max-width: none !important;
   margin: 0;
   padding: 20px clamp(12px, 2vw, 34px);
-  font-size: clamp(16px, 1.75vw, 30px);
+  font-size: 16px;
   line-height: 1.55;
 }
 
@@ -77,6 +77,7 @@ body:has(.forum-layout) > nav {
   background: transparent;
 }
 
+.forum-board + .forum-board { border-top: 2px solid var(--border); padding-top: 1rem; }
 .forum-board-info,
 .forum-board-stats,
 .forum-board-last { min-width: 0; }

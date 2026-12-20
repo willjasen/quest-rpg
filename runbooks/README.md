@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Forum text size and section dividers](2026-12-19-forum-text-size-dividers.md) — Reduce oversized forum typography and separate consecutive board sections.
 - [F06 inventory and equipment recovery](2026-12-19-f06-inventory-recovery.md) — Trace item and equipment behavior before implementing browser inventory.
 - [Generate the forum from a Wayback source](2026-12-19-wayback-forum-build.md) — Build the forum index and board pages from the sanitized tracked snapshot; configure Netlify to regenerate it on each build.
 - [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package; keep unsupported maps and MIDI out of gameplay.
