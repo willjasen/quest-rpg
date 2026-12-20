@@ -44,6 +44,14 @@ class NetlifyForumTest(unittest.TestCase):
                             self.assertGreater(last['y'], stats['y'])
                         if width == 1920:
                             self.assertAlmostEqual(layout['width'], 1100, delta=1)
+                        page.goto(f'http://127.0.0.1:{server.server_port}/forum/topics/')
+                        topics_nav = page.get_by_role(
+                            'navigation', name='Archive navigation').bounding_box()
+                        topics_layout = page.locator('.forum-layout').bounding_box()
+                        self.assertAlmostEqual(topics_nav['x'], nav['x'], delta=1)
+                        self.assertAlmostEqual(topics_nav['width'], nav['width'], delta=1)
+                        self.assertAlmostEqual(topics_nav['x'], topics_layout['x'], delta=1)
+                        self.assertAlmostEqual(topics_nav['width'], topics_layout['width'], delta=1)
             finally:
                 browser.close()
                 server.shutdown()
