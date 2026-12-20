@@ -333,6 +333,18 @@ class SoloMovementTests(unittest.TestCase):
         button.click()
         self.assertEqual(self.page.evaluate("window.openArguments"),
                          ["/forum/", "_blank", "noopener,noreferrer"])
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        position = self.page.evaluate("""() => {
+          const arrows = document.querySelector("#map-controls").getBoundingClientRect();
+          const navigation = document.querySelector(".forum-link").getBoundingClientRect();
+          return {
+            belowArrows: navigation.top >= arrows.bottom,
+            belowWorld: navigation.top >= document.querySelector("#world").getBoundingClientRect().bottom
+          };
+        }""")
+        self.assertTrue(position["belowArrows"], position)
+        self.assertTrue(position["belowWorld"], position)
 
     def test_reset_saved_game_control_is_below_and_right_of_map(self):
         position = self.page.evaluate("""() => {

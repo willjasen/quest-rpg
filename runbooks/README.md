@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Move homepage buttons below the arrows](2026-12-19-move-homepage-buttons-below-arrows.md) — Keep About, Assets, Attribution and Forum Archive after the map controls during solo play.
 - [Chest dispatcher RetDec cross-check](2026-12-19-chest-retdec-cross-check.md) — Compare the chest tile branch with assembly and document a misleading RetDec predicate.
 - [Provisional blue chest screen](2026-12-19-blue-chest-screen.md) — Match the reported chest to the bundled map and open a limited solo screen without inventing storage.
 - [Limit Playwright to browser test inputs](2026-12-19-playwright-input-paths.md) — Skip workflow-only changes while retaining browser, test, fixture, script and dependency coverage.
