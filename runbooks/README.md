@@ -1,9 +1,13 @@
 # Runbooks
 
 - [Move inventory and equipment under Assets](2026-12-19-inventory-assets-panel.md) — Place the solo inventory notice in the Assets menu instead of below character stats.
+- [Fix forum navigation CI overlap](2026-12-19-forum-navigation-ci-fix.md) — Reserve space for navigation links and the centered title across font metrics.
+- [Sync the centered forum title branch with main](2026-12-19-center-forum-title-base-sync.md) — Merge the latest base while preserving the navigation layout and forum topic dividers.
+- [Center the forum title in navigation](2026-12-19-center-forum-title-navigation.md) — Move the forum title into a centered, responsive navigation slot and verify it with Playwright.
 - [Keep header pop-ups in the viewport](2026-12-19-header-popup-viewport.md) — Prevent About, Assets and Attribution panels from clipping during solo play.
 - [Topic post dividers](2026-12-19-topic-post-dividers.md) — Separate consecutive posts on saved forum topic pages with a theme-aware divider.
 - [Narrow the forum index](2026-12-19-narrow-forum-index.md) — Align and constrain the forum index layout across desktop and mobile.
+- [Forum Info Center section](2026-12-19-forum-info-center-section.md) — Give the forum Info Center a distinct, responsive, theme-aware card beneath the board list.
 - [Forum Playwright main sync](2026-12-19-forum-playwright-main-sync.md) — Sync the forum test with the Wayback generator and verify the current workflow.
 - [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Record the earlier static forum title and navigation fix, superseded by the Wayback generator.
 - [Forum text size and section dividers](2026-12-19-forum-text-size-dividers.md) — Reduce oversized forum typography and separate consecutive board sections.

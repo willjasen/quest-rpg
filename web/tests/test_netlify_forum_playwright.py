@@ -73,6 +73,18 @@ class NetlifyForumTest(unittest.TestCase):
                 forum.goto(origin + '/forum')
                 expect(forum.get_by_role('heading', name='Quest General')).to_be_visible()
                 expect(forum.locator('details')).to_have_count(0)
+                info = forum.locator('.forum-info')
+                expect(info.get_by_role(
+                    'heading', name='Quest - Free Online RPG - Info Center')).to_be_visible()
+                expect(info.get_by_role('heading', name='Forum Stats')).to_be_visible()
+                self.assertEqual(info.evaluate(
+                    '(el) => getComputedStyle(el).borderLeftWidth'), '6px')
+                light_info_background = info.evaluate(
+                    '(el) => getComputedStyle(el).backgroundColor')
+                self.assertNotEqual(
+                    light_info_background,
+                    forum.locator('.forum-layout').evaluate(
+                        '(el) => getComputedStyle(el).backgroundColor'))
                 forum.get_by_role('link', name='Game Mechanics', exact=True).click()
                 expect(forum.get_by_text('Explanation and Discussion. Hits, crits, Power', exact=False)).to_be_visible()
                 forum.goto(origin + '/forum/')
@@ -100,6 +112,15 @@ class NetlifyForumTest(unittest.TestCase):
                 expect(forum.locator('article:target')).to_be_visible()
                 forum.get_by_role('button', name='Theme: Light').click()
                 expect(forum.locator('html')).to_have_attribute('data-theme', 'dark')
+                forum.goto(origin + '/forum/')
+                info = forum.locator('.forum-info')
+                dark_info_background = info.evaluate(
+                    '(el) => getComputedStyle(el).backgroundColor')
+                self.assertNotEqual(dark_info_background, light_info_background)
+                self.assertNotEqual(
+                    dark_info_background,
+                    forum.locator('.forum-layout').evaluate(
+                        '(el) => getComputedStyle(el).backgroundColor'))
             finally:
                 browser.close()
                 server.shutdown()

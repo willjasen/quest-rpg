@@ -88,8 +88,15 @@ body:has(.forum-layout) > nav {
 .forum-board-stats { line-height: 1.55; }
 .forum-board-last strong { font-weight: 700; }
 .forum-board-last small { color: #8c4b1c; background: #fff; padding: 0 .12em; }
-.forum-info { margin-top: 3.5em; }
-.forum-info h2 { font-size: 1.25em; }
+.forum-info {
+  margin-top: 3.5em;
+  padding: 1.5em clamp(16px, 2vw, 28px);
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--link);
+  border-radius: 12px;
+  background: var(--page);
+}
+.forum-info h2 { margin-top: 0; font-size: 1.25em; }
 
 body:has(.forum-layout) form[role="search"] {
   box-sizing: border-box;
@@ -142,14 +149,27 @@ input, button, select, textarea {
 }
 
 nav[aria-label="Archive navigation"] {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  flex-wrap: wrap;
   gap: 1rem;
   background: var(--surface);
   color: var(--text);
   border-radius: 6px;
   padding: 12px;
+}
+
+nav[aria-label="Archive navigation"] .archive-nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-width: 0;
+}
+
+nav[aria-label="Archive navigation"] .archive-brand {
+  font-weight: 600;
+  text-align: center;
 }
 
 nav[aria-label="Archive navigation"] button {
@@ -159,6 +179,24 @@ nav[aria-label="Archive navigation"] button {
   margin-left: auto;
 }
 
+@media (max-width: 800px) {
+  nav[aria-label="Archive navigation"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "links theme" "brand brand";
+  }
+  nav[aria-label="Archive navigation"] .archive-nav-links {
+    grid-area: links;
+  }
+  nav[aria-label="Archive navigation"] .archive-brand {
+    grid-area: brand;
+  }
+  nav[aria-label="Archive navigation"] button {
+    grid-area: theme;
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 700px) {
   body:has(.forum-layout) { padding: 8px; font-size: 16px; }
   body:has(.forum-layout) > nav, .forum-layout { padding: 14px; border-radius: 8px; }
@@ -166,6 +204,7 @@ nav[aria-label="Archive navigation"] button {
   .forum-board-info { grid-column: 1 / -1; }
   .forum-board-last { grid-column: 1 / -1; }
   .forum-category h1 { margin: 1.2em 0; }
+  .forum-info { margin-top: 2em; padding: 1em; }
   body:has(.forum-layout) form[role="search"] { margin: 0 auto 8px; }
   #wrapper { width: auto !important; margin: 8px; }
   #header, #content_section, #footer_section { padding: 8px; }
