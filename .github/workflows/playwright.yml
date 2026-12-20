@@ -8,23 +8,35 @@ on:
       - opened
       - synchronize
       - reopened
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'protocol/**'
-      - 'research/**'
-      - 'runbooks/**'
+    paths:
+      - 'web/**'
+      - '!web/**/*.md'
+      - 'wayback/forum-source.json'
+      - 'requirements-playwright.txt'
+      - 'requirements-web.txt'
+      - 'scripts/build_public_forum.py'
+      - 'scripts/forum_preview.css'
+      - 'scripts/forum_reader.js'
+      - 'scripts/forum_search.js'
+      - 'scripts/package_forum_static.py'
+      - 'scripts/package_quest_web.py'
+      - 'scripts/quest_registration_server.py'
+      - 'scripts/quest_web_gateway.py'
+      - 'scripts/serve_forum.py'
 
 permissions:
   contents: read
 
 jobs:
   playwright:
+    if: github.head_ref != 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         id: checkout
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-python@v6
         id: setup_python
         with:

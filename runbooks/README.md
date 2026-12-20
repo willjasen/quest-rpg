@@ -1,5 +1,7 @@
 # Runbooks
 
+- [Limit Playwright to browser test inputs](2026-12-19-playwright-input-paths.md) — Skip workflow-only changes while retaining browser, test, fixture, script and dependency coverage.
+- [Restrict Playwright to feature branch pull requests](2026-12-19-playwright-feature-branches.md) — Run browser validation against pull request heads, never pushes or merges to main.
 - [Move inventory and equipment under Assets](2026-12-19-inventory-assets-panel.md) — Place the solo inventory notice in the Assets menu instead of below character stats.
 - [Fix forum navigation CI overlap](2026-12-19-forum-navigation-ci-fix.md) — Reserve space for navigation links and the centered title across font metrics.
 - [Sync the centered forum title branch with main](2026-12-19-center-forum-title-base-sync.md) — Merge the latest base while preserving the navigation layout and forum topic dividers.
@@ -67,7 +69,7 @@
 - [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
 - [F07 RetDec cross-check](2026-12-19-f07-retdec-cross-check.md) — Independently cross-check bounded F07 client routines in RetDec against exact-hash Ghidra exports and assembly.
 - [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
-- [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
+- [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Record the original main-push failure reporting setup, superseded by pull-request reporting.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
 - [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
@@ -79,7 +81,7 @@
 - [Netlify deployment readiness](2026-12-19-netlify-deployment-readiness.md) — Correct the publish-directory configuration and track missing authorized build inputs and site verification.
 - [Netlify web-only deploys](2026-12-19-netlify-web-only-deploys.md) — Skip Git builds without `web/` changes and document the comparison and trigger limitations.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
-- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
+- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Record the original main-push browser suite, superseded by pull-request validation.
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
 - [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
 - [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
