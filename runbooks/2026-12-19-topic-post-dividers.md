@@ -9,6 +9,7 @@ Track issue #253: add a visible dividing line between posts on saved forum topic
 - Add a 1px theme-aware top border and 24px top padding between consecutive topic articles.
 - Leave the first topic article unchanged by using an adjacent-sibling selector.
 - Extend the Netlify forum Playwright test to verify first-post and consecutive-post border styles on a rendered topic page.
+- Correct the follow-up live-topic rendering bug by tagging rendered topic posts explicitly instead of relying on the main wrapper class.
 
 ## Verification
 

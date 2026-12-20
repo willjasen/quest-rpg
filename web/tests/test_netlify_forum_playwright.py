@@ -73,16 +73,16 @@ class NetlifyForumTest(unittest.TestCase):
                 forum.get_by_role('link', name='5.0 FAQ', exact=True).click()
                 expect(forum).to_have_title('5.0 FAQ · Quest Online forum archive')
                 expect(forum.locator('#subject_28783')).to_contain_text('Evil Cat')
-                topic_articles = forum.locator('main:not(.forum-layout) article')
-                if topic_articles.count() > 1:
-                    first_article = topic_articles.first
-                    second_article = topic_articles.nth(1)
-                    self.assertEqual(first_article.evaluate(
-                        '(el) => getComputedStyle(el).borderTopWidth'), '0px')
-                    self.assertEqual(second_article.evaluate(
-                        '(el) => getComputedStyle(el).borderTopWidth'), '1px')
-                    self.assertEqual(second_article.evaluate(
-                        '(el) => getComputedStyle(el).borderTopStyle'), 'solid')
+                topic_articles = forum.locator('article.topic-post')
+                self.assertGreater(topic_articles.count(), 1)
+                first_article = topic_articles.first
+                second_article = topic_articles.nth(1)
+                self.assertEqual(first_article.evaluate(
+                    '(el) => getComputedStyle(el).borderTopWidth'), '0px')
+                self.assertEqual(second_article.evaluate(
+                    '(el) => getComputedStyle(el).borderTopWidth'), '1px')
+                self.assertEqual(second_article.evaluate(
+                    '(el) => getComputedStyle(el).borderTopStyle'), 'solid')
                 forum.get_by_role('searchbox').fill('meditation')
                 forum.get_by_role('searchbox').press('Enter')
                 expect(forum).to_have_title('Saved forum topics')
