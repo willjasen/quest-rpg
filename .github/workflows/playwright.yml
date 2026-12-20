@@ -20,11 +20,14 @@ permissions:
 
 jobs:
   playwright:
+    if: github.head_ref != 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
         id: checkout
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: actions/setup-python@v6
         id: setup_python
         with:
