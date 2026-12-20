@@ -14,6 +14,8 @@ Fresh [native movement decompilation](../../runbooks/2026-12-19-f01-native-movem
 
 [Issue 80 coordinate contract](../../runbooks/2026-12-19-issue-80-coordinate-contract.md) records the native symbolic probe formula, 32-unit initialized dimensions, signed 16-bit `__vbaFpI2` conversion and per-map row-major indexing. Width and Height are PictureBox getters, but their runtime values and unit scaling are unverified. The browser currently uses zero-based integer tile indices and rejects out-of-range and blocked steps before animation. No verified conversion maps native raw X/Y to browser tiles, so the `(98,101)` browser start remains provisional.
 
+The [RetDec coordinate follow-up](../../runbooks/2026-12-19-issue-80-retdec-coordinate-recovery.md) independently cross-checks the probe and activation instructions against the exact client extracted from the archived installer. The index has a signed-word multiply/sign-extension boundary, and activation assigns Width/Height values 539/854. Runtime getter values, array-edge behavior and raw-to-browser origin remain unverified; no native coordinate mapping is implemented.
+
 ## Objective and scope
 
 Replace provisional raw-to-tile conversion and movement/encounter cadence with documented native behavior. Recover other map rules and geographic location semantics without imposing a guessed safe-town rectangle.
