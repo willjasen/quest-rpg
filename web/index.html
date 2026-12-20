@@ -93,16 +93,18 @@
         <p id="stats-fallback" hidden></p>
       </section>
       <p id="sprite-status" role="status"></p>
-      <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
-      <div id="game-controls">
-        <div id="save-controls" aria-label="Solo save controls">
-          <button id="reset-save" type="button">reset game</button>
-        </div>
-        <div id="map-controls" hidden aria-label="Map controls">
-          <button type="button" data-direction="up" aria-label="Move up">↑</button>
-          <button type="button" data-direction="left" aria-label="Move left">←</button>
-          <button type="button" data-direction="down" aria-label="Move down">↓</button>
-          <button type="button" data-direction="right" aria-label="Move right">→</button>
+      <div id="game-board">
+        <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
+        <div id="game-controls">
+          <div id="save-controls" aria-label="Solo save controls">
+            <button id="reset-save" type="button">reset game</button>
+          </div>
+          <div id="map-controls" hidden aria-label="Map controls">
+            <button type="button" data-direction="up" aria-label="Move up">↑</button>
+            <button type="button" data-direction="left" aria-label="Move left">←</button>
+            <button type="button" data-direction="down" aria-label="Move down">↓</button>
+            <button type="button" data-direction="right" aria-label="Move right">→</button>
+          </div>
         </div>
       </div>
       <div id="location-entry" hidden>

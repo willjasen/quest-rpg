@@ -74,7 +74,8 @@ button { cursor: pointer; background: #d3b86f; color: #171a16; border: 0; font-w
 button:disabled { opacity: .5; cursor: not-allowed; }
 #chat { min-height: 8rem; max-height: 18rem; overflow-y: auto; background: #141a1a; padding: .6rem; }
 #chat p { margin: .4rem 0; overflow-wrap: anywhere; }
-#map { display: block; width: auto; max-width: 100%; height: auto; max-height: clamp(180px, calc(100dvh - 28rem), 384px); margin-inline: auto; image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
+#game-board { width: fit-content; max-width: 100%; margin-inline: auto; }
+#map { display: block; width: auto; max-width: 100%; height: auto; max-height: clamp(180px, calc(100dvh - 28rem), 384px); image-rendering: pixelated; border: 1px solid #536054; background: #141a1a; }
 #map:focus { outline: none; }
 #asset-status { margin-top: .8rem; padding: .6rem .8rem; border: 1px solid #536054; background: #141a1a; }
 #asset-status h3 { margin-top: 0; }
@@ -84,6 +85,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 #asset-status [data-state="ready"] { color: #b7d49f; }
 #game-controls {
   position: relative;
+  width: 100%;
   min-height: 3rem;
   margin-top: .5rem;
 }
