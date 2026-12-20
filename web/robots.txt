@@ -1,4 +1,4 @@
 User-agent: *
 Allow /
 
-Sitemap: https://willjasen.github.io/quest-rpg/sitemap.xml
+Sitemap: https://quest-rpg.netlify.app/sitemap.xml
