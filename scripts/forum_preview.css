@@ -138,13 +138,29 @@ input, button, select, textarea {
 
 nav[aria-label="Archive navigation"] {
   display: flex;
+  position: relative;
   align-items: center;
-  flex-wrap: wrap;
   gap: 1rem;
   background: var(--surface);
   color: var(--text);
   border-radius: 6px;
   padding: 12px;
+}
+
+nav[aria-label="Archive navigation"] .archive-nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1rem;
+  min-width: 0;
+}
+
+nav[aria-label="Archive navigation"] .archive-brand {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  text-align: center;
 }
 
 nav[aria-label="Archive navigation"] button {
@@ -154,9 +170,27 @@ nav[aria-label="Archive navigation"] button {
   margin-left: auto;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   body:has(.forum-layout) { padding: 8px; font-size: 16px; }
   body:has(.forum-layout) > nav, .forum-layout { padding: 14px; border-radius: 8px; }
+  nav[aria-label="Archive navigation"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "links theme" "brand brand";
+  }
+  nav[aria-label="Archive navigation"] .archive-nav-links {
+    grid-area: links;
+    flex-wrap: wrap;
+  }
+  nav[aria-label="Archive navigation"] .archive-brand {
+    position: static;
+    grid-area: brand;
+    transform: none;
+  }
+  nav[aria-label="Archive navigation"] button {
+    grid-area: theme;
+    margin-left: 0;
+  }
   .forum-board { grid-template-columns: minmax(0, 1fr) auto; gap: 10px 16px; }
   .forum-board-info { grid-column: 1 / -1; }
   .forum-board-last { grid-column: 1 / -1; }
