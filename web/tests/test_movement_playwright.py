@@ -850,9 +850,11 @@ class SoloMovementTests(unittest.TestCase):
             "#skill-dodge-value", "#skill-dodge-progress", "#skill-parry-value",
             "#skill-parry-progress",
         )
-        for width in (1280, 1024, 960, 959, 768, 375, 320):
+        for width, height in (
+                (1280, 900), (1024, 900), (960, 900), (959, 900),
+                (768, 900), (375, 900), (320, 900), (320, 480)):
             with self.subTest(width=width):
-                self.page.set_viewport_size({"width": width, "height": 900})
+                self.page.set_viewport_size({"width": width, "height": height})
                 for selector in values:
                     value = self.page.locator(selector)
                     expect(value).to_be_visible()

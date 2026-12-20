@@ -45,7 +45,7 @@ Existing popup, battle, location, recovery and homepage cases also pass.
 | 1280 x 720 | 724 x 512 |
 | 1024 x 768 | 722 x 510 |
 | 375 x 720 | 341 x 241 |
-| 320 x 480 | 145 x 103 |
+| 320 x 480 | 257 x 182 |
 | 667 x 375 | 282 x 200 |
 | 844 x 390 | 303 x 214 |
 
@@ -55,9 +55,22 @@ before versus 1234 x 872 after at 1920 x 1080, and 387 x 274 before versus 724 x
 at 1920 x 1080. Before/after desktop and mobile screenshots were inspected and
 kept in session artifacts, not Git.
 
+## CI follow-up
+
+The initial PR check ([run 50572298271](https://github.com/willjasen/quest-rpg/actions/runs/50572298271))
+failed only at 320 x 480: Ubuntu Chromium measured a 104 x 74 map against the
+140 px minimum, while the other 60 tests and all setup steps passed. The layout
+left the three skill progress fields stacked at this narrow, short size, making
+the result sensitive to platform font metrics. Compact short-portrait stats now
+place each skill's value, bar and progress text on one line; the test also checks
+that every stat card remains unclipped at 320 x 480. The two targeted viewport
+and stats tests pass locally, measuring 257 x 182 at that size.
+
 The game has no page scrolling; the complete map, controls and statistics remain
 accessible at the tested sizes. Aspect-ratio preservation leaves some lateral
 space on wide monitors. Very short portrait screens still require a small map to
 retain all statistics and controls; increasing it further would require a
 different interaction design. Verification used Chromium, not physical mobile
-devices or other browser engines. No native-game fidelity claim is made.
+devices or other browser engines. The updated 320 x 480 measurement is local
+macOS Chromium; CI is Linux Chromium and is verified independently. No
+native-game fidelity claim is made.
