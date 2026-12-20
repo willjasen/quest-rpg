@@ -582,11 +582,11 @@ class SoloMovementTests(unittest.TestCase):
             "content",
             "Explore a browser-native solo prototype of Quest RPG, with Llirrem movement, local encounters and recovered combat rules.")
         expect(self.page.locator('link[rel="canonical"]')).to_have_attribute(
-            "href", "https://willjasen.github.io/quest-rpg/")
+            "href", "https://quest-rpg.netlify.app/")
         expect(self.page.locator('meta[property="og:type"]')).to_have_attribute(
             "content", "website")
         expect(self.page.locator('meta[property="og:url"]')).to_have_attribute(
-            "content", "https://willjasen.github.io/quest-rpg/")
+            "content", "https://quest-rpg.netlify.app/")
         expect(self.page.locator('meta[name="twitter:card"]')).to_have_attribute(
             "content", "summary")
 
@@ -595,13 +595,13 @@ class SoloMovementTests(unittest.TestCase):
             robots = response.read().decode("utf-8")
         self.assertIn("Allow /", robots)
         self.assertIn(
-            "Sitemap: https://willjasen.github.io/quest-rpg/sitemap.xml",
+            "Sitemap: https://quest-rpg.netlify.app/sitemap.xml",
             robots)
 
         with urllib.request.urlopen(f"{base}/sitemap.xml") as response:
             sitemap = response.read().decode("utf-8")
         self.assertIn(
-            "<loc>https://willjasen.github.io/quest-rpg/</loc>",
+            "<loc>https://quest-rpg.netlify.app/</loc>",
             sitemap)
 
     def test_homepage_is_solo_only(self):

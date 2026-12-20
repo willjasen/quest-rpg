@@ -79,6 +79,7 @@
 - [Run Playwright Actions on pull requests](2026-12-19-playwright-actions-on-pull-requests.md) — Run browser validation on pull request updates and report same-repository failures before merge.
 - [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
 - [Netlify deployment readiness](2026-12-19-netlify-deployment-readiness.md) — Correct the publish-directory configuration and track missing authorized build inputs and site verification.
+- [Issue #105 Netlify hostname verification](2026-12-19-issue-105-netlify-hostname.md) — Confirm the production hostname and align homepage and crawler metadata.
 - [Netlify web-only deploys](2026-12-19-netlify-web-only-deploys.md) — Skip Git builds without `web/` changes and document the comparison and trigger limitations.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
 - [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Record the original main-push browser suite, superseded by pull-request validation.
