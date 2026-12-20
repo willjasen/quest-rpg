@@ -402,10 +402,18 @@ class SoloMovementTests(unittest.TestCase):
         expect(panel).to_be_hidden()
 
     def test_header_popups_stay_in_viewport_during_solo_play(self):
+        self.page.evaluate("""() => {
+          const spacer = document.createElement("div");
+          spacer.style.height = "800px";
+          document.querySelector(".forum-link").after(spacer);
+        }""")
         for width, height in ((1280, 720), (320, 720)):
             with self.subTest(width=width):
                 self.page.set_viewport_size({"width": width, "height": height})
-                self.page.evaluate("window.scrollTo(0, 0)")
+                self.page.evaluate("""() => {
+                  const button = document.querySelector("#about");
+                  window.scrollTo(0, button.getBoundingClientRect().top + scrollY - 30);
+                }""")
                 for name in ("about", "assets", "attribution"):
                     button = self.page.locator(f"#{name}")
                     panel = self.page.locator(f"#{name}-panel")
@@ -423,12 +431,37 @@ class SoloMovementTests(unittest.TestCase):
                     self.page.mouse.move(1, 1)
                     expect(panel).to_be_hidden()
 
+    def test_bottom_navigation_popups_open_above_buttons(self):
+        for width, height in ((1280, 720), (320, 720)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+                for name in ("about", "assets", "attribution"):
+                    button = self.page.locator(f"#{name}")
+                    panel = self.page.locator(f"#{name}-panel")
+                    button.hover()
+                    expect(panel).to_be_visible()
+                    bounds = panel.bounding_box()
+                    button_bounds = button.bounding_box()
+                    self.assertGreaterEqual(bounds["x"], 0, (name, bounds))
+                    self.assertGreaterEqual(bounds["y"], 0, (name, bounds))
+                    self.assertLessEqual(bounds["x"] + bounds["width"], width, (name, bounds))
+                    self.assertLessEqual(bounds["y"] + bounds["height"], height, (name, bounds))
+                    self.assertLessEqual(bounds["y"] + bounds["height"], button_bounds["y"] + 1)
+                    panel.get_by_role("button").last.hover()
+                    expect(panel).to_be_visible()
+                    self.page.mouse.move(1, 1)
+                    expect(panel).to_be_hidden()
+
     def test_pinned_popup_repositions_on_scroll_and_resize(self):
         self.page.set_viewport_size({"width": 1280, "height": 720})
         self.page.evaluate("""() => {
           const spacer = document.createElement("div");
           spacer.style.height = "800px";
           document.querySelector(".forum-link").before(spacer);
+          const trailingSpacer = document.createElement("div");
+          trailingSpacer.style.height = "800px";
+          document.querySelector(".forum-link").after(trailingSpacer);
           const button = document.querySelector("#assets");
           window.scrollTo(0, button.getBoundingClientRect().top + scrollY - 620);
         }""")
