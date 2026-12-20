@@ -2,6 +2,7 @@ const topic = new URLSearchParams(location.search).get("topic");
 
 function renderPost(post) {
     const article = document.createElement("article");
+    article.className = "topic-post";
     article.id = post.href.split("#")[1];
     const header = document.createElement("header");
     const link = document.createElement("a");

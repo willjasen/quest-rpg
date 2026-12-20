@@ -109,7 +109,7 @@ main:not(.forum-layout) {
 
 main:not(.forum-layout) .board-intro { font-size: 1.1em; }
 main:not(.forum-layout) article { background: transparent; box-shadow: none; }
-main:not(.forum-layout) article + article {
+article.topic-post + article.topic-post {
   margin-top: 0;
   padding-top: 24px;
   border-top: 1px solid var(--border);
