@@ -71,6 +71,10 @@ const soloRestartNearTownTarget = Object.freeze({
   y: -3036,
 });
 const soloLocations = {
+  chest: { name: "Chest", automatic: true,
+    description: "This chest screen is a provisional solo adaptation. Storage, items and gold transactions are not available.",
+    destination: "Solo chest screen", destinationKind: "service",
+    nativeExitTarget: null },
   mining: { name: "Mining", automatic: true,
     description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet.",
     destination: "The Mines", destinationKind: "interior",
@@ -960,6 +964,7 @@ function soloEncounterTerrainReady() {
 function currentSoloLocation() {
   if (playMode !== "solo" || !worldMap) return null;
   const tile = worldMap.tiles[mapY * worldMap.width + mapX];
+  if (mapX === 101 && mapY === 91 && tile === 23) return soloLocations.chest;
   return soloLocations[soloLocationTiles.get(tile)] || null;
 }
 
