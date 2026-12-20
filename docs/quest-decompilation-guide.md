@@ -68,6 +68,56 @@ Expect the exact hashes and installer size above; the client's size is not inter
 
 ## Prepare Ghidra and private storage
 
+### Intel macOS preflight
+
+The primary development host is an Intel x86_64 Mac. The repository does not include Ghidra or a JDK, and it must not be assumed that an existing `java` on `PATH` is suitable.
+
+The historical environment used Ghidra 12.2 PUBLIC with JDK 25 or newer. This does not mean every Ghidra task requires those exact versions: **check the selected release's installation guide**. Ghidra 12.2 requires JDK 25 or newer, while Java 8/21 is insufficient. Java 8 may remain the output of `/usr/bin/java` or `java -version` because an old system JVM, app plugin, or explicit `JAVA_HOME` is still selected.
+
+Run this bounded preflight before importing or tracing:
+
+```sh
+uname -m
+command -v brew
+brew info ghidra
+java -version
+/usr/bin/java -version
+```
+
+On Intel macOS, an x86_64 result is expected. If no compatible Ghidra distribution and JDK are available, stop and resolve the environment using the verified installation route below; do not substitute another decompiler, a previous Ghidra project, or runbook pseudocode. A missing Homebrew formula alone is not a blocker when the authorized official release is installed and verified.
+
+Homebrew provides Ghidra as a formula, but `brew info ghidra` only reports formula metadata; it neither proves the formula is installed nor that its dependencies are architecture-compatible. In the verified Intel environment, `brew install ghidra` failed because the formula required an arm64-only OpenJDK 25 dependency. Do not repeatedly retry an incompatible formula or assume `brew --prefix` establishes a successful install.
+
+The verified fallback for this host was the official Ghidra 12.2 PUBLIC release archive, whose published SHA-256 is `2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67`, plus the already installed x86_64 Homebrew OpenJDK 26.0.2.1. The release page and exact procedure are recorded in the [Intel verified-install runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md). Use an official distribution only with the user's authorization and verify its published checksum; never substitute arbitrary third-party packages.
+
+OpenJDK formulae are commonly keg-only. Do not rely on `java -version` alone; select an installed compatible JDK explicitly:
+
+```sh
+JAVA_HOME="$(brew --prefix openjdk)/libexec/openjdk.jdk/Contents/Home"
+export JAVA_HOME
+export PATH="$JAVA_HOME/bin:$PATH"
+"$JAVA_HOME/bin/java" -version
+```
+
+If another JDK formula is intentionally selected for the target Ghidra release, set `JAVA_HOME` to that installed JDK and verify its major version and architecture. On the verified host, `brew --prefix openjdk` selected x86_64 OpenJDK 26.0.2.1, which satisfied Ghidra 12.2's JDK 25+ requirement. Verify `file "$JAVA_HOME/bin/java"` before use.
+
+Point `GHIDRA_HOME` at the checksum-verified Ghidra distribution and use its headless entry instead of assuming Homebrew's prefix or guessing a versioned directory:
+
+```sh
+GHIDRA_HEADLESS="$GHIDRA_HOME/support/analyzeHeadless"
+test -x "$GHIDRA_HEADLESS" || {
+  echo "Ghidra analyzeHeadless was not found" >&2
+  exit 1
+}
+"$JAVA_HOME/bin/java" -version
+```
+
+The preflight must also verify the Ghidra distribution's architecture and JDK pairing where supplied. Intel macOS requires x86_64 Ghidra/JDK components; do not use an ARM-only Ghidra, JDK or native decompiler binary even if a generic project file can open. A Java 25 or 26 binary from `/usr/local/opt` must be checked with `file "$JAVA_HOME/bin/java"` before use.
+
+On the verified Ghidra 12.2 installation, `analyzeHeadless -help` printed its usage text but returned exit status 1. Do not use that command as a zero-exit health check; verify that the launcher exists and use a successful authorized import/export as the operational check.
+
+Stop and ask for a tool/source decision if Ghidra is absent, Java is 8/21 or otherwise below the release's minimum, `analyzeHeadless` cannot start, native decompiler components are missing, or only ARM binaries are available. If Homebrew dependencies are incompatible, use the authorized official-release/native-build procedure in the [verified Intel runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md); do not substitute a different decompiler, existing pseudocode, or a runbook address as evidence for the requested Ghidra trace.
+
 The historical environment was Ghidra **12.2 PUBLIC** with OpenJDK 26; that release required JDK 25 or newer. Check the release-specific [Ghidra installation instructions](https://github.com/NationalSecurityAgency/ghidra/blob/master/GhidraDocs/InstallationGuide.md) and [repository releases](https://github.com/NationalSecurityAgency/ghidra/releases), since supported JDKs and command-line flags change. Verify the trusted distribution and its published checksums using your organization's process. Do not automatically download or execute arbitrary installers. Set these illustrative paths to existing local installations and an approved private workspace:
 
 ```sh
@@ -82,14 +132,14 @@ test -x "$GHIDRA_HOME/support/analyzeHeadless"
 test -f "$CLIENT"
 ```
 
-On macOS the historical distribution lacked native decompiler tools. If needed, consult that release's official native-build instructions and prerequisites, then, **only with separate authorization**, build inside the trusted Ghidra installation:
+On macOS the verified Ghidra 12.2 distribution lacked native x86_64 decompiler tools. If needed, consult that release's official native-build instructions and prerequisites, then, **only with separate authorization**, build inside the trusted Ghidra installation. The wrapper must run from its Gradle project directory; running it from the Ghidra root fails:
 
 ```sh
-cd "$GHIDRA_HOME"
-support/gradle/gradlew --no-daemon buildNatives
+cd "$GHIDRA_HOME/support/gradle"
+./gradlew --no-daemon buildNatives
 ```
 
-Return to the repository root before using `$PWD` in later examples. A native build may need a compatible toolchain, Gradle dependencies and network access; check the release instructions first. Do not claim a version or command was verified in the present task.
+The verified build produced `Ghidra/Features/Decompiler/build/os/mac_x86_64/decompile` and `sleigh`. Return to the repository root before using `$PWD` in later examples. A native build may need a compatible toolchain, Gradle dependencies and network access; check the release instructions first. For the observed setup, tool versions, checksum and failure/resolution details, see the [Intel verified-install runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md).
 
 Suggested private layout (examples only):
 
@@ -156,7 +206,7 @@ Read the current Java source immediately before an authorized run; examples are 
 
 | Script | Arguments following script name | Scope, bounds and output |
 | --- | --- | --- |
-| [`QuestDecompile.java`](../scripts/ghidra/QuestDecompile.java) | `OUTPUT` | Current source lists **86** labeled candidates; 69 was the earlier building-services milestone. Uses the containing function, not necessarily an exact entry; 60 seconds per function. Writes `LABEL.c`, `summary.tsv`, `references.tsv`, `global_references.tsv`, `main_method_slots.tsv`. It has no Armory-style 8,192-byte cap. |
+| [`QuestDecompile.java`](../scripts/ghidra/QuestDecompile.java) | `OUTPUT` | Current source lists **103** labeled candidates, including the chest equip helper, equipment aggregate caller, stat-refresh predecessor, equipment-name consumer and its callers, pending-flag write candidates and unequip-action callers; 69 was the earlier building-services milestone. Uses the containing function, not necessarily an exact entry; 60 seconds per function. Writes `LABEL.c`, `summary.tsv`, `references.tsv`, `global_references.tsv`, `main_method_slots.tsv`. It has no Armory-style 8,192-byte cap. |
 | [`QuestArmoryFollowup.java`](../scripts/ghidra/QuestArmoryFollowup.java) | `OUTPUT` | Six exact entries: item detail `0x49CBA0`, player item detail `0x49C1D0`, quantity available `0x49BBB0`, quantity unavailable `0x49BCE0`, controls `0x4AFAB0` and `0x4AFB60`. Writes completed `LABEL.c`, summary, incoming, outgoing, globals and indirect-call TSVs. |
 | [`QuestArmoryDispatch.java`](../scripts/ghidra/QuestArmoryDispatch.java) | `OUTPUT SELECTOR` | Explicit bounded selector required. Writes completed `LABEL.c`, existing-instruction `LABEL.asm`, `summary.tsv`, `strings.tsv`, `incoming.tsv`, `outgoing.tsv`, `globals.tsv`, `indirect_calls.tsv`. |
 | [`QuestSaleLiteralRefs.java`](../scripts/ghidra/QuestSaleLiteralRefs.java) | `OUTPUT` | Six exact BSTRs in `[0x414000, 0x430000)`, `literal_refs.tsv` and `LITERAL-ADDRESS.asm` existing-instruction contexts within roughly `0x70` bytes of each instruction reference. No summary file. |
@@ -254,6 +304,8 @@ The exact historical client imports `MSVBVM60.DLL` despite the `VB5!` metadata s
 
 For this exact hash, `frmMain` object info is `0x40B20C`; its object pointer is at info `+0x18`, with 212 methods and name-pointer array `0x4142EC`. The private descriptor is read at info `+0x0C`; its public-prototype-table pointer is at descriptor **`+0x18`, not `+0x14`**, and resolves to `0x4491A8`. The general exporter validates these values before writing slots. Public method names and prototype slots survive; null name pointers indicate unnamed/private entries, including event entries. They are not original private control names.
 
+The `frmMain` `OptionalObjectInfo` is at `0x40B244`; its 224-entry `ControlInfo` table begins at `0x40B28C` with a `0x28`-byte stride. The `wIndex` and name pointer in entries `0x61` and `0x62` identify `cmdtradedecline` and `cmdtradeaccept`. In the ranged call sites, getter offsets `0x5EC` and `0x5F0` each imply the same control-getter base when subtracting four bytes per index (`0x468`). This paired slot arithmetic corroborates the serialized names, but is not an independent interface definition. The separate setter slot `0x8C` remains unidentified: its call arguments and nearby control metadata do not establish the property name or runtime side effects. See the [ranged-control evidence record](../runbooks/2026-12-19-identify-ranged-action-control.md).
+
 Derive the private slot base from the highest validated public prototype offset plus four: historically `0x7E8`. Enumerate **all** unnamed entries in order, including private/event entries; omitting events shifts later ordinals. For ordinary procedures `i = 1..211`, the historically checked thunk starts at `0x41311A + 13*i`; verify its expected bytes and `E9` opcode before decoding. Its signed 32-bit displacement begins at thunk `+9`; target is `thunk + 13 + sign_extended_disp32`. Procedure zero has a nonstandard first stub and remains unresolved; do not force it into this formula.
 
 Independently cross-check all four recorded anchors: `0x934 -> 0x4B6FB0`, `0x938 -> 0x4B7480`, `0xA60 -> 0x4CBEC0`, and `0xA64 -> 0x4CBF40`. A mismatch invalidates the derived table for that source/analysis. Slot arithmetic is evidence of a target, not proof of a private label, control getter identity or event binding. Corroborate public names, private inferred labels, getter offsets and event bindings separately using prototypes, caller instructions, serialized form metadata and consumers. See [building services recovery](../runbooks/2026-12-19-building-services-recovery.md).
@@ -303,8 +355,12 @@ As another lifecycle check, the [restart record](../runbooks/2026-12-19-quest-re
 
 | Symptom | Bounded response |
 | --- | --- |
-| JDK rejected | Check the selected release's required JDK, `JAVA_HOME` and `java -version`; do not assume historical JDK 26 is required by every release. |
-| macOS decompiler native executable missing | Check the release installation guide and native-build prerequisites; only then consider the separately authorized `buildNatives` procedure above. |
+| `java -version` prints 1.8 or Java 8 | Java 8 is a legacy system JVM and not sufficient for Ghidra 12.2. Select a verified x86_64 JDK 25+ with `JAVA_HOME` and `PATH` explicitly; the observed host used its existing Homebrew OpenJDK 26. Do not set a Java 8 `JAVA_HOME` and call the decompiler. |
+| `GHIDRA_HOME` unset or `support/analyzeHeadless` missing | Verify the authorized installation path and architecture; do not infer installation from `brew info`. On the observed Intel host, use the authorized checksum-verified release/native-build route or stop for the user's tool decision. |
+| Homebrew's Ghidra formula has an incompatible dependency | `brew info` is not proof that the formula can install on this architecture. The observed Intel host's formula required arm64 OpenJDK 25; use the checksum-verified official release/native-build route in the [Intel setup runbook](../runbooks/2026-12-19-ghidra-intel-verified-install.md) if authorized. |
+| `analyzeHeadless -help` prints usage but exits 1 | This is the observed Ghidra 12.2 behavior; do not treat the help command's exit status as an installation failure. Verify the executable path and architecture, then use a successful authorized import/export. |
+| JDK rejected | Check the selected release's required JDK, `JAVA_HOME` and `java -version`; do not assume historical JDK 26 is required by every release. Verify an x86_64 JDK on Intel macOS. |
+| macOS decompiler native executable missing | Check the release installation guide and native-build prerequisites; only then consider the separately authorized `buildNatives` procedure above, from `$GHIDRA_HOME/support/gradle/`. |
 | Project path rejected due to hidden ancestor | Use a new project under the ignored non-hidden project parent described above; preserve the old project and private evidence. |
 | Program/project not found or locked | Verify the `.gpr`/`.rep` pair, project parent, case, internal program name and active Ghidra process. Close the other legitimate owner; do not delete lock files or overwrite a live project. |
 | Missing function or incorrect boundary | Confirm the exact address and source hash, inspect surrounding instructions and references, and check analysis completed. A missing exact entry differs from a containing function. Do not blindly create or force boundaries. |

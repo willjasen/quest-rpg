@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bugs · Quest Online forum archive</title><script>(() => {
+  const savedMode = localStorage.getItem('forum-theme');
+  let mode = ['light', 'dark'].includes(savedMode)
+    ? savedMode
+    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const apply = () => {
+    document.documentElement.dataset.theme = mode;
+    const button = document.getElementById('theme-toggle');
+    if (button) button.textContent = `Theme: ${mode[0].toUpperCase()}${mode.slice(1)}`;
+  };
+  apply();
+  document.addEventListener('DOMContentLoaded', () => {
+    apply();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      mode = mode === 'light' ? 'dark' : 'light';
+      localStorage.setItem('forum-theme', mode);
+      apply();
+    });
+  });
+})();</script><style>body{max-width:54rem;margin:2rem auto;padding:0 1rem;font:17px/1.6 system-ui}a{color:#174b87} input,button{font:inherit} input{width:min(65%,30rem)} ol li{margin-bottom:1rem;overflow-wrap:anywhere}</style><link rel="stylesheet" href="/forum/forum-preview.css"><nav aria-label="Archive navigation"><a href="/forum/">Forum home</a> <a href="/forum/topics/">Browse saved topics</a> <button type="button" id="theme-toggle">Theme: Light</button></nav><h1>Bugs · Quest Online forum archive</h1><main class="forum-layout"><p><a href="/forum/">Quest General</a> / Bugs</p><p>Please first search to make sure the bug has not been reported or fixed; include a detailed report and screenshot if possible.</p><p>2860 posts · 394 topics at capture; 29 discussions have saved text.</p><ul><li><a href="/forum/?topic=3027">*FIXED* file not found: quest\graphics\.bmp&#x27;</a> (10 saved replies)</li><li><a href="/forum/?topic=2360">*FIXED* New Bug Fix Update Ruins Damage!</a> (14 saved replies)</li><li><a href="/forum/?topic=2293">*FIXED* new skills bug</a> (20 saved replies)</li><li><a href="/forum/?topic=1714">*FIXED* Repair items #</a> (2 saved replies)</li><li><a href="/forum/?topic=2013">*Fixed?* Potion bug</a> (20 saved replies)</li><li><a href="/forum/?topic=8">*OFFICIAL*  Forum Bugs</a> (10 saved replies)</li><li><a href="/forum/?topic=3143">Antipode not functioning properly</a> (17 saved replies)</li><li><a href="/forum/?topic=3106">Black screen when logged</a> (2 saved replies)</li><li><a href="/forum/?topic=2799">Blank screen</a> (15 saved replies)</li><li><a href="/forum/?topic=2974">Cannot Connect (Ever!)</a> (4 saved replies)</li><li><a href="/forum/?topic=1794">Clan Building Bugs</a> (5 saved replies)</li><li><a href="/forum/?topic=2972">Flee</a> (2 saved replies)</li><li><a href="/forum/?topic=1797">Healing out of battle</a> (5 saved replies)</li><li><a href="/forum/?topic=1647">I FIGGERD IT OUT &quot;RT error 5&quot;</a> (4 saved replies)</li><li><a href="/forum/?topic=1815">Item breaking</a> (6 saved replies)</li><li><a href="/forum/?topic=2976">Login Screen launches a Windows Installer Window and then all crashes</a> (10 saved replies)</li><li><a href="/forum/?topic=3263">Main Page?</a> (5 saved replies)</li><li><a href="/forum/?topic=2979">New lands old maps</a> (2 saved replies)</li><li><a href="/forum/?topic=2836">NPC&#x27;s</a> (5 saved replies)</li><li><a href="/forum/?topic=2973">Quest keeps kicking me out</a> (3 saved replies)</li><li><a href="/forum/?topic=2968">Random Bug</a> (1 saved replies)</li><li><a href="/forum/?topic=1563">RT error 5</a> (12 saved replies)</li><li><a href="/forum/?topic=2378">Run Time Error 339</a> (16 saved replies)</li><li><a href="/forum/?topic=3107">Server Down</a> (19 saved replies)</li><li><a href="/forum/?topic=2695">Server Offline</a> (4 saved replies)</li><li><a href="/forum/?topic=3071">Site bug</a> (5 saved replies)</li><li><a href="/forum/?topic=1737">Small bug (doenst realy matter)</a> (2 saved replies)</li><li><a href="/forum/?topic=3065">The Top 50 Lists</a> (16 saved replies)</li><li><a href="/forum/?topic=2969">top25 section</a> (1 saved replies)</li></ul><p><a href="/forum/">Back to forum index</a></p></main>

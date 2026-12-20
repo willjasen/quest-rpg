@@ -1,5 +1,46 @@
 # Runbooks
 
+- [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package; keep unsupported maps and MIDI out of gameplay.
+- [Fix hosted 1024px stats labels](2026-12-19-fix-hosted-stats-labels.md) — Keep character-stat labels single-line at the 1024px hosted Chromium breakpoint.
+- [Fix Playwright action failures](2026-12-19-fix-playwright-action-failures.md) — Restore real movement-position assertions, update stale reset-control copy, and deduplicate workflow failure issues.
+- [Netlify forum archive](2026-12-19-netlify-forum.md) — Export the latest public posts and verify browser search on the static site.
+- [Netlify forum layout](2026-12-19-netlify-forum-layout.md) — Match the public static forum homepage to the local board index and add working static board pages.
+- [Seamless reload main sync](2026-12-19-seamless-reload-main-sync.md) — Merge compact status layout changes into the seamless reload branch.
+- [Seamless saved-game reload](2026-12-19-seamless-game-reload.md) — Hide the startup header and status during saved-game restoration while retaining recovery.
+- [Compact solo stats vertically](2026-12-19-compact-stats-vertical.md) — Reduce status-card height above the map while keeping all values visible and layouts responsive.
+- [Reload controls main sync](2026-12-19-reload-controls-main-sync.md) — Merge compact stats and reset-control layout into the reload visibility branch.
+- [Saved-game reload controls flash](2026-12-19-reload-controls-flash.md) — Hide homepage controls until startup resolves without changing their normal placement.
+- [Condensed game header main sync](2026-12-19-condense-header-main-sync.md) — Merge the saved-game loading update into the compact character-stats branch and retain the animation wait in its Playwright test.
+- [Compact character stats above the game](2026-12-19-compact-character-stats.md) — Arrange resource, attribute and skill groups in responsive columns to reduce the space above the Llirrem map.
+- [Remove redundant solo load control](2026-12-19-remove-redundant-solo-load-control.md) — Remove the always-visible load button while preserving autosave, automatic resume and reset.
+- [Character stats autosave main sync](2026-12-19-character-stats-autosave-main-sync.md) — Merge automatic save controls into the character-stats branch and retain both runbook histories.
+- [Character stats main sync](2026-12-19-character-stats-main-sync.md) — Merge the latest browser-test fixes into the character-stats PR without rewriting history.
+- [Character stats layout](2026-12-19-character-stats-layout.md) — Replace the dense solo character-stat line with responsive resource, attribute and skill cards, preserving live values and progression.
+- [Automatic solo save controls](2026-12-19-automatic-save-controls.md) — Remove the manual save action while preserving browser-local autosave and load/reset controls.
+- [Saved-game refresh homepage flash](2026-12-19-refresh-homepage-flash.md) — Keep the solo homepage hidden while restoring a saved game and retain startup error recovery.
+- [Netlify game assets](2026-12-19-netlify-game-assets.md) — Package the approved browser artwork and map for the Netlify static publish directory.
+- [Issue #99 tile 23/33 region branch](2026-12-19-issue-99-tile-region-branch.md) — Confirm the region-4 chest-control disable branch and align the Llirrem browser without inventing a destination.
+- [About branch main sync](2026-12-19-about-main-sync.md) — Merge explicit save controls into the About popup branch while preserving both features.
+- [Homepage About popup](2026-12-19-about-popup.md) — Add a teal About control left of Forum Archive with shared floating-panel behavior.
+- [F16 explicit solo save controls](2026-12-19-f16-explicit-save-controls.md) — Add explicit save-now, load-saved-game and confirmed-reset controls for the browser-local solo slot.
+- [Fix recent Playwright failures](2026-12-19-fix-recent-playwright-failures.md) — Update stale browser assertions to verify saved state and missing-portrait fallback behavior without restoring removed UI copy.
+- [F18 browser asset status](2026-12-19-f18-asset-status.md) — Show consolidated map, character-art and portrait availability while preserving missing-art fallbacks.
+- [Issue #121 loading-label loopback capture](2026-12-19-issue-121-loading-label-loopback.md) — Record the live-client preflight, confirm the missing loopback capture, and preserve the protocol evidence boundary for issue #14.
+- [Issue #108 backpack identity and capacity recovery](2026-12-19-issue-108-backpack-recovery.md) — Record the exact-hash bounded RetDec pass, five-record loader boundary and unresolved identity, quantity, stacking and capacity evidence.
+- [Distinct attribution button color](2026-12-19-distinct-attribution-button-color.md) — Give Attribution a distinct lavender background and verify the homepage controls.
+- [Narrow attribution alignment](2026-12-19-attribution-narrow-alignment.md) — Reproduce and correct button alignment with wrapped label metrics on narrow screens.
+- [Homepage attribution popup](2026-12-19-attribution-popup.md) — Add floating original-author credits and a rights disclaimer beside Forum Archive.
+- [Ghidra 12.2 Intel verified installation](2026-12-19-ghidra-intel-verified-install.md) — Record the Intel Homebrew dependency failure, official release checksum, existing x86_64 JDK, and correct macOS `buildNatives` invocation.
+- [Issue #109 inventory recovery](2026-12-19-issue-109-inventory-recovery.md) — Cross-check the archived client's five-record backpack loader in Ghidra and RetDec, and document why item identity, quantity semantics and atomic operations remain blocked.
+- [Issue #144 equipment record fields](2026-12-19-issue-144-equipment-record-fields.md) — Preserve the exact-client evidence boundary for remaining equipment field semantics and stat formulas.
+- [F06 equipment recovery](2026-12-19-issue-110-equipment-recovery.md) — Record Beta 4.4.1 client-side equipment request gates, unequip HP/MP ordering and stat aggregates; separate static findings from inactive-server uncertainties.
+- [Map error branch main sync](2026-12-19-map-error-main-sync.md) — Merge main while preserving autosave protections and the map-error dialog.
+- [Map error pop-up](2026-12-19-map-error-popup.md) — Show solo map-loading failures in a dismissible dialog.
+- [Autosave branch main sync](2026-12-19-autosave-main-sync.md) — Merge current main while retaining landing-page updates and browser autosave.
+
+- [Browser solo autosave](2026-12-19-browser-autosave.md) — Preserve supported solo progress across reloads in browser-local storage.
+- [Intel Mac Ghidra and JDK setup](2026-12-19-ghidra-macos-intel.md) — Historical preflight and initial Homebrew route; see the [verified Ghidra 12.2 installation](2026-12-19-ghidra-intel-verified-install.md) for the working Intel procedure.
+
 - [Quest decompilation guide](2026-12-19-quest-decompilation-guide.md) — Consolidate the current static-analysis workflow, source guards and evidence limits into a canonical guide.
 - [F01 main conflict sync](2026-12-19-f01-main-conflict-sync.md) — Merge current main into the F01 research branch and preserve both sets of findings.
 - [F01 movement input gates](2026-12-19-f01-movement-input-gates.md) — Trace the trade-control visibility gate and repeated native key polling.
@@ -10,6 +51,7 @@
 - [F01 movement timer callback](2026-12-19-f01-timer-callback.md) — Identify the `Timer3` event and document the initial interval hypothesis and state gates.
 - [F01 native movement decompilation](2026-12-19-f01-native-movement-decompilation.md) — Trace the native movement loop, probe indexing and RNG order, noting the eligible-only draw conflict.
 - [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
+- [F07 RetDec cross-check](2026-12-19-f07-retdec-cross-check.md) — Independently cross-check bounded F07 client routines in RetDec against exact-hash Ghidra exports and assembly.
 - [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
 - [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
@@ -19,6 +61,8 @@
 - [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).
 - [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
 - [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
+- [Netlify deployment readiness](2026-12-19-netlify-deployment-readiness.md) — Correct the publish-directory configuration and track missing authorized build inputs and site verification.
+- [Netlify web-only deploys](2026-12-19-netlify-web-only-deploys.md) — Skip Git builds without `web/` changes and document the comparison and trigger limitations.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
 - [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
@@ -42,7 +86,9 @@
 - [F02 map transition recovery](2026-12-19-f02-map-transition-recovery.md) — Trace the 23/33 tile callback to skill-menu state, document map-load branches and avoid naming an unconfirmed building.
 - [F02 chest control recovery](2026-12-19-f02-chest-control-recovery.md) — Map the 23/33 tile controls to a chest panel, list and gold display; retain storage and transition limitations.
 - [F02 native viewport recovery](2026-12-19-f02-native-viewport-recovery.md) — Trace main-form viewport dimensions against F01's probe formula without applying unverified coordinate conversion.
+- [F02 native return contract](2026-12-19-f02-native-return-contract.md) — Preserve verified native exit targets separately from browser placeholders and keep RestartNearTown distinct.
 - [F01 world movement and town-safety recovery](2026-12-19-f01-world-movement-recovery.md) - Record the verified Standard2 movement/encounter implementation boundary and unresolved native coordinate/cadence gates.
+- [Movement cadence investigation](2026-12-19-movement-cadence-investigation.md) — Bound issue #79's static timer, probe and RNG evidence and the unresolved runtime and coordinate contracts.
 - [Native web client base sync](2026-12-19-native-web-client-base-sync.md) — Resolve PR #10's base conflicts while preserving browser plans, server persistence, archive research and paused local work.
 - [Feature issue tracking](2026-12-19-feature-issue-tracking.md) — Create and verify one PR-linked GitHub issue per remaining feature, with pinned plan links and a roadmap issue index.
 - [Remaining-feature planning](2026-12-19-feature-roadmap.md) — Create an outstanding-feature catalog and 19 linked implementation plans, distinguishing current behavior, recovery gates, paused migration and optional connected work.
@@ -54,8 +100,10 @@
 - [Quest progression recovery](2026-12-19-quest-progression-recovery.md) — Recover XP/gold rewards, level thresholds, capped stat allocation and defeat penalties for the eventual solo-mode update.
 - [Quest enemy-turn recovery](2026-12-19-quest-enemy-turn-recovery.md) — Recover enemy mitigation, Parry/Dodge, initiative and Sleep-backed gauge scheduling; expand private numeric/reference analysis.
 - [Quest attack recovery](2026-12-19-quest-attack-recovery.md) — Recover HP-scaled attacks, critical-hit rolls and rounding; improve numeric decompilation without patching the client.
+- [F11 skill progression](2026-12-19-f11-skill-progression.md) — Cross-check cumulative skill counters and fractional increases with RetDec/native instructions, then implement recovered solo defensive awards and save/display progress.
 - [Quest ranged-attack recovery](2026-12-19-quest-ranged-recovery.md) — Trace the ranged handler's Throw/Bowshot checks, HP-scaled damage and unresolved intermediate-zero overwrite against native instructions.
 - [Issue 95 Ghidra reproduction](2026-12-19-issue-95-ghidra-reproduction.md) — Hash-verify the archived installer payload against the previously analyzed client and retain the ranged-control identity and runtime limits.
+- [Identify ranged-action control and property](2026-12-19-identify-ranged-action-control.md) — Map main-form getters `0x5EC` and `0x5F0` to verified trade-control names; retain the unresolved `0x8C` property and side effects.
 - [Quest combat decompilation](2026-12-19-quest-combat-decompilation.md) — Expand local recovery to 24 candidates and cross-check escape rules, random numbers and turn gauges against assembly.
 - [Quest client decompilation](2026-12-19-quest-decompilation.md) — Recover eight candidate routines locally with Ghidra before continuing the Rust/WASM port.
 - [Web feature decompilation policy](2026-12-19-web-feature-decompilation-policy.md) — Require relevant client-routine decompilation before implementing or claiming native fidelity for web features.

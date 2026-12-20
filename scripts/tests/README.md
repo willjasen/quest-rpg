@@ -1,6 +1,7 @@
 # Script tests
 
 - `test_extract_legacy_nsis.py` covers legacy NSIS 2.0b3 stored-block decoding, standard stored/fixed/dynamic raw-DEFLATE samples, and the exact Beta 4.4.1 `client.exe` installer payload hash. Run it with `python3 scripts/tests/test_extract_legacy_nsis.py` on the Intel MacBook Pro development host or any host with Python 3.10+.
+- [Netlify forum](../../web/tests/test_netlify_forum_playwright.py) serves the checked-in web directory and checks the archive button, direct path, topic text, search, reply anchors and theme. Run `.venv/bin/python -m unittest web.tests.test_netlify_forum_playwright`.
 - [Forum search](../../web/tests/test_forum_search.py) uses the Playwright environment below plus DocFind 0.5.1 on PATH. Run `.venv/bin/python -m unittest web.tests.test_forum_search` for search form navigation, WASM loading, reply links, topic numbers and empty results.
 - [Gateway forum](../../web/tests/test_gateway_forum_playwright.py) uses the Playwright environment, web dependencies and DocFind on PATH. Run `.venv/bin/python -m unittest web.tests.test_gateway_forum_playwright` to verify the homepage opens `/forum/` in a new tab and that search and reply pages work through the same gateway.
   The test replaces the saved post data with an empty response, so its search assertion depends on DocFind and the WASM index.
@@ -14,7 +15,7 @@ exercise solo movement, encounters, location transitions, starter fixture
 values, selected-enemy rewards and unsupported-enemy feedback using synthetic
 assets. They also verify the recovered Armory category panel, unavailable
 stock/transaction controls, unchanged stats and panel reset/isolation. They cover verified Mining entry, paused movement/encounters, return to
-the entrance position, and provisional notices for chest-related tile actions. From
+the entrance position, and no chest action for Llirrem's region-4 tile 23/33 cells. From
 the project root, using Python 3.13:
 
 ```sh
