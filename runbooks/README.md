@@ -1,7 +1,10 @@
 # Runbooks
 
-- [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Align the Netlify browser test with the generated forum index title.
+- [Forum Playwright main sync](2026-12-19-forum-playwright-main-sync.md) — Sync the forum test with the Wayback generator and verify the current workflow.
+- [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Record the earlier static forum title and navigation fix, superseded by the Wayback generator.
+- [Forum text size and section dividers](2026-12-19-forum-text-size-dividers.md) — Reduce oversized forum typography and separate consecutive board sections.
 - [F06 inventory and equipment recovery](2026-12-19-f06-inventory-recovery.md) — Trace item and equipment behavior before implementing browser inventory.
+- [Generate the forum from a Wayback source](2026-12-19-wayback-forum-build.md) — Build the forum index and board pages from the sanitized tracked snapshot; configure Netlify to regenerate it on each build.
 - [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package; keep unsupported maps and MIDI out of gameplay.
 - [Fix hosted 1024px stats labels](2026-12-19-fix-hosted-stats-labels.md) — Keep character-stat labels single-line at the 1024px hosted Chromium breakpoint.
 - [Fix Playwright action failures](2026-12-19-fix-playwright-action-failures.md) — Restore real movement-position assertions, update stale reset-control copy, and deduplicate workflow failure issues.
@@ -62,6 +65,7 @@
 - [F05 combat scheduling](2026-12-19-f05-combat-scheduling.md) — Replace fixed solo alternation with a cancelable logical gauge scheduler and stale-turn cancellation.
 - [Implement SEO](2026-12-19-implement-seo.md) — Add homepage metadata, crawler discovery files, static packaging support and Playwright coverage for [issue #70](https://github.com/willjasen/quest-rpg/issues/70).
 - [Update Actions runtime and summaries](2026-12-19-update-actions-runtime.md) — Upgrade Playwright workflow actions to Node 24 and summarize step outcomes.
+- [Run Playwright Actions on pull requests](2026-12-19-playwright-actions-on-pull-requests.md) — Run browser validation on pull request updates and report same-repository failures before merge.
 - [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
 - [Netlify deployment readiness](2026-12-19-netlify-deployment-readiness.md) — Correct the publish-directory configuration and track missing authorized build inputs and site verification.
 - [Netlify web-only deploys](2026-12-19-netlify-web-only-deploys.md) — Skip Git builds without `web/` changes and document the comparison and trigger limitations.

@@ -1,9 +1,13 @@
 name: Playwright
 
 on:
-  push:
+  pull_request:
     branches:
       - main
+    types:
+      - opened
+      - synchronize
+      - reopened
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -39,6 +43,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/docfind"
           tar -xzf "$RUNNER_TEMP/docfind.tar.gz" -C "$RUNNER_TEMP/docfind"
           echo "$RUNNER_TEMP/docfind" >> "$GITHUB_PATH"
+      - name: Build generated public forum
+        id: forum
+        run: python scripts/build_public_forum.py --apply
       - name: Run Playwright tests
         id: tests
         run: python -m unittest discover -s web/tests -v
@@ -50,6 +57,7 @@ jobs:
           SETUP_PYTHON: ${{ steps.setup_python.outcome || 'skipped' }}
           DEPENDENCIES: ${{ steps.dependencies.outcome || 'skipped' }}
           DOCFIND: ${{ steps.docfind.outcome || 'skipped' }}
+          FORUM: ${{ steps.forum.outcome || 'skipped' }}
           TESTS: ${{ steps.tests.outcome || 'skipped' }}
         run: |
           {
@@ -63,12 +71,16 @@ jobs:
             echo "| Set up Python | $SETUP_PYTHON |"
             echo "| Install Python and Chromium dependencies | $DEPENDENCIES |"
             echo "| Install DocFind | $DOCFIND |"
+            echo "| Build generated public forum | $FORUM |"
             echo "| Run Playwright tests | $TESTS |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   report-failure:
     needs: playwright
-    if: always() && needs.playwright.result == 'failure'
+    if: >-
+      always() &&
+      needs.playwright.result == 'failure' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -77,13 +89,16 @@ jobs:
       - name: Create issue for failed run
         env:
           GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
-          commit_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
+          commit_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$PR_HEAD_SHA"
           existing=$(gh issue list --repo "$GITHUB_REPOSITORY" \
             --state open --search "Playwright workflow failed in:title" \
             --json number --jq '.[0].number')
-          body=$(printf 'The Playwright workflow failed on main.\n\n- [Failed run](%s)\n- [Commit](%s)\n\nReview the run summary and logs to identify and address the failure.' "$run_url" "$commit_url")
+          body=$(printf 'The Playwright workflow failed for pull request #%s.\n\n- [Pull request](%s)\n- [Failed run](%s)\n- [Head commit](%s)\n\nReview the run summary and logs to identify and address the failure before merge.' "$PR_NUMBER" "$PR_URL" "$run_url" "$commit_url")
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
           else

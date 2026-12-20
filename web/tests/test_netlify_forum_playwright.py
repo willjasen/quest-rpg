@@ -22,8 +22,13 @@ class NetlifyForumTest(unittest.TestCase):
                 with page.expect_popup() as popup:
                     page.get_by_role('button', name='Forum Archive').click()
                 forum = popup.value
-                expect(forum).to_have_title('Quest - Free Online RPG')
+                expect(forum).to_have_title('Quest Online forum archive')
                 forum.goto(origin + '/forum')
+                expect(forum.get_by_role('heading', name='Quest General')).to_be_visible()
+                expect(forum.locator('details')).to_have_count(0)
+                forum.get_by_role('link', name='Game Mechanics', exact=True).click()
+                expect(forum.get_by_text('Explanation and Discussion. Hits, crits, Power', exact=False)).to_be_visible()
+                forum.goto(origin + '/forum/')
                 forum.get_by_role('link', name='Llirrem Tavern', exact=True).click()
                 expect(forum).to_have_title('Llirrem Tavern · Quest Online forum archive')
                 forum.get_by_role('link', name='5.0 FAQ', exact=True).click()
