@@ -21,3 +21,7 @@ Current-main extractor recovery and local catalog initialization at `0x4898C0` s
 ## Final state and remaining work
 
 The solo browser now has one counter lifecycle model: signed 16-bit replacement on nonzero application, first-counter priority, every-third-iteration decrement for the second, and encounter/result cleanup. Its tick helper is deliberately separate from the browser's provisional logical scheduler until #92 establishes threshold and iteration semantics; current Unarmed actions apply no recovered effect. The model is a verified native counter subset, not a claim that named effects or attack actions are complete. Remaining work is tracked by #238, #239, #92, #91 and #35. Avoid advertising stun, sleep, poison or immunity rules without source evidence.
+
+## Verification and handoff
+
+The focused Playwright counter lifecycle test and two save compatibility tests passed. `git diff --check` passed. The archived installer extraction returned the documented client hash. RetDec's bounded output corroborates the key Ghidra writes and decrements, with range-edge warnings treated as a limitation. Draft PR #242 carries the implementation; #81 was closed as superseded after syncing to current `main`. The worktree contains no committed executable, raw pseudocode, private analysis project, or capture. GitHub Actions Playwright validation was pending at the final local check.
