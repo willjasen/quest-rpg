@@ -302,8 +302,8 @@ public class QuestDecompile extends GhidraScript {
             "main_form_event_slot_10", "main_form_event_slot_12",
             "main_form_event_slot_11", "main_form_event_slot_17",
             "main_form_event_slot_9", "main_form_event_slot_7",
-            "main_form_event_slot_8"
-        };
+            "main_form_event_slot_8",
+            "status_counter_reset", "status_counter_record_writer"        };
         long[] addresses = {
             0x4d59daL, 0x4d6a10L, 0x4d7ef0L,
             0x4dc219L, 0x4dd0deL, 0x4d928fL,
@@ -331,8 +331,8 @@ public class QuestDecompile extends GhidraScript {
             0x495010L, 0x4bd4c0L, 0x4ccaa0L,
             0x46c3c0L, 0x49a6d0L, 0x4ecbb0L, 0x4ecf70L, 0x460290L,
             0x4b8450L, 0x4b8610L, 0x4b8e50L, 0x4b9770L, 0x4bac20L,
-            0x4b1f00L, 0x4b2630L, 0x4b2720L, 0x4b27b0L, 0x4b3fb0L, 0x4b40a0L, 0x4b4110L
-        };
+            0x4b1f00L, 0x4b2630L, 0x4b2720L, 0x4b27b0L, 0x4b3fb0L, 0x4b40a0L, 0x4b4110L,
+            0x4d75c6L, 0x4da597L        };
         // These assembly-confirmed compact routines have no analyzed function boundaries.
         for (long entry : new long[]{0x4cbec0L, 0x4cbf40L, 0x4ac560L}) {
             if (entry == 0x4ac560L &&
