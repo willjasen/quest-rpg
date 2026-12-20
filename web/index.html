@@ -84,18 +84,6 @@
             <p id="client-art-gallery-status" role="status">Loading artwork…</p>
             <div id="client-art-gallery-grid" class="monster-gallery-grid"></div>
           </details>
-          <details id="attribution-gallery" class="asset-dropdown">
-            <summary>Attribution</summary>
-            <p>Credit for the original Quest game belongs to its original authors, developers
-              and contributors, including the creators of its artwork, music and other assets.</p>
-            <p>Archived forum posts belong to their respective authors. Thanks to the Quest
-              community and the Internet Archive's Wayback Machine for preserving this history.</p>
-            <p>This is an unofficial, independent research, education and preservation project.
-              It is not affiliated with or endorsed by the original creators.</p>
-            <p><strong>I do not own the rights to Quest or its original assets.</strong>
-              All original rights remain with their respective rights holders. Attribution
-              does not grant a license or permission to redistribute these materials.</p>
-          </details>
           <button id="close-assets" type="button">Close assets</button>
         </section>
       </div>
@@ -105,6 +93,24 @@
         </svg>
         <span>Forum Archive</span>
       </button>
+      <div id="attribution-control" class="info-control">
+        <button id="attribution" type="button" aria-expanded="false" aria-controls="attribution-panel">
+          Attribution
+        </button>
+        <section id="attribution-panel" class="info-panel" aria-labelledby="attribution-title" hidden>
+          <h2 id="attribution-title">Attribution &amp; credits</h2>
+          <p>Credit for the original Quest game belongs to its original authors, developers
+            and contributors, including the creators of its artwork, music and other assets.</p>
+          <p>Archived forum posts belong to their respective authors. Thanks to the Quest
+            community and the Internet Archive's Wayback Machine for preserving this history.</p>
+          <p>This is an unofficial, independent research, education and preservation project.
+            It is not affiliated with or endorsed by the original creators.</p>
+          <p><strong>I do not own the rights to Quest or its original assets.</strong>
+            All original rights remain with their respective rights holders. Attribution
+            does not grant a license or permission to redistribute these materials.</p>
+          <button id="close-attribution" type="button">Close credits</button>
+        </section>
+      </div>
     </div>
     <section id="world" class="panel" hidden>
       <h2>Welcome, <span id="character"></span></h2>
