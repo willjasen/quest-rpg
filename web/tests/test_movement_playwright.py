@@ -721,6 +721,35 @@ class SoloMovementTests(unittest.TestCase):
         self.assertAlmostEqual(header["x"], world["x"], delta=1)
         self.assertAlmostEqual(header["width"], world["width"], delta=1)
 
+    def test_page_has_no_browser_scrollbar(self):
+        for width, height in ((1280, 720), (375, 720), (320, 480)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.evaluate("localStorage.clear()")
+                self.page.reload()
+                layout = self.page.evaluate("""() => ({
+                  horizontal: document.documentElement.scrollWidth > innerWidth,
+                  vertical: document.documentElement.scrollHeight > innerHeight,
+                  overflow: getComputedStyle(document.documentElement).overflow
+                })""")
+                self.assertFalse(layout["horizontal"], layout)
+                self.assertFalse(layout["vertical"], layout)
+                self.assertEqual(layout["overflow"], "hidden")
+
+                self.page.get_by_role("button", name="Play solo").click()
+                expect(self.page.locator("#world")).to_be_visible()
+                layout = self.page.evaluate("""() => ({
+                  horizontal: document.documentElement.scrollWidth > innerWidth,
+                  vertical: document.documentElement.scrollHeight > innerHeight,
+                  overflow: getComputedStyle(document.documentElement).overflow,
+                  map: document.querySelector("#map").getBoundingClientRect().toJSON()
+                })""")
+                self.assertFalse(layout["horizontal"], layout)
+                self.assertFalse(layout["vertical"], layout)
+                self.assertEqual(layout["overflow"], "hidden")
+                self.assertLessEqual(layout["map"]["right"], width)
+                self.assertLessEqual(layout["map"]["bottom"], height)
+
     def test_character_stats_groups_use_available_width_compactly(self):
         values = (
             "#stat-level", "#stat-hp-value", "#stat-mp-value", "#stat-xp",
