@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Narrow the forum index](2026-12-19-narrow-forum-index.md) — Align and constrain the forum index layout across desktop and mobile.
 - [Forum Playwright main sync](2026-12-19-forum-playwright-main-sync.md) — Sync the forum test with the Wayback generator and verify the current workflow.
 - [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Record the earlier static forum title and navigation fix, superseded by the Wayback generator.
 - [Forum text size and section dividers](2026-12-19-forum-text-size-dividers.md) — Reduce oversized forum typography and separate consecutive board sections.
