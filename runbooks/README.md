@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Move inventory and equipment under Assets](2026-12-19-inventory-assets-panel.md) — Place the solo inventory notice in the Assets menu instead of below character stats.
 - [Keep header pop-ups in the viewport](2026-12-19-header-popup-viewport.md) — Prevent About, Assets and Attribution panels from clipping during solo play.
 - [Topic post dividers](2026-12-19-topic-post-dividers.md) — Separate consecutive posts on saved forum topic pages with a theme-aware divider.
 - [Narrow the forum index](2026-12-19-narrow-forum-index.md) — Align and constrain the forum index layout across desktop and mobile.

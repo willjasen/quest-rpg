@@ -468,16 +468,20 @@ class SoloMovementTests(unittest.TestCase):
         panel = self.page.locator("#assets-panel")
         expect(panel).to_be_hidden()
         expect(self.page.locator("#monster-gallery")).to_be_hidden()
+        expect(self.page.locator("#inventory")).to_be_hidden()
         expect(self.page.locator("#client-art-gallery")).to_be_hidden()
 
         button.click()
         expect(panel).to_be_visible()
         expect(button).to_have_attribute("aria-expanded", "true")
         expect(panel.locator("#monster-gallery")).to_be_visible()
+        expect(panel.locator("#inventory")).to_be_visible()
         expect(panel.locator("#client-art-gallery")).to_be_visible()
 
         panel.locator("#monster-gallery summary").click()
         expect(panel.locator("#monster-gallery")).to_have_attribute("open", "")
+        panel.locator("#inventory summary").click()
+        expect(panel.locator("#inventory")).to_have_attribute("open", "")
         panel.locator("#client-art-gallery summary").click()
         expect(panel.locator("#client-art-gallery")).to_have_attribute("open", "")
         panel.get_by_role("button", name="Close assets").click()
@@ -732,6 +736,8 @@ class SoloMovementTests(unittest.TestCase):
                     self.assertLessEqual(layout["height"], 207.39, layout)
 
     def test_inventory_view_reports_unavailable_item_data(self):
+        expect(self.page.locator("#world #inventory")).to_have_count(0)
+        self.page.get_by_role("button", name="Assets", exact=True).click()
         inventory = self.page.locator("#inventory")
         expect(inventory.locator("ol")).not_to_be_visible()
         inventory.locator("summary").click()
