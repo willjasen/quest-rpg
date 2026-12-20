@@ -24,7 +24,7 @@ These are native raw-position values, not browser tiles. The separate `RestartNe
 
 Implement the native destination and return lifecycle for each verified entrance. Load an interior only where native behavior and an authorized asset establish one.
 
-The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler; tiles 23/33 instead show a provisional chest-related notice, not working storage. The browser does not implement the native region condition. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position. The recovered raw coordinates are not applied until F01 establishes their mapping to browser coordinates.
+The browser currently implements explicit `idle`, `entering`, `open` and `exiting` panel states. Armory, Mining, Witch and Barracks are cataloged by verified native handler. As a provisional solo adaptation, stepping onto the pictured tile 23 at Llirrem (101, 91) opens an informational chest screen; storage is unavailable. This deliberately differs from the native region-4 disable branch and does not apply to other 23/33 tiles. Held/queued movement is cleared before entry, movement and encounter entry are guarded while open, and return preserves the browser entrance position. The recovered raw coordinates are not applied until F01 establishes their mapping to browser coordinates.
 
 The browser now retains the recovered native exit target separately from the
 placeholder return position. Mining records `The Mines (-426, -1447)` and

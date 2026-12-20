@@ -37,6 +37,7 @@ def synthetic_map():
         (100, 101): 249, # Recovered Mining entrance.
         (97, 100): 23,   # Chest-related native tile action.
         (96, 100): 33,   # Second tile with the same chest-related action.
+        (101, 91): 23,   # Pictured Llirrem chest.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
         (96, 101): 119, # Recovered Armory entrance.
@@ -110,6 +111,57 @@ class BundledAssetTests(unittest.TestCase):
                 await image.decode();
                 return image.naturalWidth > 0 && image.naturalHeight > 0;
             }"""))
+            browser.close()
+
+    def test_pictured_chest_opens_on_bundled_map_and_allows_return(self):
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(QuietHandler, directory=str(WEB_DIR)))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(reduced_motion="reduce")
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.get_by_role("button", name="Play solo").click()
+            expect(page.locator("#world")).to_be_visible()
+            page.evaluate("""() => {
+                mapX = viewX = 101; mapY = viewY = 90;
+                drawMap(); updateEncounterButton();
+            }""")
+            self.assertEqual(page.evaluate("worldMap.tiles[91 * worldMap.width + 101]"), 23)
+            stats = page.locator("#stats").inner_text()
+            page.keyboard.down("ArrowDown")
+            expect(page.locator("#solo-location")).to_be_visible()
+            expect(page.locator("#location-name")).to_have_text("Chest")
+            expect(page.locator("#location-description")).to_contain_text("provisional solo adaptation")
+            expect(page.locator("#location-description")).to_contain_text("not available")
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            self.assertEqual(page.evaluate("[heldDirections.size, queuedDirection]"), [0, None])
+            page.keyboard.press("ArrowRight")
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            expect(page.locator("#encounter")).not_to_be_visible()
+            page.keyboard.up("ArrowDown")
+            page.get_by_role("button", name="Return to map").click()
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            page.wait_for_timeout(250)
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            self.assertEqual(page.locator("#stats").inner_text(), stats)
+            page.reload()
+            expect(page.locator("#world")).to_be_visible()
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            page.keyboard.press("ArrowUp")
+            page.wait_for_function("mapX === 101 && mapY === 90 && walking === null")
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            page.keyboard.press("ArrowDown")
+            expect(page.locator("#solo-location")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            page.get_by_role("button", name="Open Chest").click()
+            expect(page.locator("#solo-location")).to_be_visible()
             browser.close()
 
 
@@ -1272,6 +1324,17 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move right").click()
         self.page.get_by_role("button", name="Move down").click()
         self.assert_position("97, 101", "safe terrain")
+
+    def test_pictured_chest_requires_both_position_and_tile(self):
+        self.page.evaluate("""() => {
+            mapX = viewX = 101; mapY = viewY = 90;
+            worldMap.tiles[91 * worldMap.width + 101] = 4;
+            drawMap(); updateEncounterButton();
+        }""")
+        self.page.keyboard.press("ArrowDown")
+        self.assert_position("101, 91", "safe terrain")
+        expect(self.page.locator("#solo-location")).not_to_be_visible()
+        expect(self.page.locator("#location-entry")).to_be_hidden()
 
     def test_defensive_skill_progress_increases_in_action_order_and_persists(self):
         self.move_to_encounter_terrain()
