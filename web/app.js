@@ -720,8 +720,25 @@ function setupInfoPopup(id) {
   let pinned = false;
   let hovered = false;
 
+  function positionPanel() {
+    if (panel.hidden) return;
+    const rect = button.getBoundingClientRect();
+    const margin = 8;
+    const above = Math.max(0, Math.min(window.innerHeight, rect.top) - margin);
+    const below = Math.max(0, window.innerHeight - Math.max(0, rect.bottom) - margin);
+    const placeBelow = below >= above;
+    panel.style.maxHeight = `${Math.min(window.innerHeight * 0.6, placeBelow ? below : above)}px`;
+    panel.style.top = placeBelow ? `${Math.max(0, rect.bottom)}px` : "auto";
+    panel.style.bottom = placeBelow ? "auto" : `${Math.max(0, window.innerHeight - rect.top)}px`;
+    const width = panel.getBoundingClientRect().width;
+    const left = id === "about" ? rect.left :
+      id === "assets" ? (rect.left + rect.right - width) / 2 : rect.right - width;
+    panel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - width))}px`;
+  }
+
   function show() {
     panel.hidden = false;
+    positionPanel();
     button.setAttribute("aria-expanded", "true");
   }
 
@@ -762,6 +779,8 @@ function setupInfoPopup(id) {
       hide();
     }
   });
+  window.addEventListener("resize", positionPanel);
+  window.addEventListener("scroll", positionPanel);
 }
 
 setupInfoPopup("about");

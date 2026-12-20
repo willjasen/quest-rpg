@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Keep header pop-ups in the viewport](2026-12-19-header-popup-viewport.md) — Prevent About, Assets and Attribution panels from clipping during solo play.
 - [Narrow the forum index](2026-12-19-narrow-forum-index.md) — Align and constrain the forum index layout across desktop and mobile.
 - [Forum Playwright main sync](2026-12-19-forum-playwright-main-sync.md) — Sync the forum test with the Wayback generator and verify the current workflow.
 - [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Record the earlier static forum title and navigation fix, superseded by the Wayback generator.
