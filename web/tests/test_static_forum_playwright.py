@@ -58,7 +58,7 @@ class StaticForumTest(unittest.TestCase):
                         page = browser.new_page()
                         page.goto(f'http://127.0.0.1:{port}/')
                         with page.expect_popup() as popup:
-                            page.get_by_role('link', name='Forum Archive').click()
+                            page.get_by_role('button', name='Forum Archive').click()
                         archive = popup.value
                         expect(archive.get_by_role('heading', name='Saved Quest forum')).to_be_visible()
                         self.assertEqual(archive.url, f'http://127.0.0.1:{port}/forum/')

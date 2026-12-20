@@ -14,6 +14,8 @@ Follow-up dispatch recovery maps incoming `store`, `30` and `103` to the stock/i
 
 The [resumed native pass](../../runbooks/2026-12-19-f07-native-armory-panel.md) directly decompiled Armory entry and the stock loader with the preserved bounded exporter. The browser now displays their ten category keys, reports unavailable solo stock/prices, and keeps quantity/buy/sell disabled. No inventory or gold mutations occur. This implements the recovered category subset, not native UI layout or completed trading.
 
+A separate bounded [RetDec cross-check](../../runbooks/2026-12-19-f07-retdec-cross-check.md) on the byte-verified installer client confirms the same Armory, stock, purchase and sale-quote routine regions. RetDec's VB6 pseudocode retains unresolved globals and COM/runtime semantics; it adds no catalog, pricing or transaction-completion evidence.
+
 ## Objective and scope
 
 Make the Armory usable in solo through documented local stock and transaction rules, with inventory and gold changes applied together.

@@ -94,6 +94,10 @@ def build_search(archive):
                                   href=f'/forum/index.php/topic,{topic}.{target}.html#subject_{message}',
                                   body=body))
     archive.documents = documents
+    return search_assets(documents)
+
+
+def search_assets(documents):
     if not documents:
         return {}
     print(f'Building DocFind index for {len(documents)} posts', flush=True)
@@ -124,7 +128,7 @@ def read_page(path):
 
 
 class Archive:
-    def __init__(self, directory):
+    def __init__(self, directory, *, include_partial=True):
         self.files = {}
         self.routes = {}
         self.titles = {}
@@ -133,7 +137,10 @@ class Archive:
         self.aliases = {}
         self.messages = set()
         self.documents = []
-        for snapshot in ('latest', 'earlier-2006-2015-partial'):
+        snapshots = ['latest']
+        if include_partial:
+            snapshots.append('earlier-2006-2015-partial')
+        for snapshot in snapshots:
             for host in ('www.questrpg.org', 'questrpg.org'):
                 root = directory / snapshot / host / 'forum'
                 for path in sorted(root.rglob('*')):

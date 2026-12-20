@@ -30,6 +30,12 @@ GAME_ASSETS = {
     "/game-assets/slime.jpg": ("graphics/monsters/level1/Slime.jpg", "image/jpeg"),
 }
 REQUIRED_GAME_ASSETS = ("/game-assets/llirrem.qmp", "/game-assets/standard2.bmp")
+CLIENT_ART_ASSETS = (
+    "back.jpg", "boat.jpg", "corpse.bmp", "corpsemask.bmp", "dock.jpg", "dock_main.jpg",
+    "dungeon.bmp", "fish1.jpg", "fish2.jpg", "fish3.jpg", "fish4.jpg", "fish5.jpg",
+    "login.jpg", "maplay.jpg", "next.jpg", "plot.jpg", "shop.jpg", "splash.jpg",
+    "submit.jpg", "witch.jpg",
+)
 
 
 def sprite_sheet(path: Path) -> bytes:
@@ -89,6 +95,36 @@ async def sprite_asset(request: web.Request) -> web.Response:
     if sprite is None:
         raise web.HTTPNotFound(text="The installed Quest client.exe is needed for character sprites.")
     return web.Response(body=sprite, content_type="image/bmp", headers={
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+async def monster_asset(request: web.Request) -> web.FileResponse:
+    relative = Path(request.match_info["tail"])
+    if (relative.is_absolute() or ".." in relative.parts or
+            not (relative.name == "manifest.json" or
+                 (len(relative.parts) == 2 and relative.parts[0] in {f"level{i}" for i in range(1, 9)}
+                  and relative.suffix.lower() == ".jpg"))):
+        raise web.HTTPNotFound()
+    path = WEB_ROOT / "game-assets" / "monsters" / relative
+    if path.is_symlink() or not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+    })
+
+
+async def client_art_asset(request: web.Request) -> web.FileResponse:
+    relative = Path(request.match_info["tail"])
+    if not (relative.name == "manifest.json" or
+            (len(relative.parts) == 1 and relative.name in CLIENT_ART_ASSETS)):
+        raise web.HTTPNotFound()
+    path = WEB_ROOT / "game-assets" / "client-art" / relative
+    if path.is_symlink() or not path.is_file():
+        raise web.HTTPNotFound()
+    return web.FileResponse(path, headers={
         "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
     })
@@ -231,6 +267,8 @@ def main() -> None:
     for path in GAME_ASSETS:
         app.router.add_get(path, game_asset)
     app.router.add_get("/game-assets/sprites.bmp", sprite_asset)
+    app.router.add_get("/game-assets/monsters/{tail:.*}", monster_asset)
+    app.router.add_get("/game-assets/client-art/{tail:.*}", client_art_asset)
     app.router.add_get("/ws", websocket)
     app.router.add_get("/forum", forum_asset)
     app.router.add_get("/forum/{tail:.*}", forum_asset)
