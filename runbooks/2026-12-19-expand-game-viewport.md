@@ -63,14 +63,18 @@ failed only at 320 x 480: Ubuntu Chromium measured a 104 x 74 map against the
 left the three skill progress fields stacked at this narrow, short size, making
 the result sensitive to platform font metrics. Compact short-portrait stats now
 place each skill's value, bar and progress text on one line; the test also checks
-that every stat card remains unclipped at 320 x 480. The two targeted viewport
-and stats tests pass locally, measuring 257 x 182 at that size.
+that every stat card remains unclipped at 320 x 480. Both targeted viewport and
+stats tests pass locally, measuring 257 x 182 at that size.
+
+The rerun ([run 50572772447](https://github.com/willjasen/quest-rpg/actions/runs/50572772447))
+passes all 61 Playwright tests on Ubuntu Chromium; the 320 x 480 map measures
+211 x 150. Setup, dependency installation, forum build and the test step all
+passed.
 
 The game has no page scrolling; the complete map, controls and statistics remain
 accessible at the tested sizes. Aspect-ratio preservation leaves some lateral
 space on wide monitors. Very short portrait screens still require a small map to
 retain all statistics and controls; increasing it further would require a
 different interaction design. Verification used Chromium, not physical mobile
-devices or other browser engines. The updated 320 x 480 measurement is local
-macOS Chromium; CI is Linux Chromium and is verified independently. No
-native-game fidelity claim is made.
+devices or other browser engines. The 320 x 480 map measures 257 x 182 on local
+macOS Chromium and 211 x 150 in Linux CI. No native-game fidelity claim is made.
