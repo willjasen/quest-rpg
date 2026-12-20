@@ -142,9 +142,9 @@ input, button, select, textarea {
 }
 
 nav[aria-label="Archive navigation"] {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  flex-wrap: wrap;
   gap: 1rem;
   background: var(--surface);
   color: var(--text);
@@ -152,11 +152,42 @@ nav[aria-label="Archive navigation"] {
   padding: 12px;
 }
 
+nav[aria-label="Archive navigation"] .archive-nav-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  min-width: 0;
+}
+
+nav[aria-label="Archive navigation"] .archive-brand {
+  font-weight: 600;
+  text-align: center;
+}
+
 nav[aria-label="Archive navigation"] button {
   background: var(--page);
   color: var(--text);
   cursor: pointer;
   margin-left: auto;
+}
+
+@media (max-width: 800px) {
+  nav[aria-label="Archive navigation"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "links theme" "brand brand";
+  }
+  nav[aria-label="Archive navigation"] .archive-nav-links {
+    grid-area: links;
+  }
+  nav[aria-label="Archive navigation"] .archive-brand {
+    grid-area: brand;
+  }
+  nav[aria-label="Archive navigation"] button {
+    grid-area: theme;
+    margin-left: 0;
+  }
 }
 
 @media (max-width: 700px) {
