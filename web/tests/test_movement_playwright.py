@@ -402,30 +402,19 @@ class SoloMovementTests(unittest.TestCase):
         expect(panel).to_be_hidden()
 
     def test_header_popups_stay_in_viewport_during_solo_play(self):
-        self.page.evaluate("""() => {
-          const spacer = document.createElement("div");
-          spacer.style.height = "800px";
-          document.querySelector(".forum-link").after(spacer);
-        }""")
         for width, height in ((1280, 720), (320, 720)):
             with self.subTest(width=width):
                 self.page.set_viewport_size({"width": width, "height": height})
-                self.page.evaluate("""() => {
-                  const button = document.querySelector("#about");
-                  window.scrollTo(0, button.getBoundingClientRect().top + scrollY - 30);
-                }""")
                 for name in ("about", "assets", "attribution"):
                     button = self.page.locator(f"#{name}")
                     panel = self.page.locator(f"#{name}-panel")
                     button.hover()
                     expect(panel).to_be_visible()
                     bounds = panel.bounding_box()
-                    button_bounds = button.bounding_box()
                     self.assertGreaterEqual(bounds["x"], 0, (name, bounds))
                     self.assertGreaterEqual(bounds["y"], 0, (name, bounds))
                     self.assertLessEqual(bounds["x"] + bounds["width"], width, (name, bounds))
                     self.assertLessEqual(bounds["y"] + bounds["height"], height, (name, bounds))
-                    self.assertGreaterEqual(bounds["y"], button_bounds["y"] + button_bounds["height"] - 1)
                     panel.get_by_role("button").last.hover()
                     expect(panel).to_be_visible()
                     self.page.mouse.move(1, 1)
@@ -453,33 +442,15 @@ class SoloMovementTests(unittest.TestCase):
                     self.page.mouse.move(1, 1)
                     expect(panel).to_be_hidden()
 
-    def test_pinned_popup_repositions_on_scroll_and_resize(self):
+    def test_pinned_popup_repositions_on_resize(self):
         self.page.set_viewport_size({"width": 1280, "height": 720})
-        self.page.evaluate("""() => {
-          const spacer = document.createElement("div");
-          spacer.style.height = "800px";
-          document.querySelector(".forum-link").before(spacer);
-          const trailingSpacer = document.createElement("div");
-          trailingSpacer.style.height = "800px";
-          document.querySelector(".forum-link").after(trailingSpacer);
-          const button = document.querySelector("#assets");
-          window.scrollTo(0, button.getBoundingClientRect().top + scrollY - 620);
-        }""")
         button = self.page.locator("#assets")
         panel = self.page.locator("#assets-panel")
         button.click()
         expect(panel).to_be_visible()
         bounds = panel.bounding_box()
         self.assertGreaterEqual(bounds["y"], 0)
-        self.assertLessEqual(bounds["y"] + bounds["height"], button.bounding_box()["y"] + 1)
-
-        self.page.evaluate("""() => {
-          const button = document.querySelector("#assets");
-          window.scrollTo(0, button.getBoundingClientRect().top + scrollY - 30);
-        }""")
-        self.page.wait_for_function("""() =>
-          document.querySelector("#assets-panel").getBoundingClientRect().top >=
-          document.querySelector("#assets").getBoundingClientRect().bottom - 1""")
+        self.assertLessEqual(bounds["y"] + bounds["height"], 720)
         self.page.set_viewport_size({"width": 600, "height": 480})
         self.page.wait_for_function("""() => {
           const rect = document.querySelector("#assets-panel").getBoundingClientRect();
@@ -765,6 +736,35 @@ class SoloMovementTests(unittest.TestCase):
         self.assertIsNotNone(world)
         self.assertAlmostEqual(header["x"], world["x"], delta=1)
         self.assertAlmostEqual(header["width"], world["width"], delta=1)
+
+    def test_game_page_is_not_scrollable(self):
+        for width, height in ((1280, 720), (375, 720), (320, 480)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.evaluate("localStorage.clear()")
+                self.page.reload()
+                layout = self.page.evaluate("""() => ({
+                  horizontal: document.documentElement.scrollWidth > innerWidth,
+                  vertical: document.documentElement.scrollHeight > innerHeight,
+                  overflow: getComputedStyle(document.documentElement).overflow
+                })""")
+                self.assertFalse(layout["horizontal"], layout)
+                self.assertFalse(layout["vertical"], layout)
+                self.assertEqual(layout["overflow"], "hidden")
+
+                self.page.get_by_role("button", name="Play solo").click()
+                expect(self.page.locator("#world")).to_be_visible()
+                layout = self.page.evaluate("""() => ({
+                  horizontal: document.documentElement.scrollWidth > innerWidth,
+                  vertical: document.documentElement.scrollHeight > innerHeight,
+                  overflow: getComputedStyle(document.documentElement).overflow,
+                  map: document.querySelector("#map").getBoundingClientRect().toJSON()
+                })""")
+                self.assertFalse(layout["horizontal"], layout)
+                self.assertFalse(layout["vertical"], layout)
+                self.assertEqual(layout["overflow"], "hidden")
+                self.assertLessEqual(layout["map"]["right"], width)
+                self.assertLessEqual(layout["map"]["bottom"], height + 1)
 
     def test_character_stats_groups_use_available_width_compactly(self):
         values = (
