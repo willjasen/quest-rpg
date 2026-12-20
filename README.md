@@ -12,6 +12,11 @@ The repository focuses on recovering archived Windows clients and developing a c
 
 Read-only disassembly of the installed Beta 4.4.1 client maps the version-reply parser and narrows connection-status callback candidates. The exact SocketWrench event mapping remains unconfirmed.
 
+Runtime verification of failed Throw/Bowshot control rolls remains blocked because
+the existing CrossOver UI could not confirm a single live Quest launch; no
+protocol replies or runtime HP/message/control observations were attempted.
+See [issue #104](https://github.com/willjasen/quest-rpg/issues/104).
+
 The [Quest decompilation guide](docs/quest-decompilation-guide.md) is the canonical, detailed workflow for separately authorized static research, source provenance, bounded exporters, assembly cross-checks and evidence review. It does not authorize running the client or changing the protocol.
 
 On the primary Intel x86_64 Mac, Ghidra and JDK setup is a separate preflight: Java 8 is insufficient for Ghidra 12.2, and the Homebrew Ghidra formula failed on this host because its OpenJDK 25 dependency was arm64-only. The verified fallback uses the checksum-verified official Ghidra 12.2 release, the installed x86_64 OpenJDK 26, and a native-component build from Ghidra's `support/gradle` directory; see the [verified Intel setup](runbooks/2026-12-19-ghidra-intel-verified-install.md). RetDec's `retdec-decompiler` CLI may be used alongside Ghidra as an independent cross-check on the same verified Windows client; it does not replace Ghidra where a workflow requires its project database or checked-in exporters. If Ghidra-specific setup is unavailable, stop rather than substituting another decompiler or existing pseudocode.
