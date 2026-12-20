@@ -9,9 +9,10 @@ The requester reviewed the generated forum and authorized adding the sanitized n
 ## Changes
 
 - Added `scripts/build_public_forum.py`, which validates local forum routes, reapplies common private-data redactions, and generates the forum index, board pages, search catalog, post JSON and DocFind assets. It previews by default; `--apply` writes to `web/forum/`.
-- Moved the topic reader logic to `scripts/forum_reader.js`, so the generator can create a clean output directory without relying on previously generated assets.
+- Moved the topic reader logic to `scripts/forum_reader.js` and source the search module from `scripts/forum_search.js`, so the generator can create a clean output directory without relying on previously generated assets.
 - Updated `scripts/forum_preview.css` to match the supplied forum index reference: large three-column rows, archived board totals and last-post summaries without expandable discussion lists on the index. Board detail pages retain their descriptions, including Game Mechanics.
 - Configured Netlify to download the pinned DocFind 0.5.1 CLI with a SHA-256 check and run the generator. A missing `wayback/forum-source.json` now fails the build clearly instead of deploying without a forum. Updated deploy skip detection for the source and generator inputs.
+- Updated the Playwright workflow to generate the ignored forum output before browser tests run in clean CI checkouts.
 - Added generated `/web/forum/` output to `.gitignore`; removed the previous checked-in static forum assets while retaining regenerated output locally for preview.
 - Updated project and script documentation, and added the sanitized Wayback source to the tracked source set.
 
@@ -24,6 +25,7 @@ The requester reviewed the generated forum and authorized adding the sanitized n
 - Parsed `netlify.toml` with Python `tomllib`; confirmed the required source, pinned DocFind build command and source-aware deploy skip paths.
 - Generated `/forum/` and `/forum/board/16/` returned HTTP 200 from the local server. Browser inspection confirmed the six three-column index rows, non-expandable index, missing-post labels, archived aggregate forum stats, and the Game Mechanics description and saved topic link.
 - `python -m unittest web.tests.test_netlify_forum_playwright -v` — passed after updating the browser flow to navigate from the compact index through a board page to a saved topic. The test also checks the Game Mechanics description.
+- Full local Playwright discovery reached all 53 tests; two unrelated tests could not complete because the reused local environment lacks `aiohttp` and `pefile`. The GitHub workflow installs `requirements-web.txt` before running the full suite.
 - Local preview remains running with `python3 -m http.server 8080 --bind 127.0.0.1 --directory web` in the feature worktree.
 
 ## Current state and recovery

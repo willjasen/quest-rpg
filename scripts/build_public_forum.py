@@ -143,6 +143,7 @@ def build_files(boards: list[dict], posts: list[dict], forum_stats: dict) -> dic
             f'<li><a href="/forum/?topic={topic}">{escape(title)}</a> ({count})</li>'
             for _, topic, title, count in sorted(items)) + '</ul>'
         for name, items in sorted(topic_catalog.items()))
+    search = search_assets(posts)
     files = {
         'index.html': page('Quest Online forum archive',
                            search_form() + home),
@@ -152,13 +153,12 @@ def build_files(boards: list[dict], posts: list[dict], forum_stats: dict) -> dic
             '<script type="module" src="/forum/search.js"></script>'),
         'posts.json': json.dumps(posts, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),
         'reader.js': Path(__file__).with_name('forum_reader.js').read_bytes(),
-        'search.js': Path(__file__).resolve().parents[1].joinpath('web/forum/search.js').read_bytes(),
+        'search.js': search['/forum/search.js'][0],
         'forum-preview.css': Path(__file__).with_name('forum_preview.css').read_bytes(),
         **board_pages,
     }
-    index = search_assets(posts)
-    files['docfind.js'] = index['/forum/docfind.js'][0]
-    files['docfind_bg.wasm'] = index['/forum/docfind_bg.wasm'][0]
+    files['docfind.js'] = search['/forum/docfind.js'][0]
+    files['docfind_bg.wasm'] = search['/forum/docfind_bg.wasm'][0]
     return files
 
 
