@@ -59,10 +59,15 @@ class ForumNavigationTest(unittest.TestCase):
                 browser = pw.chromium.launch()
                 try:
                     page = browser.new_page()
-                    for width in (320, 390, 768, 800, 801, 1280):
-                        with self.subTest(width=width):
+                    for width, large_links in (
+                            (320, False), (390, False), (768, False),
+                            (800, False), (801, False), (801, True),
+                            (1280, False)):
+                        with self.subTest(width=width, large_links=large_links):
                             page.set_viewport_size({"width": width, "height": 900})
                             page.goto(f"http://127.0.0.1:{server.server_port}/forum/")
+                            if large_links:
+                                page.add_style_tag(content=".archive-nav-links { font-size: 20px; }")
                             nav = page.get_by_role("navigation", name="Archive navigation")
                             brand = nav.locator(".archive-brand")
                             home_link = nav.get_by_role("link", name="Forum home")
@@ -87,10 +92,13 @@ class ForumNavigationTest(unittest.TestCase):
                                 delta=1,
                             )
                             if width > 800:
-                                home_box = home_link.bounding_box()
                                 links_box = nav.locator(".archive-nav-links").bounding_box()
                                 self.assertLessEqual(
                                     links_box["x"] + links_box["width"], brand_box["x"])
+                                for link in nav.locator(".archive-nav-links a").all():
+                                    link_box = link.bounding_box()
+                                    self.assertLessEqual(
+                                        link_box["x"] + link_box["width"], brand_box["x"])
                                 self.assertLessEqual(
                                     brand_box["x"] + brand_box["width"], theme_box["x"])
                                 self.assertAlmostEqual(
@@ -100,7 +108,7 @@ class ForumNavigationTest(unittest.TestCase):
                                 )
                                 self.assertAlmostEqual(
                                     brand_box["y"] + brand_box["height"] / 2,
-                                    home_box["y"] + home_box["height"] / 2,
+                                    links_box["y"] + links_box["height"] / 2,
                                     delta=1,
                                 )
                             else:

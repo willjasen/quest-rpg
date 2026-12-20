@@ -1,5 +1,6 @@
 # Runbooks
 
+- [Fix forum navigation CI overlap](2026-12-19-forum-navigation-ci-fix.md) — Reserve space for navigation links and the centered title across font metrics.
 - [Sync the centered forum title branch with main](2026-12-19-center-forum-title-base-sync.md) — Merge the latest base while preserving the navigation layout and forum topic dividers.
 - [Center the forum title in navigation](2026-12-19-center-forum-title-navigation.md) — Move the forum title into a centered, responsive navigation slot and verify it with Playwright.
 - [Keep header pop-ups in the viewport](2026-12-19-header-popup-viewport.md) — Prevent About, Assets and Attribution panels from clipping during solo play.
