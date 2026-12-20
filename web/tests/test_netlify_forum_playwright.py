@@ -30,6 +30,7 @@ class NetlifyForumTest(unittest.TestCase):
                 expect(forum.get_by_text('Explanation and Discussion. Hits, crits, Power', exact=False)).to_be_visible()
                 forum.goto(origin + '/forum/')
                 forum.get_by_role('link', name='Llirrem Tavern', exact=True).click()
+                expect(forum).to_have_title('Llirrem Tavern · Quest Online forum archive')
                 forum.get_by_role('link', name='5.0 FAQ', exact=True).click()
                 expect(forum).to_have_title('5.0 FAQ · Quest Online forum archive')
                 expect(forum.locator('#subject_28783')).to_contain_text('Evil Cat')
