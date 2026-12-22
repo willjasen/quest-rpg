@@ -4,7 +4,7 @@
 
 ## Existing behavior and evidence
 
-[Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) shows counters `0x4EF836` and `0x4EF838` suppress enemy-gauge increments after readiness checks. This ordering is established. [F14 decompilation](../../runbooks/2026-12-19-f14-status-effect-trace.md) identifies a signed-word attack-record writer, encounter reset, and a client-local attack catalog. The browser has shared counter replacement/tick/cleanup helpers, but no supported solo action applies an effect yet. Native effect names and complete application/expiration behavior remain unresolved.
+[Enemy-turn recovery](../../runbooks/2026-12-19-quest-enemy-turn-recovery.md) shows counters `0x4EF836` and `0x4EF838` suppress enemy-gauge increments after readiness checks. This ordering is established. [F14 decompilation](../../runbooks/2026-12-19-f14-status-effect-trace.md) identifies a signed-word attack-record writer, encounter reset, and a client-local attack catalog. The browser has shared counter replacement/tick/cleanup helpers, but no supported solo action applies an effect yet. A bounded RetDec/assembly trace maps 17 nonzero client-local attack records to counter values; these are attack names, not effect names. Native effect names and complete application/expiration behavior remain unresolved.
 
 ## Objective and scope
 

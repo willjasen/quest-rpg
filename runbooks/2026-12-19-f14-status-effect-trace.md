@@ -18,6 +18,18 @@ Inspected the feature plan, related recovery runbooks, current browser code and 
 
 Current-main extractor recovery and local catalog initialization at `0x4898C0` show a 126-entry, 72-byte attack array within the client. The effect-bearing `+0x42` field has immediate values such as 125, 150, 175, 200 and 225. BSTR literals near two records name attacks “Splitting Earth” and “Pitfall”; these are attack names, not proven status names. The exact record catalog and action availability remain for [#238](https://github.com/willjasen/quest-rpg/issues/238). An absent nonzero direct writer for the second counter remains for [#239](https://github.com/willjasen/quest-rpg/issues/239). Existing [#92](https://github.com/willjasen/quest-rpg/issues/92) covers gauge thresholds and [#91](https://github.com/willjasen/quest-rpg/issues/91) covers elapsed pacing. This bounded client-local catalog finding does not require a live original server.
 
+After syncing to main revision `9c16af2`, extracted the archived installer again and verified its client hash. RetDec 5.0 decompiled catalog builders `0x48A3B0`–`0x48EB00` in private output. Cross-checking each nonzero record `+0x42` immediate against native instructions and the paired UTF-16 BSTR attack-name literal found:
+
+| Attack names | `+0x42` value |
+| --- | ---: |
+| Splitting Earth; Electric Sparks; Bubbles; Sparks; Sparkling Shards | 125 |
+| Pitfall | 150 |
+| Tremble | 175 |
+| Bolt; Hydro Jet; Flood; Blinding Flame; Holy Flame; Blinding Light; Holy Blast | 200 |
+| Sand Storm; Blinding; Blinding Sparks | 225 |
+
+These are 17 attack-record names and counter values, not 17 independently named effects. The name and value come from the client-local builder, while action eligibility, UI feedback, and any indirect/dynamic counter writers still need evidence. No live server was used. The default solo Unarmed action has no matching record in this nonzero set, so the mapping does not justify enabling a new solo effect action. Follow-up #238 now has the catalog map to continue action/eligibility work.
+
 ## Final state and remaining work
 
 The solo browser now has one counter lifecycle model: signed 16-bit replacement on nonzero application, first-counter priority, every-third-iteration decrement for the second, and encounter/result cleanup. Its tick helper is deliberately separate from the browser's provisional logical scheduler until #92 establishes threshold and iteration semantics; current Unarmed actions apply no recovered effect. The model is a verified native counter subset, not a claim that named effects or attack actions are complete. Remaining work is tracked by #238, #239, #92, #91 and #35. Avoid advertising stun, sleep, poison or immunity rules without source evidence.
