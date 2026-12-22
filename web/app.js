@@ -57,6 +57,19 @@ const soloEncounterTiles = new Set([
   351, 352, 353, 354, 365, 366, 377, 378, 11, 20, 21
 ]);
 const soloEncounterChance = 1 / 90;
+// PROVISIONAL (#284): native tick FUN_004BDB90 restores 1 HP and 1 MP per call.
+// The 3-second interval and the town-only gate are placeholders, not recovered values.
+const soloTownTickMs = 3000;
+function soloTownTick() {
+  if (playMode !== "solo" || !soloCharacter || !playerHealth) return;
+  if (battlePhase !== "idle" || soloLocationTransition !== "idle") return;
+  const hpBefore = playerHealth.current;
+  const mpBefore = soloCharacter.mana.current;
+  playerHealth.current = Math.min(playerHealth.max, playerHealth.current + 1);
+  soloCharacter.mana.current = Math.min(soloCharacter.mana.max, soloCharacter.mana.current + 1);
+  if (playerHealth.current !== hpBefore || soloCharacter.mana.current !== mpBefore) updateHealth();
+}
+setInterval(soloTownTick, soloTownTickMs);
 const soloLocationTiles = new Map([
   [249, "mining"], [119, "armory"], [120, "armory"], [143, "armory"],
   [329, "witch"], [330, "barracks"]
