@@ -124,6 +124,35 @@ const SUPPORTED_SOLO_ENEMIES = Object.freeze({
 });
 const enemyTurnPresentationDelay = 550;
 const combatGaugeThreshold = 1;
+
+// Native attack-record field +0x42 replaces the first signed-word counter.
+// The second counter has no recovered application source; neither has a verified effect name.
+function createBattleEffectCounters() {
+  return { attackRecordDelay: 0, secondaryDelay: 0 };
+}
+
+function applyBattleEffectCounter(counters, field, value) {
+  if (!Object.hasOwn(counters, field) || !Number.isInteger(value) ||
+      value < -32768 || value > 32767) throw new RangeError("Invalid battle counter");
+  if (value !== 0) counters[field] = value;
+}
+
+// Called only after an eventual scheduler readiness check. Native order gives
+// the first positive counter priority over the every-third-iteration counter.
+function tickBattleEffectCounters(counters, localIteration) {
+  if (!Number.isSafeInteger(localIteration) || localIteration < 1) {
+    throw new RangeError("Invalid scheduler iteration");
+  }
+  if (counters.attackRecordDelay > 0) {
+    counters.attackRecordDelay -= 1;
+    return true;
+  }
+  if (counters.secondaryDelay > 0 && localIteration % 3 === 0) {
+    counters.secondaryDelay -= 1;
+    return true;
+  }
+  return false;
+}
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 loadMonsterGallery();
 loadClientArtworkGallery();
@@ -373,6 +402,11 @@ function readSoloSave() {
           !integer(b.state.fleeAttempts) || b.state.fleeAttempts > 2 ||
           typeof b.state.completed !== "boolean" ||
           !Number.isFinite(b.state.playerGauge) || !Number.isFinite(b.state.enemyGauge) ||
+          (b.state.effectCounters !== undefined &&
+            (!b.state.effectCounters ||
+             !["attackRecordDelay", "secondaryDelay"].every((key) =>
+               Number.isInteger(b.state.effectCounters[key]) &&
+               b.state.effectCounters[key] >= -32768 && b.state.effectCounters[key] <= 32767))) ||
           !Array.isArray(b.log) || b.log.length > 60 || !b.log.every((line) => typeof line === "string") ||
           (["victory", "defeat", "allocating"].includes(b.phase) !== b.state.completed) ||
           (["active", "enemy-turn"].includes(b.phase) && (saved.health.current === 0 || b.health.current === 0)) ||
@@ -1197,6 +1231,7 @@ function requestEncounter() {
       completed: false,
       playerGauge: 0,
       enemyGauge: 0,
+      effectCounters: createBattleEffectCounters(),
     };
     beginEnemyBattle({ current: enemy.hp, max: enemy.hp });
     return;
@@ -1208,6 +1243,7 @@ function finishBattle(outcome) {
   if (soloBattle && playMode === "solo") {
     if (soloBattle.completed) return;
     soloBattle.completed = true;
+    soloBattle.effectCounters = createBattleEffectCounters();
     if (outcome === "victory") {
       const reward = Math.max(2, Math.floor((soloBattle.power / 4) ** 0.97 + monsterHealth.max * 0.25));
       const computedGold = Math.floor((Math.trunc(soloBattle.power / 4) + monsterHealth.max * 0.45) ** 0.9);
@@ -1389,6 +1425,7 @@ function closeEncounter() {
     drawMap();
   }
   battlePhase = "idle";
+  if (soloBattle) soloBattle.effectCounters = createBattleEffectCounters();
   saveSolo();
   clearMovementInput();
   battleDialog.close();
@@ -1448,6 +1485,7 @@ function beginEnemyBattle(health) {
 
 function restoreBattle(battle) {
   soloBattle = battle.state;
+  soloBattle.effectCounters ??= createBattleEffectCounters();
   soloBattle.enemy = SUPPORTED_SOLO_ENEMIES.slime;
   monsterHealth = battle.health;
   battlePhase = battle.phase;

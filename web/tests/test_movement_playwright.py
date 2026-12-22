@@ -1277,6 +1277,54 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#encounter")).to_be_visible()
         expect(self.page.locator("#battle-message")).to_contain_text("Your turn")
 
+    def test_recovered_counter_lifecycle_preserves_tick_priority(self):
+        result = self.page.evaluate("""() => {
+            const counters = createBattleEffectCounters();
+            applyBattleEffectCounter(counters, 'attackRecordDelay', 2);
+            applyBattleEffectCounter(counters, 'secondaryDelay', 2);
+            const first = tickBattleEffectCounters(counters, 3);
+            applyBattleEffectCounter(counters, 'attackRecordDelay', 1);
+            const second = tickBattleEffectCounters(counters, 4);
+            const third = tickBattleEffectCounters(counters, 5);
+            const fourth = tickBattleEffectCounters(counters, 6);
+            const fifth = tickBattleEffectCounters(counters, 9);
+            let rejectsZero = false;
+            try { tickBattleEffectCounters(counters, 0); }
+            catch (error) { rejectsZero = error instanceof RangeError; }
+            return { first, second, third, fourth, fifth, rejectsZero, counters };
+        }""")
+        self.assertEqual(result, {
+            "first": True, "second": True, "third": False,
+            "fourth": True, "fifth": True, "rejectsZero": True,
+            "counters": {"attackRecordDelay": 0, "secondaryDelay": 0},
+        })
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("99, 101", "encounter terrain")
+        self.page.evaluate("requestEncounter()")
+        expect(self.page.locator("#encounter")).to_be_visible()
+        self.assertEqual(self.page.evaluate("soloBattle.effectCounters"),
+                         {"attackRecordDelay": 0, "secondaryDelay": 0})
+
+    def test_active_counter_restores_without_duplication(self):
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("99, 101", "encounter terrain")
+        self.page.evaluate("""() => {
+            requestEncounter();
+            applyBattleEffectCounter(soloBattle.effectCounters, 'attackRecordDelay', 3);
+            applyBattleEffectCounter(soloBattle.effectCounters, 'attackRecordDelay', 2);
+            saveSolo();
+        }""")
+        self.page.reload()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        self.assertEqual(self.page.evaluate("soloBattle.effectCounters"),
+                         {"attackRecordDelay": 2, "secondaryDelay": 0})
+        self.page.evaluate("""() => {
+            applyBattleEffectCounter(soloBattle.effectCounters, 'attackRecordDelay', 3);
+            finishBattle('defeat');
+        }""")
+        self.assertEqual(self.page.evaluate("soloBattle.effectCounters"),
+                         {"attackRecordDelay": 0, "secondaryDelay": 0})
+
     def test_successful_eligible_step_can_start_automatic_encounter(self):
         self.page.evaluate("window.testRandomValue = 1 / 90 - 0.000001")
         self.page.get_by_role("button", name="Move right").click()
