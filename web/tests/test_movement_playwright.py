@@ -1304,6 +1304,20 @@ class SoloMovementTests(unittest.TestCase):
         expect(self.page.locator("#encounter")).to_be_visible()
         self.assertEqual(self.page.evaluate("soloBattle.effectCounters"),
                          {"attackRecordDelay": 0, "secondaryDelay": 0})
+
+    def test_active_counter_restores_without_duplication(self):
+        self.page.get_by_role("button", name="Move right").click()
+        self.assert_position("99, 101", "encounter terrain")
+        self.page.evaluate("""() => {
+            requestEncounter();
+            applyBattleEffectCounter(soloBattle.effectCounters, 'attackRecordDelay', 3);
+            applyBattleEffectCounter(soloBattle.effectCounters, 'attackRecordDelay', 2);
+            saveSolo();
+        }""")
+        self.page.reload()
+        expect(self.page.locator("#encounter")).to_be_visible()
+        self.assertEqual(self.page.evaluate("soloBattle.effectCounters"),
+                         {"attackRecordDelay": 2, "secondaryDelay": 0})
         self.page.evaluate("""() => {
             applyBattleEffectCounter(soloBattle.effectCounters, 'attackRecordDelay', 3);
             finishBattle('defeat');
