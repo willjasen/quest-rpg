@@ -1,0 +1,1675 @@
+{
+  "source": "Quest Beta 4.4.1 client.exe",
+  "sourceSha256": "2824ab7657b14160c951695e4f22d1972f07923ce446a8795d1be87427e8fe0c",
+  "excludedResourceIds": [
+    264
+  ],
+  "bitmaps": [
+    {
+      "id": 1,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-1.bmp"
+    },
+    {
+      "id": 100,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-100.bmp"
+    },
+    {
+      "id": 101,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-101.bmp"
+    },
+    {
+      "id": 102,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-102.bmp"
+    },
+    {
+      "id": 103,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-103.bmp"
+    },
+    {
+      "id": 104,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-104.bmp"
+    },
+    {
+      "id": 105,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-105.bmp"
+    },
+    {
+      "id": 106,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-106.bmp"
+    },
+    {
+      "id": 107,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-107.bmp"
+    },
+    {
+      "id": 108,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-108.bmp"
+    },
+    {
+      "id": 109,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-109.bmp"
+    },
+    {
+      "id": 110,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-110.bmp"
+    },
+    {
+      "id": 111,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-111.bmp"
+    },
+    {
+      "id": 112,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-112.bmp"
+    },
+    {
+      "id": 113,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-113.bmp"
+    },
+    {
+      "id": 114,
+      "width": 41,
+      "height": 39,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-114.bmp"
+    },
+    {
+      "id": 115,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-115.bmp"
+    },
+    {
+      "id": 116,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-116.bmp"
+    },
+    {
+      "id": 117,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-117.bmp"
+    },
+    {
+      "id": 118,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-118.bmp"
+    },
+    {
+      "id": 119,
+      "width": 35,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-119.bmp"
+    },
+    {
+      "id": 120,
+      "width": 37,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-120.bmp"
+    },
+    {
+      "id": 121,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-121.bmp"
+    },
+    {
+      "id": 122,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-122.bmp"
+    },
+    {
+      "id": 123,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-123.bmp"
+    },
+    {
+      "id": 124,
+      "width": 36,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-124.bmp"
+    },
+    {
+      "id": 125,
+      "width": 39,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-125.bmp"
+    },
+    {
+      "id": 126,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-126.bmp"
+    },
+    {
+      "id": 127,
+      "width": 34,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-127.bmp"
+    },
+    {
+      "id": 128,
+      "width": 34,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-128.bmp"
+    },
+    {
+      "id": 129,
+      "width": 32,
+      "height": 30,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-129.bmp"
+    },
+    {
+      "id": 130,
+      "width": 37,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-130.bmp"
+    },
+    {
+      "id": 131,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-131.bmp"
+    },
+    {
+      "id": 132,
+      "width": 37,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-132.bmp"
+    },
+    {
+      "id": 133,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-133.bmp"
+    },
+    {
+      "id": 134,
+      "width": 34,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-134.bmp"
+    },
+    {
+      "id": 135,
+      "width": 33,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-135.bmp"
+    },
+    {
+      "id": 136,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-136.bmp"
+    },
+    {
+      "id": 137,
+      "width": 40,
+      "height": 40,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-137.bmp"
+    },
+    {
+      "id": 138,
+      "width": 41,
+      "height": 43,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-138.bmp"
+    },
+    {
+      "id": 139,
+      "width": 41,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-139.bmp"
+    },
+    {
+      "id": 140,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-140.bmp"
+    },
+    {
+      "id": 141,
+      "width": 42,
+      "height": 39,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-141.bmp"
+    },
+    {
+      "id": 142,
+      "width": 41,
+      "height": 37,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-142.bmp"
+    },
+    {
+      "id": 143,
+      "width": 42,
+      "height": 40,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-143.bmp"
+    },
+    {
+      "id": 144,
+      "width": 36,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-144.bmp"
+    },
+    {
+      "id": 145,
+      "width": 37,
+      "height": 38,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-145.bmp"
+    },
+    {
+      "id": 147,
+      "width": 40,
+      "height": 40,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-147.bmp"
+    },
+    {
+      "id": 148,
+      "width": 34,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-148.bmp"
+    },
+    {
+      "id": 149,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-149.bmp"
+    },
+    {
+      "id": 150,
+      "width": 35,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-150.bmp"
+    },
+    {
+      "id": 151,
+      "width": 35,
+      "height": 34,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-151.bmp"
+    },
+    {
+      "id": 152,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-152.bmp"
+    },
+    {
+      "id": 153,
+      "width": 33,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-153.bmp"
+    },
+    {
+      "id": 154,
+      "width": 34,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-154.bmp"
+    },
+    {
+      "id": 155,
+      "width": 34,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-155.bmp"
+    },
+    {
+      "id": 156,
+      "width": 36,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-156.bmp"
+    },
+    {
+      "id": 157,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-157.bmp"
+    },
+    {
+      "id": 158,
+      "width": 37,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-158.bmp"
+    },
+    {
+      "id": 159,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-159.bmp"
+    },
+    {
+      "id": 160,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-160.bmp"
+    },
+    {
+      "id": 161,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-161.bmp"
+    },
+    {
+      "id": 162,
+      "width": 34,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-162.bmp"
+    },
+    {
+      "id": 163,
+      "width": 39,
+      "height": 36,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-163.bmp"
+    },
+    {
+      "id": 164,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-164.bmp"
+    },
+    {
+      "id": 165,
+      "width": 33,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-165.bmp"
+    },
+    {
+      "id": 166,
+      "width": 37,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-166.bmp"
+    },
+    {
+      "id": 169,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-169.bmp"
+    },
+    {
+      "id": 170,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-170.bmp"
+    },
+    {
+      "id": 171,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-171.bmp"
+    },
+    {
+      "id": 172,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-172.bmp"
+    },
+    {
+      "id": 173,
+      "width": 33,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-173.bmp"
+    },
+    {
+      "id": 174,
+      "width": 37,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-174.bmp"
+    },
+    {
+      "id": 175,
+      "width": 33,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-175.bmp"
+    },
+    {
+      "id": 176,
+      "width": 37,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-176.bmp"
+    },
+    {
+      "id": 177,
+      "width": 36,
+      "height": 38,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-177.bmp"
+    },
+    {
+      "id": 178,
+      "width": 32,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-178.bmp"
+    },
+    {
+      "id": 179,
+      "width": 34,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-179.bmp"
+    },
+    {
+      "id": 202,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-202.bmp"
+    },
+    {
+      "id": 203,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-203.bmp"
+    },
+    {
+      "id": 204,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-204.bmp"
+    },
+    {
+      "id": 207,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-207.bmp"
+    },
+    {
+      "id": 208,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-208.bmp"
+    },
+    {
+      "id": 210,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-210.bmp"
+    },
+    {
+      "id": 211,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-211.bmp"
+    },
+    {
+      "id": 212,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-212.bmp"
+    },
+    {
+      "id": 213,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-213.bmp"
+    },
+    {
+      "id": 214,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-214.bmp"
+    },
+    {
+      "id": 215,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-215.bmp"
+    },
+    {
+      "id": 216,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-216.bmp"
+    },
+    {
+      "id": 217,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-217.bmp"
+    },
+    {
+      "id": 218,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-218.bmp"
+    },
+    {
+      "id": 219,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-219.bmp"
+    },
+    {
+      "id": 220,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-220.bmp"
+    },
+    {
+      "id": 221,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-221.bmp"
+    },
+    {
+      "id": 222,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-222.bmp"
+    },
+    {
+      "id": 223,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-223.bmp"
+    },
+    {
+      "id": 224,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-224.bmp"
+    },
+    {
+      "id": 225,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-225.bmp"
+    },
+    {
+      "id": 226,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 4,
+      "src": "./game-assets/client-resources/bitmaps/resource-226.bmp"
+    },
+    {
+      "id": 227,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-227.bmp"
+    },
+    {
+      "id": 228,
+      "width": 30,
+      "height": 30,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-228.bmp"
+    },
+    {
+      "id": 231,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-231.bmp"
+    },
+    {
+      "id": 232,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-232.bmp"
+    },
+    {
+      "id": 233,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-233.bmp"
+    },
+    {
+      "id": 234,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-234.bmp"
+    },
+    {
+      "id": 235,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-235.bmp"
+    },
+    {
+      "id": 236,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-236.bmp"
+    },
+    {
+      "id": 237,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-237.bmp"
+    },
+    {
+      "id": 243,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-243.bmp"
+    },
+    {
+      "id": 244,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 8,
+      "src": "./game-assets/client-resources/bitmaps/resource-244.bmp"
+    },
+    {
+      "id": 246,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-246.bmp"
+    },
+    {
+      "id": 247,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-247.bmp"
+    },
+    {
+      "id": 249,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-249.bmp"
+    },
+    {
+      "id": 252,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-252.bmp"
+    },
+    {
+      "id": 255,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-255.bmp"
+    },
+    {
+      "id": 256,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-256.bmp"
+    },
+    {
+      "id": 257,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-257.bmp"
+    },
+    {
+      "id": 258,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-258.bmp"
+    },
+    {
+      "id": 259,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-259.bmp"
+    },
+    {
+      "id": 260,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-260.bmp"
+    },
+    {
+      "id": 261,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-261.bmp"
+    },
+    {
+      "id": 262,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-262.bmp"
+    },
+    {
+      "id": 263,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-263.bmp"
+    },
+    {
+      "id": 265,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-265.bmp"
+    },
+    {
+      "id": 266,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-266.bmp"
+    },
+    {
+      "id": 267,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-267.bmp"
+    },
+    {
+      "id": 268,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-268.bmp"
+    },
+    {
+      "id": 269,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-269.bmp"
+    },
+    {
+      "id": 270,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-270.bmp"
+    },
+    {
+      "id": 271,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-271.bmp"
+    },
+    {
+      "id": 272,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-272.bmp"
+    },
+    {
+      "id": 273,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-273.bmp"
+    },
+    {
+      "id": 274,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-274.bmp"
+    },
+    {
+      "id": 276,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-276.bmp"
+    },
+    {
+      "id": 277,
+      "width": 35,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-277.bmp"
+    },
+    {
+      "id": 278,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-278.bmp"
+    },
+    {
+      "id": 279,
+      "width": 792,
+      "height": 128,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-279.bmp"
+    },
+    {
+      "id": 280,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-280.bmp"
+    },
+    {
+      "id": 281,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-281.bmp"
+    },
+    {
+      "id": 282,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-282.bmp"
+    },
+    {
+      "id": 283,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-283.bmp"
+    },
+    {
+      "id": 284,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-284.bmp"
+    },
+    {
+      "id": 285,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-285.bmp"
+    },
+    {
+      "id": 286,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-286.bmp"
+    },
+    {
+      "id": 287,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-287.bmp"
+    },
+    {
+      "id": 288,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-288.bmp"
+    },
+    {
+      "id": 289,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-289.bmp"
+    },
+    {
+      "id": 290,
+      "width": 35,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-290.bmp"
+    },
+    {
+      "id": 291,
+      "width": 35,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-291.bmp"
+    },
+    {
+      "id": 292,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-292.bmp"
+    },
+    {
+      "id": 293,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-293.bmp"
+    },
+    {
+      "id": 294,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-294.bmp"
+    },
+    {
+      "id": 295,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-295.bmp"
+    },
+    {
+      "id": 296,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-296.bmp"
+    },
+    {
+      "id": 297,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-297.bmp"
+    },
+    {
+      "id": 298,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-298.bmp"
+    },
+    {
+      "id": 299,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-299.bmp"
+    },
+    {
+      "id": 300,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-300.bmp"
+    },
+    {
+      "id": 301,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-301.bmp"
+    },
+    {
+      "id": 302,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-302.bmp"
+    },
+    {
+      "id": 303,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-303.bmp"
+    },
+    {
+      "id": 304,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-304.bmp"
+    },
+    {
+      "id": 305,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-305.bmp"
+    },
+    {
+      "id": 306,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-306.bmp"
+    },
+    {
+      "id": 307,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-307.bmp"
+    },
+    {
+      "id": 308,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-308.bmp"
+    },
+    {
+      "id": 309,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-309.bmp"
+    },
+    {
+      "id": 310,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-310.bmp"
+    },
+    {
+      "id": 311,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-311.bmp"
+    },
+    {
+      "id": 312,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-312.bmp"
+    },
+    {
+      "id": 313,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-313.bmp"
+    },
+    {
+      "id": 314,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-314.bmp"
+    },
+    {
+      "id": 315,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-315.bmp"
+    },
+    {
+      "id": 316,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-316.bmp"
+    },
+    {
+      "id": 317,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-317.bmp"
+    },
+    {
+      "id": 318,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-318.bmp"
+    },
+    {
+      "id": 319,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-319.bmp"
+    },
+    {
+      "id": 320,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-320.bmp"
+    },
+    {
+      "id": 321,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-321.bmp"
+    },
+    {
+      "id": 322,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-322.bmp"
+    },
+    {
+      "id": 323,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-323.bmp"
+    },
+    {
+      "id": 324,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-324.bmp"
+    },
+    {
+      "id": 325,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-325.bmp"
+    },
+    {
+      "id": 326,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-326.bmp"
+    },
+    {
+      "id": 327,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-327.bmp"
+    },
+    {
+      "id": 328,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-328.bmp"
+    },
+    {
+      "id": 329,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-329.bmp"
+    },
+    {
+      "id": 330,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-330.bmp"
+    },
+    {
+      "id": 331,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-331.bmp"
+    },
+    {
+      "id": 332,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-332.bmp"
+    },
+    {
+      "id": 333,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-333.bmp"
+    },
+    {
+      "id": 334,
+      "width": 21,
+      "height": 34,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-334.bmp"
+    },
+    {
+      "id": 335,
+      "width": 25,
+      "height": 25,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-335.bmp"
+    },
+    {
+      "id": 339,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-339.bmp"
+    },
+    {
+      "id": 340,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-340.bmp"
+    },
+    {
+      "id": 341,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-341.bmp"
+    },
+    {
+      "id": 342,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-342.bmp"
+    },
+    {
+      "id": 343,
+      "width": 34,
+      "height": 34,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-343.bmp"
+    },
+    {
+      "id": 344,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-344.bmp"
+    },
+    {
+      "id": 345,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-345.bmp"
+    },
+    {
+      "id": 346,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-346.bmp"
+    },
+    {
+      "id": 347,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-347.bmp"
+    },
+    {
+      "id": 348,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-348.bmp"
+    },
+    {
+      "id": 349,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-349.bmp"
+    },
+    {
+      "id": 350,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-350.bmp"
+    },
+    {
+      "id": 351,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-351.bmp"
+    },
+    {
+      "id": 355,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-355.bmp"
+    },
+    {
+      "id": 356,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-356.bmp"
+    },
+    {
+      "id": 357,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-357.bmp"
+    },
+    {
+      "id": 358,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-358.bmp"
+    },
+    {
+      "id": 359,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-359.bmp"
+    },
+    {
+      "id": 360,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-360.bmp"
+    },
+    {
+      "id": 361,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-361.bmp"
+    },
+    {
+      "id": 362,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-362.bmp"
+    },
+    {
+      "id": 363,
+      "width": 33,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-363.bmp"
+    },
+    {
+      "id": 364,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-364.bmp"
+    },
+    {
+      "id": 365,
+      "width": 38,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-365.bmp"
+    },
+    {
+      "id": 366,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-366.bmp"
+    },
+    {
+      "id": 367,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-367.bmp"
+    },
+    {
+      "id": 368,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-368.bmp"
+    },
+    {
+      "id": 369,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-369.bmp"
+    },
+    {
+      "id": 370,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-370.bmp"
+    },
+    {
+      "id": 372,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-372.bmp"
+    },
+    {
+      "id": 373,
+      "width": 36,
+      "height": 37,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-373.bmp"
+    },
+    {
+      "id": 374,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-374.bmp"
+    },
+    {
+      "id": 375,
+      "width": 36,
+      "height": 37,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-375.bmp"
+    },
+    {
+      "id": 376,
+      "width": 39,
+      "height": 37,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-376.bmp"
+    },
+    {
+      "id": 377,
+      "width": 39,
+      "height": 37,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-377.bmp"
+    },
+    {
+      "id": 378,
+      "width": 31,
+      "height": 30,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-378.bmp"
+    },
+    {
+      "id": 379,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-379.bmp"
+    },
+    {
+      "id": 380,
+      "width": 30,
+      "height": 30,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-380.bmp"
+    },
+    {
+      "id": 381,
+      "width": 33,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-381.bmp"
+    },
+    {
+      "id": 382,
+      "width": 39,
+      "height": 39,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-382.bmp"
+    },
+    {
+      "id": 383,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-383.bmp"
+    },
+    {
+      "id": 384,
+      "width": 36,
+      "height": 35,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-384.bmp"
+    },
+    {
+      "id": 385,
+      "width": 32,
+      "height": 32,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-385.bmp"
+    },
+    {
+      "id": 386,
+      "width": 32,
+      "height": 33,
+      "bitsPerPixel": 24,
+      "src": "./game-assets/client-resources/bitmaps/resource-386.bmp"
+    }
+  ]
+}

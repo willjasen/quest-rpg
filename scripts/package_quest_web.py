@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import struct
 
 import pefile
@@ -62,12 +63,44 @@ def main() -> None:
         packaged_artwork = {"./game-assets/client-art/" + name for name in CLIENT_ART_ASSETS}
         if len(artwork_sources) != len(CLIENT_ART_ASSETS) or artwork_sources != packaged_artwork:
             raise ValueError("client artwork catalog does not match the packaged files")
+        resource_root = WEB_ROOT / "game-assets" / "client-resources"
+        for path in sorted(resource_root.rglob("*")):
+            if path.is_dir():
+                continue
+            relative = path.relative_to(resource_root)
+            allowed = (relative.as_posix() == "bitmaps.json" or
+                       (relative.parent.as_posix() == "bitmaps" and
+                        re.fullmatch(r"resource-[0-9]+\.bmp", relative.name)))
+            if path.is_symlink() or not allowed:
+                raise ValueError(f"unsupported client resource path: {relative}")
+            files[path.relative_to(WEB_ROOT).as_posix()] = path.read_bytes()
+        bitmap_catalog = json.loads(files["game-assets/client-resources/bitmaps.json"])
+        bitmap_sources = {entry["src"] for entry in bitmap_catalog["bitmaps"]}
+        packaged_bitmaps = {
+            "./" + name for name in files
+            if name.startswith("game-assets/client-resources/bitmaps/resource-")
+            and name.endswith(".bmp")
+        }
+        if len(bitmap_sources) != 238 or bitmap_sources != packaged_bitmaps:
+            raise ValueError("embedded bitmap catalog does not match the packaged files")
         for route, (filename, _) in GAME_ASSETS.items():
             path = source / filename
             if not path.is_file() and route not in REQUIRED_GAME_ASSETS:
-                print(f"Optional asset absent: {filename}; battle controls still work without a portrait.")
+                print(f"Optional asset absent: {filename}")
                 continue
             files[route.lstrip("/")] = path.read_bytes()
+        for catalog_path, key, expected_count, route_prefix in (
+            ("game-assets/maps/manifest.json", "maps", 5, "/game-assets/maps/"),
+            ("game-assets/music/manifest.json", "tracks", 8, "/game-assets/music/"),
+        ):
+            catalog = json.loads(files[catalog_path])
+            sources = {entry["src"] for entry in catalog[key]}
+            expected_sources = {
+                "./" + route.lstrip("/") for route in GAME_ASSETS
+                if route.startswith(route_prefix)
+            }
+            if len(sources) != expected_count or sources != expected_sources:
+                raise ValueError(f"{key} catalog does not match the packaged files")
         client = source / "client.exe"
         if client.is_file():
             files["game-assets/sprites.bmp"] = sprite_sheet(client)
