@@ -163,3 +163,4 @@
 - [Issue 14 loading-state evidence boundary](2026-12-19-issue-14-loading-state.md) — Preserve the unresolved corpse-list protocol boundary and prevent guessed loading-label replies.
 - [Save local Quest battle progress](2026-11-13-quest-battle-saves.md) — Trace character updates, persist supported stats and mastery, and recover the visible stats from the pre-upgrade session.
 - [F07 archived installer provenance](2026-12-19-f07-installer-provenance.md) — Recheck archived-client extraction, directly decompile installed-client stock routines, and distinguish their provenance.
+- [2026-12-22 Issue 37 progression lifecycle tests](2026-12-22-issue-37-progression-lifecycle-tests.md) — browser tests for solo rewards, defeat and Leave Area restoration; server branch left out.
