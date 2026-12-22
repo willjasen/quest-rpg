@@ -24,9 +24,10 @@ if (topic) {
         const posts = (await response.json()).filter(post =>
             post.href.startsWith("/forum/?topic=" + topic + "#"));
         if (posts.length) {
-            document.querySelector("h1").textContent = posts[0].title;
             document.title = posts[0].title + " · Quest Online forum archive";
-            main.replaceChildren(...posts.map(renderPost));
+            const heading = document.createElement("h1");
+            heading.textContent = posts[0].title;
+            main.replaceChildren(heading, ...posts.map(renderPost));
             // The browser can resolve the fragment before the saved replies arrive.
             if (document.getElementById(location.hash.slice(1))) {
                 location.replace(location.hash);
@@ -34,7 +35,8 @@ if (topic) {
         } else {
             main.textContent = "This topic is missing from the saved archive.";
         }
-    } catch {
+    } catch (error) {
+        console.error("The saved topic could not be rendered.", error);
         main.textContent = "The saved posts could not be loaded. Refresh to try again.";
     }
 }
