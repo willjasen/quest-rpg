@@ -30,6 +30,8 @@ After syncing to main revision `9c16af2`, extracted the archived installer again
 
 These are 17 attack-record names and counter values, not 17 independently named effects. The name and value come from the client-local builder, while action eligibility, UI feedback, and any indirect/dynamic counter writers still need evidence. No live server was used. The default solo Unarmed action has no matching record in this nonzero set, so the mapping does not justify enabling a new solo effect action. Follow-up #238 now has the catalog map to continue action/eligibility work.
 
+The work was moved onto a fresh branch based on `9c16af2` to incorporate current main without rewriting the shared PR branch. On this branch, the focused Playwright counter test and both save compatibility tests passed again (3 tests total). `git diff --check` passed. The catalog trace changed documentation only; the implemented counter model remains limited as described below.
+
 ## Final state and remaining work
 
 The solo browser now has one counter lifecycle model: signed 16-bit replacement on nonzero application, first-counter priority, every-third-iteration decrement for the second, and encounter/result cleanup. Its tick helper is deliberately separate from the browser's provisional logical scheduler until #92 establishes threshold and iteration semantics; current Unarmed actions apply no recovered effect. The model is a verified native counter subset, not a claim that named effects or attack actions are complete. Remaining work is tracked by #238, #239, #92, #91 and #35. Avoid advertising stun, sleep, poison or immunity rules without source evidence.
