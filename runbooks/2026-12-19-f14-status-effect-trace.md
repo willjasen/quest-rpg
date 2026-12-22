@@ -36,6 +36,8 @@ Further bounded scheduler assembly at `0x4DD57F` initializes the local iteration
 
 Added a Playwright save/restore case for an active counter: a nonzero reapplication replaces its previous value, reload restores that single value, and battle completion clears it. The focused test passed; it does not claim that a currently available solo action can apply the counter.
 
+Draft PR #280 supersedes #242 for the synced branch. Its Playwright GitHub Actions check passed after the active-counter save test was added; the failure-reporting job skipped. The branch remains open for review, and issue #36 remains open for action and scheduling integration.
+
 ## Final state and remaining work
 
 The solo browser now has one counter lifecycle model: signed 16-bit replacement on nonzero application, first-counter priority, every-third-iteration decrement for the second, and encounter/result cleanup. Its tick helper is deliberately separate from the browser's provisional logical scheduler until #92 establishes threshold and iteration semantics; current Unarmed actions apply no recovered effect. The model is a verified native counter subset, not a claim that named effects or attack actions are complete. Remaining work is tracked by #238, #239, #92, #91 and #35. Avoid advertising stun, sleep, poison or immunity rules without source evidence.
