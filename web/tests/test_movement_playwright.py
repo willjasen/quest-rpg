@@ -37,6 +37,7 @@ def synthetic_map():
         (100, 101): 249, # Recovered Mining entrance.
         (97, 100): 23,   # Chest-related native tile action.
         (96, 100): 33,   # Second tile with the same chest-related action.
+        (101, 91): 23,   # Pictured Llirrem chest.
         (98, 100): 73,   # Both blocked and encounter-eligible.
         (99, 100): 73,
         (96, 101): 119, # Recovered Armory entrance.
@@ -66,6 +67,7 @@ class BundledAssetTests(unittest.TestCase):
             browser = playwright.chromium.launch()
             page = browser.new_page()
             page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.get_by_role("button", name="Assets", exact=True).click()
             expect(page.locator("#monster-gallery-status")).to_have_text(
                 "144 monster portraits available.")
             page.locator("#monster-gallery summary").click()
@@ -126,14 +128,73 @@ class BundledAssetTests(unittest.TestCase):
                 return results.length === 238 && results.every(Boolean) &&
                     responses.length === 13 && responses.every(Boolean);
             }"""))
+            page.get_by_role("button", name="Close assets").click()
             page.get_by_role("button", name="Play solo").click()
             expect(page.locator("#world")).to_be_visible()
+            page.set_viewport_size({"width": 1920, "height": 1080})
+            page.wait_for_function("document.querySelector('#map').clientWidth > 1100")
+            self.assertTrue(page.locator("#map").evaluate("""map => {
+                const ctx = map.getContext("2d");
+                return [[0, 0], [543, 0], [0, 383], [543, 383], [272, 192]]
+                    .every(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] === 255);
+            }"""))
             self.assertTrue(page.evaluate("""async () => {
                 const image = new Image();
                 image.src = "./game-assets/slime.jpg";
                 await image.decode();
                 return image.naturalWidth > 0 && image.naturalHeight > 0;
             }"""))
+            browser.close()
+
+    def test_pictured_chest_opens_on_bundled_map_and_allows_return(self):
+        server = ThreadingHTTPServer(
+            ("127.0.0.1", 0), partial(QuietHandler, directory=str(WEB_DIR)))
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(reduced_motion="reduce")
+            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.get_by_role("button", name="Play solo").click()
+            expect(page.locator("#world")).to_be_visible()
+            page.evaluate("""() => {
+                mapX = viewX = 101; mapY = viewY = 90;
+                drawMap(); updateEncounterButton();
+            }""")
+            self.assertEqual(page.evaluate("worldMap.tiles[91 * worldMap.width + 101]"), 23)
+            stats = page.locator("#stats").inner_text()
+            page.keyboard.down("ArrowDown")
+            expect(page.locator("#solo-location")).to_be_visible()
+            expect(page.locator("#location-name")).to_have_text("Chest")
+            expect(page.locator("#location-description")).to_contain_text("provisional solo adaptation")
+            expect(page.locator("#location-description")).to_contain_text("not available")
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            self.assertEqual(page.evaluate("[heldDirections.size, queuedDirection]"), [0, None])
+            page.keyboard.press("ArrowRight")
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            expect(page.locator("#encounter")).not_to_be_visible()
+            page.keyboard.up("ArrowDown")
+            page.get_by_role("button", name="Return to map").click()
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            page.wait_for_timeout(250)
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            self.assertEqual(page.locator("#stats").inner_text(), stats)
+            page.reload()
+            expect(page.locator("#world")).to_be_visible()
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            self.assertEqual(page.evaluate("[mapX, mapY]"), [101, 91])
+            page.keyboard.press("ArrowUp")
+            page.wait_for_function("mapX === 101 && mapY === 90 && walking === null")
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            page.keyboard.press("ArrowDown")
+            expect(page.locator("#solo-location")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator("#solo-location")).not_to_be_visible()
+            page.get_by_role("button", name="Open Chest").click()
+            expect(page.locator("#solo-location")).to_be_visible()
             browser.close()
 
 
@@ -266,20 +327,25 @@ class SoloMovementTests(unittest.TestCase):
         self.page.reload()
         button = self.page.get_by_role("button", name="Forum Archive", exact=True)
         expect(button).to_be_visible()
+        for name in ("About", "Assets", "Attribution", "Forum Archive"):
+            expect(self.page.get_by_role("button", name=name, exact=True)).to_be_visible()
         panel = self.page.locator("#play-modes")
         expect(panel).to_be_visible()
         position = self.page.evaluate("""() => {
           const panel = document.querySelector("#play-modes").getBoundingClientRect();
           const button = document.querySelector("#forum-archive").getBoundingClientRect();
           const links = document.querySelector(".forum-link").getBoundingClientRect();
-          const attribution = document.querySelector("#attribution").getBoundingClientRect();
+          const assets = document.querySelector("#assets").getBoundingClientRect();
           const about = document.querySelector("#about").getBoundingClientRect();
+          const attribution = document.querySelector("#attribution").getBoundingClientRect();
           return {
             belowPanel: button.top >= panel.bottom,
             centered: Math.abs((links.left + links.width / 2) - (window.innerWidth / 2)) < 2,
-            aboutOnLeft: about.right <= button.left &&
+            aboutOnLeft: about.right <= assets.left &&
                 Math.abs(about.top - button.top) < 2,
-            attributionOnRight: attribution.left >= button.right &&
+            assetsBeforeAttribution: assets.right <= attribution.left &&
+                Math.abs(assets.top - button.top) < 2,
+            attributionBeforeForum: attribution.right <= button.left &&
                 Math.abs(attribution.top - button.top) < 2
           };
         }""")
@@ -287,13 +353,31 @@ class SoloMovementTests(unittest.TestCase):
           forum: getComputedStyle(document.querySelector("#forum-archive")).backgroundColor,
           play: getComputedStyle(document.querySelector("#solo-play button")).backgroundColor,
           about: getComputedStyle(document.querySelector("#about")).backgroundColor,
+          assets: getComputedStyle(document.querySelector("#assets")).backgroundColor,
           attribution: getComputedStyle(document.querySelector("#attribution")).backgroundColor
         })""")
         self.assertTrue(position["belowPanel"])
         self.assertTrue(position["centered"])
         self.assertTrue(position["aboutOnLeft"])
-        self.assertTrue(position["attributionOnRight"])
-        self.assertEqual(len(set(colors.values())), 4, colors)
+        self.assertTrue(position["assetsBeforeAttribution"])
+        self.assertTrue(position["attributionBeforeForum"])
+        self.assertEqual(len({colors[name] for name in ("forum", "about", "assets", "attribution")}), 4, colors)
+        self.page.evaluate("window.open = (...args) => { window.openArguments = args; }")
+        button.click()
+        self.assertEqual(self.page.evaluate("window.openArguments"),
+                         ["/forum/", "_blank", "noopener,noreferrer"])
+        self.page.get_by_role("button", name="Play solo").click()
+        expect(self.page.locator("#world")).to_be_visible()
+        position = self.page.evaluate("""() => {
+          const arrows = document.querySelector("#map-controls").getBoundingClientRect();
+          const navigation = document.querySelector(".forum-link").getBoundingClientRect();
+          return {
+            belowArrows: navigation.top >= arrows.bottom,
+            belowWorld: navigation.top >= document.querySelector("#world").getBoundingClientRect().bottom
+          };
+        }""")
+        self.assertTrue(position["belowArrows"], position)
+        self.assertTrue(position["belowWorld"], position)
 
     def test_reset_saved_game_control_is_below_and_right_of_map(self):
         position = self.page.evaluate("""() => {
@@ -350,6 +434,67 @@ class SoloMovementTests(unittest.TestCase):
         self.page.keyboard.press("Tab")
         expect(panel).to_be_hidden()
 
+    def test_header_popups_stay_in_viewport_during_solo_play(self):
+        for width, height in ((1280, 720), (320, 720)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": height})
+                for name in ("about", "assets", "attribution"):
+                    button = self.page.locator(f"#{name}")
+                    panel = self.page.locator(f"#{name}-panel")
+                    button.hover()
+                    expect(panel).to_be_visible()
+                    bounds = panel.bounding_box()
+                    self.assertGreaterEqual(bounds["x"], 0, (name, bounds))
+                    self.assertGreaterEqual(bounds["y"], 0, (name, bounds))
+                    self.assertLessEqual(bounds["x"] + bounds["width"], width, (name, bounds))
+                    self.assertLessEqual(bounds["y"] + bounds["height"], height, (name, bounds))
+                    panel.get_by_role("button").last.hover()
+                    expect(panel).to_be_visible()
+                    self.page.mouse.move(1, 1)
+                    expect(panel).to_be_hidden()
+
+    def test_bottom_navigation_popups_open_above_buttons(self):
+        for width, height in ((1280, 720), (320, 720)):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+                for name in ("about", "assets", "attribution"):
+                    button = self.page.locator(f"#{name}")
+                    panel = self.page.locator(f"#{name}-panel")
+                    button.hover()
+                    expect(panel).to_be_visible()
+                    bounds = panel.bounding_box()
+                    button_bounds = button.bounding_box()
+                    self.assertGreaterEqual(bounds["x"], 0, (name, bounds))
+                    self.assertGreaterEqual(bounds["y"], 0, (name, bounds))
+                    self.assertLessEqual(bounds["x"] + bounds["width"], width, (name, bounds))
+                    self.assertLessEqual(bounds["y"] + bounds["height"], height, (name, bounds))
+                    self.assertLessEqual(bounds["y"] + bounds["height"], button_bounds["y"] + 1)
+                    panel.get_by_role("button").last.hover()
+                    expect(panel).to_be_visible()
+                    self.page.mouse.move(1, 1)
+                    expect(panel).to_be_hidden()
+
+    def test_pinned_popup_repositions_on_resize(self):
+        self.page.set_viewport_size({"width": 1280, "height": 720})
+        button = self.page.locator("#assets")
+        panel = self.page.locator("#assets-panel")
+        button.click()
+        expect(panel).to_be_visible()
+        bounds = panel.bounding_box()
+        self.assertGreaterEqual(bounds["y"], 0)
+        self.assertLessEqual(bounds["y"] + bounds["height"], 720)
+        self.page.set_viewport_size({"width": 600, "height": 480})
+        self.page.wait_for_function("""() => {
+          const rect = document.querySelector("#assets-panel").getBoundingClientRect();
+          return rect.left >= 0 && rect.top >= 0 &&
+              rect.right <= innerWidth && rect.bottom <= innerHeight;
+        }""")
+        panel.locator("#monster-gallery summary").click()
+        self.assertTrue(panel.evaluate("(element) => element.scrollHeight > element.clientHeight"))
+        panel.get_by_role("button", name="Close assets").click()
+        expect(panel).to_be_hidden()
+
     def test_about_keyboard_close_and_popup_switching(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
@@ -375,12 +520,12 @@ class SoloMovementTests(unittest.TestCase):
         expect(panel).to_be_hidden()
 
         button.click()
-        self.page.get_by_role("button", name="Attribution", exact=True).click()
+        self.page.get_by_role("button", name="Assets", exact=True).click()
         expect(panel).to_be_hidden()
-        expect(self.page.locator("#attribution-panel")).to_be_visible()
+        expect(self.page.locator("#assets-panel")).to_be_visible()
         button.click()
         expect(panel).to_be_visible()
-        expect(self.page.locator("#attribution-panel")).to_be_hidden()
+        expect(self.page.locator("#assets-panel")).to_be_hidden()
 
     def test_about_touch_and_narrow_layout(self):
         context = self.browser.new_context(
@@ -398,14 +543,13 @@ class SoloMovementTests(unittest.TestCase):
           const panel = document.querySelector("#about-panel").getBoundingClientRect();
           const about = document.querySelector("#about").getBoundingClientRect();
           const forum = document.querySelector("#forum-archive").getBoundingClientRect();
+          const assets = document.querySelector("#assets").getBoundingClientRect();
           const attribution = document.querySelector("#attribution").getBoundingClientRect();
           return {
             fits: panel.left >= 0 && panel.right <= innerWidth &&
                 panel.top >= 0 && panel.bottom <= innerHeight,
-            ordered: about.right <= forum.left && forum.right <= attribution.left,
-            aligned: Math.abs(about.top - forum.top) < 2 &&
-                Math.abs(attribution.top - forum.top) < 2,
-            buttonsFit: about.left >= 0 && attribution.right <= innerWidth,
+            buttonsFit: [about, assets, forum, attribution].every(
+                rect => rect.left >= 0 && rect.right <= innerWidth),
             noOverflow: document.documentElement.scrollWidth <= innerWidth
           };
         }""")
@@ -418,139 +562,120 @@ class SoloMovementTests(unittest.TestCase):
         button.tap()
         expect(panel).to_be_hidden()
 
-    def test_attribution_hover_credits_and_dismissal(self):
+    def test_assets_popup_contains_artwork_galleries(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
-        button = self.page.get_by_role("button", name="Attribution", exact=True)
-        panel = self.page.locator("#attribution-panel")
+        button = self.page.get_by_role("button", name="Assets", exact=True)
+        panel = self.page.locator("#assets-panel")
         expect(panel).to_be_hidden()
-        button.hover()
+        expect(self.page.locator("#monster-gallery")).to_be_hidden()
+        expect(self.page.locator("#inventory")).to_be_hidden()
+        expect(self.page.locator("#client-art-gallery")).to_be_hidden()
+
+        button.click()
         expect(panel).to_be_visible()
         expect(button).to_have_attribute("aria-expanded", "true")
-        expect(panel).to_contain_text("original authors, developers and contributors")
-        expect(panel).to_contain_text("artwork, music and other assets")
-        expect(panel).to_contain_text("Archived forum posts belong to their respective authors")
-        expect(panel).to_contain_text("Internet Archive's Wayback Machine")
-        expect(panel).to_contain_text("I do not own the rights to Quest or its original assets.")
-        expect(panel).to_contain_text("not affiliated with or endorsed")
-        expect(panel).to_contain_text("does not grant a license or permission to redistribute")
-        panel.get_by_role("heading", name="Attribution & credits").hover()
-        expect(panel).to_be_visible()
-        self.page.mouse.move(4, 4)
-        expect(panel).to_be_hidden()
-        expect(button).to_have_attribute("aria-expanded", "false")
+        expect(panel.locator("#monster-gallery")).to_be_visible()
+        expect(panel.locator("#inventory")).to_be_visible()
+        expect(panel.locator("#client-art-gallery")).to_be_visible()
 
-        button.hover()
-        button.click()
-        self.page.mouse.move(4, 4)
-        expect(panel).to_be_visible()
-        button.click()
+        panel.locator("#monster-gallery summary").click()
+        expect(panel.locator("#monster-gallery")).to_have_attribute("open", "")
+        panel.locator("#inventory summary").click()
+        expect(panel.locator("#inventory")).to_have_attribute("open", "")
+        panel.locator("#client-art-gallery summary").click()
+        expect(panel.locator("#client-art-gallery")).to_have_attribute("open", "")
+        panel.get_by_role("button", name="Close assets").click()
         expect(panel).to_be_hidden()
-        self.page.mouse.move(4, 4)
-        button.hover()
+        expect(button).to_be_focused()
+
+    def test_assets_touch_and_narrow_layout(self):
+        context = self.browser.new_context(
+            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
+        button = page.get_by_role("button", name="Assets", exact=True)
+        panel = page.locator("#assets-panel")
+        for name in ("About", "Assets", "Attribution", "Forum Archive"):
+            expect(page.get_by_role("button", name=name, exact=True)).to_be_visible()
+        button.tap()
         expect(panel).to_be_visible()
-        self.page.keyboard.press("Escape")
-        expect(panel).to_be_hidden()
-        self.page.mouse.move(4, 4)
-        button.hover()
-        self.page.get_by_role("button", name="Close credits").focus()
-        self.page.mouse.move(4, 4)
-        expect(panel).to_be_visible()
-        button.focus()
-        self.page.keyboard.press("Tab")
-        self.page.keyboard.press("Tab")
+        expect(button).to_have_attribute("aria-expanded", "true")
+        bounds = page.evaluate("""() => {
+          const panel = document.querySelector("#assets-panel").getBoundingClientRect();
+          const buttons = [...document.querySelectorAll(
+              "#about, #assets, #forum-archive, #attribution")];
+          const rectangles = buttons.map(button => button.getBoundingClientRect());
+          return {
+            fits: panel.left >= 0 && panel.right <= innerWidth &&
+                panel.top >= 0 && panel.bottom <= innerHeight,
+            ordered: buttons.map(button => button.id).join(",") ===
+                "about,assets,attribution,forum-archive",
+            visuallyOrdered: rectangles.every((rect, index) => {
+              if (!index) return true;
+              const previous = rectangles[index - 1];
+              return rect.top > previous.top + 2 ||
+                  (Math.abs(rect.top - previous.top) <= 2 && rect.left >= previous.right);
+            }),
+            buttonsFit: rectangles.every(rect => rect.left >= 0 && rect.right <= innerWidth),
+            noOverflow: document.documentElement.scrollWidth <= innerWidth
+          };
+        }""")
+        self.assertTrue(bounds["fits"], bounds)
+        self.assertTrue(bounds["ordered"], bounds)
+        self.assertTrue(bounds["visuallyOrdered"], bounds)
+        self.assertTrue(bounds["buttonsFit"], bounds)
+        self.assertTrue(bounds["noOverflow"], bounds)
+        page.get_by_role("button", name="Close assets").tap()
         expect(panel).to_be_hidden()
 
-    def test_attribution_keyboard_close_and_outside_click(self):
+    def test_attribution_popup_mouse_keyboard_and_touch(self):
         self.page.evaluate("localStorage.clear()")
         self.page.reload()
         button = self.page.get_by_role("button", name="Attribution", exact=True)
         panel = self.page.get_by_role("region", name="Attribution & credits")
+        expect(panel).to_be_hidden()
+        button.hover()
+        expect(panel).to_be_visible()
+        expect(button).to_have_attribute("aria-expanded", "true")
+        expect(panel).to_contain_text("I do not own the rights to Quest or its original assets.")
+        expect(panel).to_contain_text("does not grant a license or permission to redistribute")
+        self.page.mouse.move(4, 4)
+        expect(panel).to_be_hidden()
         button.focus()
         button.press("Enter")
         expect(panel).to_be_visible()
-        self.page.keyboard.press("Tab")
-        close = self.page.get_by_role("button", name="Close credits")
-        expect(close).to_be_focused()
+        panel.get_by_role("button", name="Close credits").focus()
         self.page.keyboard.press("Escape")
         expect(panel).to_be_hidden()
         expect(button).to_be_focused()
         expect(button).to_have_attribute("aria-expanded", "false")
-
-        button.press("Space")
+        self.page.get_by_role("button", name="Assets", exact=True).click()
+        expect(self.page.locator("#assets-panel")).to_be_visible()
+        button.click()
         expect(panel).to_be_visible()
-        self.page.keyboard.press("Tab")
-        close.press("Enter")
-        expect(panel).to_be_hidden()
-        expect(button).to_be_focused()
-        button.press("Enter")
+        expect(self.page.locator("#assets-panel")).to_be_hidden()
         self.page.mouse.click(4, 4)
         expect(panel).to_be_hidden()
-        expect(self.page.locator("#play-modes")).to_be_visible()
 
-    def test_attribution_touch_and_narrow_layout(self):
         context = self.browser.new_context(
             viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
         self.addCleanup(context.close)
         page = context.new_page()
         page.on("pageerror", lambda error: self.errors.append(str(error)))
         page.goto(f"http://127.0.0.1:{self.server.server_port}/")
-        button = page.get_by_role("button", name="Attribution", exact=True)
-        panel = page.locator("#attribution-panel")
-        button.tap()
-        expect(panel).to_be_visible()
-        expect(button).to_have_attribute("aria-expanded", "true")
-        bounds = page.evaluate("""() => {
-          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
-          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
-          const button = document.querySelector("#attribution").getBoundingClientRect();
-          return {
-            fits: panel.left >= 0 && panel.right <= innerWidth &&
-                panel.top >= 0 && panel.bottom <= innerHeight,
-            onRight: button.left >= forum.right && Math.abs(button.top - forum.top) < 2,
-            noOverflow: document.documentElement.scrollWidth <= innerWidth
-          };
-        }""")
-        self.assertTrue(bounds["fits"])
-        self.assertTrue(bounds["onRight"])
-        self.assertTrue(bounds["noOverflow"])
-        page.get_by_role("button", name="Close credits").tap()
-        expect(panel).to_be_hidden()
-        button.tap()
-        expect(panel).to_be_visible()
-        button.tap()
-        expect(panel).to_be_hidden()
-
-    def test_attribution_narrow_layout_with_wrapped_forum_label(self):
-        context = self.browser.new_context(
-            viewport={"width": 320, "height": 720}, is_mobile=True, has_touch=True)
-        self.addCleanup(context.close)
-        page = context.new_page()
-        page.on("pageerror", lambda error: self.errors.append(str(error)))
-        page.goto(f"http://127.0.0.1:{self.server.server_port}/")
-        page.add_style_tag(content="#forum-archive span { letter-spacing: .2em; }")
         page.get_by_role("button", name="Attribution", exact=True).tap()
-        expect(page.locator("#attribution-panel")).to_be_visible()
-        bounds = page.evaluate("""() => {
-          const forum = document.querySelector("#forum-archive").getBoundingClientRect();
-          const button = document.querySelector("#attribution").getBoundingClientRect();
-          const panel = document.querySelector("#attribution-panel").getBoundingClientRect();
-          return {
-            forumHeight: forum.height, buttonHeight: button.height,
-            forumTop: forum.top, buttonTop: button.top,
-            separated: button.left >= forum.right,
-            buttonsFit: forum.left >= 0 && button.right <= innerWidth,
-            panelFits: panel.left >= 0 && panel.right <= innerWidth &&
-                panel.top >= 0 && panel.bottom <= innerHeight,
-            noOverflow: document.documentElement.scrollWidth <= innerWidth
-          };
-        }""")
-        self.assertGreater(bounds["forumHeight"], bounds["buttonHeight"] + 4)
-        self.assertTrue(bounds["separated"], bounds)
-        self.assertAlmostEqual(bounds["forumTop"], bounds["buttonTop"], delta=2, msg=bounds)
-        self.assertTrue(bounds["buttonsFit"], bounds)
-        self.assertTrue(bounds["panelFits"], bounds)
-        self.assertTrue(bounds["noOverflow"], bounds)
+        mobile_panel = page.locator("#attribution-panel")
+        expect(mobile_panel).to_be_visible()
+        bounds = mobile_panel.bounding_box()
+        self.assertGreaterEqual(bounds["x"], 0)
+        self.assertGreaterEqual(bounds["y"], 0)
+        self.assertLessEqual(bounds["x"] + bounds["width"], 320)
+        self.assertLessEqual(bounds["y"] + bounds["height"], 720)
+        page.get_by_role("button", name="Close credits").tap()
+        expect(mobile_panel).to_be_hidden()
 
     def test_homepage_seo_metadata_and_public_files(self):
         expect(self.page).to_have_title("Quest RPG - Browser Solo Prototype")
@@ -558,11 +683,11 @@ class SoloMovementTests(unittest.TestCase):
             "content",
             "Explore a browser-native solo prototype of Quest RPG, with Llirrem movement, local encounters and recovered combat rules.")
         expect(self.page.locator('link[rel="canonical"]')).to_have_attribute(
-            "href", "https://willjasen.github.io/quest-rpg/")
+            "href", "https://quest-rpg.netlify.app/")
         expect(self.page.locator('meta[property="og:type"]')).to_have_attribute(
             "content", "website")
         expect(self.page.locator('meta[property="og:url"]')).to_have_attribute(
-            "content", "https://willjasen.github.io/quest-rpg/")
+            "content", "https://quest-rpg.netlify.app/")
         expect(self.page.locator('meta[name="twitter:card"]')).to_have_attribute(
             "content", "summary")
 
@@ -571,13 +696,13 @@ class SoloMovementTests(unittest.TestCase):
             robots = response.read().decode("utf-8")
         self.assertIn("Allow /", robots)
         self.assertIn(
-            "Sitemap: https://willjasen.github.io/quest-rpg/sitemap.xml",
+            "Sitemap: https://quest-rpg.netlify.app/sitemap.xml",
             robots)
 
         with urllib.request.urlopen(f"{base}/sitemap.xml") as response:
             sitemap = response.read().decode("utf-8")
         self.assertIn(
-            "<loc>https://willjasen.github.io/quest-rpg/</loc>",
+            "<loc>https://quest-rpg.netlify.app/</loc>",
             sitemap)
 
     def test_homepage_is_solo_only(self):
@@ -645,6 +770,104 @@ class SoloMovementTests(unittest.TestCase):
         self.assertAlmostEqual(header["x"], world["x"], delta=1)
         self.assertAlmostEqual(header["width"], world["width"], delta=1)
 
+    def test_game_page_is_not_scrollable(self):
+        for width, height in ((1280, 720), (375, 720), (320, 480)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.evaluate("localStorage.clear()")
+                self.page.reload()
+                layout = self.page.evaluate("""() => ({
+                  horizontal: document.documentElement.scrollWidth > innerWidth,
+                  vertical: document.documentElement.scrollHeight > innerHeight,
+                  overflow: getComputedStyle(document.documentElement).overflow
+                })""")
+                self.assertFalse(layout["horizontal"], layout)
+                self.assertFalse(layout["vertical"], layout)
+                self.assertEqual(layout["overflow"], "hidden")
+
+                self.page.get_by_role("button", name="Play solo").click()
+                expect(self.page.locator("#world")).to_be_visible()
+                layout = self.page.evaluate("""() => ({
+                  horizontal: document.documentElement.scrollWidth > innerWidth,
+                  vertical: document.documentElement.scrollHeight > innerHeight,
+                  overflow: getComputedStyle(document.documentElement).overflow,
+                  map: document.querySelector("#map").getBoundingClientRect().toJSON()
+                })""")
+                self.assertFalse(layout["horizontal"], layout)
+                self.assertFalse(layout["vertical"], layout)
+                self.assertEqual(layout["overflow"], "hidden")
+                self.assertLessEqual(layout["map"]["right"], width)
+                self.assertLessEqual(layout["map"]["bottom"], height + 1)
+
+    def test_solo_viewport_uses_available_space_and_keeps_controls_usable(self):
+        for width, height, minimum_map_width in (
+                (1920, 1080, 1050), (1280, 720, 600), (1024, 768, 650),
+                (375, 720, 340), (320, 480, 140), (667, 375, 250),
+                (844, 390, 300)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.mouse.move(0, 0)
+                self.page.wait_for_function("""() => {
+                    const board = document.querySelector("#game-board");
+                    const map = document.querySelector("#map").getBoundingClientRect();
+                    const controls = document.querySelector("#game-controls");
+                    const gap = parseFloat(getComputedStyle(controls).marginTop);
+                    const available = Math.min(board.clientWidth,
+                        (board.clientHeight - controls.getBoundingClientRect().height - gap - 2) * 544 / 384 + 2);
+                    return Math.abs(map.width - available) < 2;
+                }""")
+                layout = self.page.evaluate("""() => {
+                    const rect = el => el.getBoundingClientRect();
+                    const map = document.querySelector("#map");
+                    const controls = [...document.querySelectorAll(
+                        "#map-controls button, #reset-save, .forum-link > .info-control > button, #forum-archive")];
+                    const fits = el => {
+                        const r = rect(el);
+                        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 &&
+                            r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
+                    };
+                    return {
+                        map: rect(map).toJSON(),
+                        stats: [...document.querySelectorAll("#stats dt, #stats dd")].every(fits),
+                        controls: controls.every(el => {
+                            const r = rect(el);
+                            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+                            return fits(el) && (hit === el || el.contains(hit));
+                        }),
+                        scroll: document.documentElement.scrollWidth > innerWidth ||
+                            document.documentElement.scrollHeight > innerHeight
+                    };
+                }""")
+                print(f"viewport {width}x{height}: map "
+                      f"{layout['map']['width']:.0f}x{layout['map']['height']:.0f}")
+                self.assertGreaterEqual(layout["map"]["width"], minimum_map_width, layout)
+                self.assertAlmostEqual((layout["map"]["width"] - 2) /
+                                       (layout["map"]["height"] - 2), 544 / 384, delta=.01)
+                self.assertTrue(layout["stats"], layout)
+                self.assertTrue(layout["controls"], layout)
+                self.assertFalse(layout["scroll"], layout)
+                self.page.mouse.wheel(0, 400)
+                self.page.evaluate("window.scrollTo(100, 100)")
+                self.assertEqual(self.page.evaluate("[scrollX, scrollY]"), [0, 0])
+                before = self.page.evaluate("[mapX, mapY]")
+                self.page.get_by_role("button", name="Move left").click()
+                self.assert_position(f"{before[0] - 1}, {before[1]}", "safe terrain")
+                self.page.locator("#map").click()
+                self.page.keyboard.press("ArrowRight")
+                self.assert_position(f"{before[0]}, {before[1]}", "safe terrain")
+                self.page.get_by_role("button", name="reset game", exact=True).click()
+                dialog = self.page.get_by_role("dialog", name="Reset saved game?")
+                expect(dialog).to_be_visible()
+                dialog.get_by_role("button", name="Cancel").click()
+                self.page.get_by_role("button", name="About", exact=True).click()
+                expect(self.page.locator("#about-panel")).to_be_visible()
+                self.page.keyboard.press("Escape")
+                self.page.reload()
+                expect(self.page.locator("#world")).to_be_visible()
+                self.assert_position(f"{before[0]}, {before[1]}", "safe terrain")
+                self.assertGreaterEqual(self.page.locator("#map").bounding_box()["width"],
+                                        minimum_map_width)
+
     def test_character_stats_groups_use_available_width_compactly(self):
         values = (
             "#stat-level", "#stat-hp-value", "#stat-mp-value", "#stat-xp",
@@ -653,9 +876,11 @@ class SoloMovementTests(unittest.TestCase):
             "#skill-dodge-value", "#skill-dodge-progress", "#skill-parry-value",
             "#skill-parry-progress",
         )
-        for width in (1280, 1024, 960, 959, 768, 375, 320):
+        for width, height in (
+                (1280, 900), (1024, 900), (960, 900), (959, 900),
+                (768, 900), (375, 900), (320, 900), (320, 480)):
             with self.subTest(width=width):
-                self.page.set_viewport_size({"width": width, "height": 900})
+                self.page.set_viewport_size({"width": width, "height": height})
                 for selector in values:
                     value = self.page.locator(selector)
                     expect(value).to_be_visible()
@@ -704,14 +929,17 @@ class SoloMovementTests(unittest.TestCase):
                 self.assertTrue(all(card["fits"] for group in layout["groups"]
                                     for card in group["cards"]), layout)
                 if width >= 1024:
-                    self.assertEqual(len({group["top"] for group in layout["groups"]}), 1, layout)
+                    self.assertEqual(len({group["top"] for group in layout["groups"]}), 3, layout)
                     for group in layout["groups"]:
                         self.assertEqual(len({card["top"] for card in group["cards"]}), 1, layout)
                         self.assertTrue(all(card["labelLines"] == 1 for card in group["cards"]), layout)
                 if width == 1280:
-                    self.assertLessEqual(layout["height"], 207.39, layout)
+                    self.assertLessEqual(self.page.locator("#stats").bounding_box()["width"],
+                                         240)
 
     def test_inventory_view_reports_unavailable_item_data(self):
+        expect(self.page.locator("#world #inventory")).to_have_count(0)
+        self.page.get_by_role("button", name="Assets", exact=True).click()
         inventory = self.page.locator("#inventory")
         expect(inventory.locator("ol")).not_to_be_visible()
         inventory.locator("summary").click()
@@ -1246,6 +1474,17 @@ class SoloMovementTests(unittest.TestCase):
         self.page.get_by_role("button", name="Move right").click()
         self.page.get_by_role("button", name="Move down").click()
         self.assert_position("97, 101", "safe terrain")
+
+    def test_pictured_chest_requires_both_position_and_tile(self):
+        self.page.evaluate("""() => {
+            mapX = viewX = 101; mapY = viewY = 90;
+            worldMap.tiles[91 * worldMap.width + 101] = 4;
+            drawMap(); updateEncounterButton();
+        }""")
+        self.page.keyboard.press("ArrowDown")
+        self.assert_position("101, 91", "safe terrain")
+        expect(self.page.locator("#solo-location")).not_to_be_visible()
+        expect(self.page.locator("#location-entry")).to_be_hidden()
 
     def test_defensive_skill_progress_increases_in_action_order_and_persists(self):
         self.move_to_encounter_terrain()

@@ -56,8 +56,10 @@ def page(title: str, body: str) -> bytes:
             '<meta name="robots" content="noindex">'
             f'<title>{escape(title)}</title>{THEME_TAG}'
             '<link rel="stylesheet" href="/forum/forum-preview.css"></head><body>'
-            '<nav aria-label="Archive navigation"><a href="/forum/">Forum home</a> '
-            '<a href="/forum/topics/">Browse saved topics</a> '
+            '<nav aria-label="Archive navigation"><div class="archive-nav-links">'
+            '<a href="/forum/">Forum home</a> '
+            '<a href="/forum/topics/">Browse saved topics</a></div>'
+            '<span class="archive-brand">Quest - Free Online RPG</span>'
             '<button type="button" id="theme-toggle">Theme</button></nav>'
             f'{body}</body></html>').encode('utf-8')
 
@@ -123,9 +125,8 @@ def build_files(boards: list[dict], posts: list[dict], forum_stats: dict) -> dic
                f'{forum_stats["topics"]:,} Topics by {forum_stats["members"]:,} Members.</p>'
                f'<p>{len(topics)} discussions with saved text from the Internet Archive. '
                'Some replies are missing. Posts belong to their original authors.</p></section>')
-    home = ('<main class="forum-layout"><ul class="breadcrumbs"><li>'
-            '<a href="/forum/">Quest - Free Online RPG</a></li></ul>'
-            '<section class="forum-category"><h1>Quest General</h1>'
+    home = ('<main class="forum-layout"><section class="forum-category">'
+            '<h1>Quest General</h1>'
             f'{"".join(rows)}</section>{summary}</main>'
             '<script type="module" src="/forum/reader.js"></script>')
     topic_catalog = defaultdict(list)
@@ -148,7 +149,7 @@ def build_files(boards: list[dict], posts: list[dict], forum_stats: dict) -> dic
         'index.html': page('Quest Online forum archive',
                            search_form() + home),
         'topics/index.html': page('Saved forum topics', search_form() +
-            '<main><h1>Matching posts</h1><p role="status"></p><ol id="results"></ol>'
+            '<main class="forum-layout"><h1>Matching posts</h1><p role="status"></p><ol id="results"></ol>'
             '<h2>Browse by board</h2>' + browse + '</main>'
             '<script type="module" src="/forum/search.js"></script>'),
         'posts.json': json.dumps(posts, ensure_ascii=False, separators=(',', ':')).encode('utf-8'),

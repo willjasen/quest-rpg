@@ -53,6 +53,17 @@ class ForumSearch(unittest.TestCase):
                     nav_box = nav.bounding_box()
                     button_box = theme_button.bounding_box()
                     self.assertLess(nav_box['x'] + nav_box['width'] - button_box['x'] - button_box['width'], 20)
+                    page.evaluate(
+                        "document.body.insertAdjacentHTML('beforeend', "
+                        "'<main class=\"forum-layout\"><article class=\"forum-board\">Llirrem Tavern</article>' + "
+                        "'<article class=\"forum-board\" id=\"bugs-board\">Bugs</article></main>')")
+                    self.assertEqual(page.locator('body').evaluate(
+                        '(el) => getComputedStyle(el).fontSize'), '16px')
+                    self.assertEqual(page.locator('#bugs-board').evaluate(
+                        '(el) => getComputedStyle(el).borderTopWidth'), '2px')
+                    self.assertEqual(page.locator('#bugs-board').evaluate(
+                        '(el) => getComputedStyle(el).borderTopStyle'), 'solid')
+                    page.locator('.forum-layout').evaluate('(el) => el.remove()')
                     self.assertEqual(page.locator('body').evaluate('(el) => getComputedStyle(el).backgroundColor'),
                                      'rgb(21, 27, 37)')
                     theme_button.click()

@@ -6,11 +6,11 @@
   <title>Quest RPG - Browser Solo Prototype</title>
   <meta name="description" content="Explore a browser-native solo prototype of Quest RPG, with Llirrem movement, local encounters and recovered combat rules.">
   <meta name="theme-color" content="#171a21">
-  <link rel="canonical" href="https://willjasen.github.io/quest-rpg/">
+  <link rel="canonical" href="https://quest-rpg.netlify.app/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Quest RPG - Browser Solo Prototype">
   <meta property="og:description" content="Explore Llirrem and play local Slime encounters in a browser-native solo Quest RPG prototype.">
-  <meta property="og:url" content="https://willjasen.github.io/quest-rpg/">
+  <meta property="og:url" content="https://quest-rpg.netlify.app/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Quest RPG - Browser Solo Prototype">
   <meta name="twitter:description" content="Explore Llirrem and play local Slime encounters in a browser-native solo Quest RPG prototype.">
@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer onerror="document.documentElement.classList.remove('restoring-save'); document.querySelector('#startup-status').textContent = 'Could not load the game. Reload to try again.'"></script>
 </head>
-<body>
+<body class="game-page">
   <main>
     <header>
       <p class="eyebrow">Quest RPG</p>
@@ -45,78 +45,6 @@
       </form>
       <button id="reset-save-home" type="button" hidden>reset game</button>
     </section>
-    <details id="monster-gallery" class="panel">
-      <summary>Monster portrait gallery</summary>
-      <p>Browse the 144 portraits from the original Quest Monster Pack, grouped by level.
-        Solo encounters currently use the supported Slime record only.</p>
-      <p id="monster-gallery-status" role="status">Loading portraits…</p>
-      <div id="monster-gallery-grid"></div>
-    </details>
-    <details id="client-art-gallery" class="panel">
-      <summary>Other Quest client artwork</summary>
-      <p>Browse 20 scene, interface and decorative images preserved in the Quest installer.
-        These are artwork previews; the original screens and interactions are not implemented.</p>
-      <p id="client-art-gallery-status" role="status">Loading artwork…</p>
-      <div id="client-art-gallery-grid" class="monster-gallery-grid"></div>
-    </details>
-    <details id="client-resources-gallery" class="panel">
-      <summary>Embedded bitmaps, maps and music</summary>
-      <p>Bitmap previews keep the client's numeric resource IDs because their game meanings
-        have not all been identified. Additional map and MIDI files are available to download;
-        they are not enabled as playable areas or browser music.</p>
-      <p id="client-resources-status" role="status">Loading client resources…</p>
-      <h3>Embedded bitmap resources</h3>
-      <div id="client-resources-grid" class="monster-gallery-grid"></div>
-      <h3>Additional map files</h3>
-      <ul id="client-map-files" class="client-resource-links"></ul>
-      <h3>MIDI tracks</h3>
-      <ul id="client-music-files" class="client-resource-links"></ul>
-    </details>
-    <div class="forum-link" hidden>
-      <div id="about-control" class="info-control">
-        <button id="about" type="button" aria-expanded="false" aria-controls="about-panel">
-          About
-        </button>
-        <section id="about-panel" class="info-panel" aria-labelledby="about-title" hidden>
-          <h2 id="about-title">About Quest RPG</h2>
-          <p>An unofficial browser-native solo prototype for researching and preserving
-            the historical Quest game.</p>
-          <p>Explore Llirrem, fight local Slime encounters and earn XP and gold.
-            No Quest server, account or password is required. Supported solo progress
-            is saved in this browser when storage is available, not across devices.</p>
-          <p>This is a work in progress, not a complete recreation of the original game.
-            Some rules are recovered from the client; others remain provisional.
-            Inventory, equipment, trading and spells are not implemented.</p>
-          <p>Solo play requires the bundled game assets. Forum Archive opens preserved
-            community pages in a new tab; Attribution explains credits and original rights.</p>
-          <button id="close-about" type="button">Close about</button>
-        </section>
-      </div>
-      <button id="forum-archive" type="button">
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-          <path d="M4 1.5h8.5V10H11V4.2L3.6 11.6l-1.1-1.1L9.9 3H4v-1.5ZM1.5 5H3v1.5H3v6h8V10H13v4H1.5V5Z"/>
-        </svg>
-        <span>Forum Archive</span>
-      </button>
-      <div id="attribution-control" class="info-control">
-        <button id="attribution" type="button" aria-expanded="false" aria-controls="attribution-panel">
-          Attribution
-        </button>
-        <section id="attribution-panel" class="info-panel" aria-labelledby="attribution-title" hidden>
-          <h2 id="attribution-title">Attribution &amp; credits</h2>
-          <p>Credit for the original Quest game belongs to its original authors, developers
-            and contributors, including the creators of its artwork, music and other assets.</p>
-          <p>Archived forum posts belong to their respective authors. Thanks to the Quest
-            community and the Internet Archive's Wayback Machine for preserving this history.</p>
-          <p>This is an unofficial, independent research, education and preservation project.
-            It is not affiliated with or endorsed by the original creators.</p>
-          <p><strong>I do not own the rights to Quest or its original assets.</strong>
-            All original rights remain with their respective rights holders. Attribution
-            does not grant a license or permission to redistribute these materials.</p>
-          <button id="close-attribution" type="button">Close credits</button>
-        </section>
-      </div>
-    </div>
     <section id="world" class="panel" hidden>
       <h2>Welcome, <span id="character"></span></h2>
       <section id="stats" class="character-stats" aria-label="Character statistics">
@@ -164,29 +92,19 @@
         </section>
         <p id="stats-fallback" hidden></p>
       </section>
-      <details id="inventory">
-        <summary>Inventory and equipment</summary>
-        <p>Item data is unavailable in solo play. The hash-verified archived Beta 4.4.1 client displayed five backpack positions; this does not establish a universal capacity or the contents of the positions.</p>
-        <ol aria-label="Backpack positions">
-          <li>Item data unavailable</li>
-          <li>Item data unavailable</li>
-          <li>Item data unavailable</li>
-          <li>Item data unavailable</li>
-          <li>Item data unavailable</li>
-        </ol>
-        <p>Equipment data, item actions and effects are not implemented.</p>
-      </details>
       <p id="sprite-status" role="status"></p>
-      <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
-      <div id="game-controls">
-        <div id="save-controls" aria-label="Solo save controls">
-          <button id="reset-save" type="button">reset game</button>
-        </div>
-        <div id="map-controls" hidden aria-label="Map controls">
-          <button type="button" data-direction="up" aria-label="Move up">↑</button>
-          <button type="button" data-direction="left" aria-label="Move left">←</button>
-          <button type="button" data-direction="down" aria-label="Move down">↓</button>
-          <button type="button" data-direction="right" aria-label="Move right">→</button>
+      <div id="game-board">
+        <canvas id="map" width="544" height="384" tabindex="0" aria-label="Llirrem map. Use arrow keys to explore." hidden></canvas>
+        <div id="game-controls">
+          <div id="save-controls" aria-label="Solo save controls">
+            <button id="reset-save" type="button">reset game</button>
+          </div>
+          <div id="map-controls" hidden aria-label="Map controls">
+            <button type="button" data-direction="up" aria-label="Move up">↑</button>
+            <button type="button" data-direction="left" aria-label="Move left">←</button>
+            <button type="button" data-direction="down" aria-label="Move down">↓</button>
+            <button type="button" data-direction="right" aria-label="Move right">→</button>
+          </div>
         </div>
       </div>
       <div id="location-entry" hidden>
@@ -195,6 +113,98 @@
         <p>Known entrances open named panels. Movement and encounters pause until return.</p>
       </div>
     </section>
+    <div class="forum-link" hidden>
+      <div id="about-control" class="info-control">
+        <button id="about" type="button" aria-expanded="false" aria-controls="about-panel">
+          About
+        </button>
+        <section id="about-panel" class="info-panel" aria-labelledby="about-title" hidden>
+          <h2 id="about-title">About Quest RPG</h2>
+          <p>An unofficial browser-native solo prototype for researching and preserving
+            the historical Quest game.</p>
+          <p>Explore Llirrem, fight local Slime encounters and earn XP and gold.
+            No Quest server, account or password is required. Supported solo progress
+            is saved in this browser when storage is available, not across devices.</p>
+          <p>This is a work in progress, not a complete recreation of the original game.
+            Some rules are recovered from the client; others remain provisional.
+            Inventory, equipment, trading and spells are not implemented.</p>
+          <p>Solo play requires the bundled game assets. Forum Archive opens preserved
+            community pages in a new tab; Attribution explains credits and original rights.</p>
+          <button id="close-about" type="button">Close about</button>
+        </section>
+      </div>
+      <div id="assets-control" class="info-control">
+        <button id="assets" type="button" aria-expanded="false" aria-controls="assets-panel">
+          Assets
+        </button>
+        <section id="assets-panel" class="info-panel" aria-label="Assets" hidden>
+          <details id="monster-gallery" class="asset-dropdown">
+            <summary>Monster portrait gallery</summary>
+            <p>Browse the 144 portraits from the original Quest Monster Pack, grouped by level.
+              Solo encounters currently use the supported Slime record only.</p>
+            <p id="monster-gallery-status" role="status">Loading portraits…</p>
+            <div id="monster-gallery-grid"></div>
+          </details>
+          <details id="inventory" class="asset-dropdown">
+            <summary>Inventory and equipment</summary>
+            <p>Item data is unavailable in solo play. The hash-verified archived Beta 4.4.1 client displayed five backpack positions; this does not establish a universal capacity or the contents of the positions.</p>
+            <ol aria-label="Backpack positions">
+              <li>Item data unavailable</li>
+              <li>Item data unavailable</li>
+              <li>Item data unavailable</li>
+              <li>Item data unavailable</li>
+              <li>Item data unavailable</li>
+            </ol>
+            <p>Equipment data, item actions and effects are not implemented.</p>
+          </details>
+          <details id="client-art-gallery" class="asset-dropdown">
+            <summary>Other Quest client artwork</summary>
+            <p>Browse 20 scene, interface and decorative images preserved in the Quest installer.
+              These are artwork previews; the original screens and interactions are not implemented.</p>
+            <p id="client-art-gallery-status" role="status">Loading artwork…</p>
+            <div id="client-art-gallery-grid" class="monster-gallery-grid"></div>
+          </details>
+          <details id="client-resources-gallery" class="asset-dropdown">
+            <summary>Embedded bitmaps, maps and music</summary>
+            <p>Bitmap previews keep the client's numeric resource IDs because their game meanings
+              have not all been identified. Additional map and MIDI files are available to download;
+              they are not enabled as playable areas or browser music.</p>
+            <p id="client-resources-status" role="status">Loading client resources…</p>
+            <h3>Embedded bitmap resources</h3>
+            <div id="client-resources-grid" class="monster-gallery-grid"></div>
+            <h3>Additional map files</h3>
+            <ul id="client-map-files" class="client-resource-links"></ul>
+            <h3>MIDI tracks</h3>
+            <ul id="client-music-files" class="client-resource-links"></ul>
+          </details>
+          <button id="close-assets" type="button">Close assets</button>
+        </section>
+      </div>
+      <div id="attribution-control" class="info-control">
+        <button id="attribution" type="button" aria-expanded="false" aria-controls="attribution-panel">
+          Attribution
+        </button>
+        <section id="attribution-panel" class="info-panel" aria-labelledby="attribution-title" hidden>
+          <h2 id="attribution-title">Attribution &amp; credits</h2>
+          <p>Credit for the original Quest game belongs to its original authors, developers
+            and contributors, including the creators of its artwork, music and other assets.</p>
+          <p>Archived forum posts belong to their respective authors. Thanks to the Quest
+            community and the Internet Archive's Wayback Machine for preserving this history.</p>
+          <p>This is an unofficial, independent research, education and preservation project.
+            It is not affiliated with or endorsed by the original creators.</p>
+          <p><strong>I do not own the rights to Quest or its original assets.</strong>
+            All original rights remain with their respective rights holders. Attribution
+            does not grant a license or permission to redistribute these materials.</p>
+          <button id="close-attribution" type="button">Close credits</button>
+        </section>
+      </div>
+      <button id="forum-archive" type="button">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M4 1.5h8.5V10H11V4.2L3.6 11.6l-1.1-1.1L9.9 3H4v-1.5ZM1.5 5H3v1.5H3v6h8V10H13v4H1.5V5Z"/>
+        </svg>
+        <span>Forum Archive</span>
+      </button>
+    </div>
     <dialog id="map-error" aria-labelledby="map-error-title" aria-describedby="map-error-message">
       <h2 id="map-error-title">Unable to start solo play</h2>
       <p id="map-error-message"></p>

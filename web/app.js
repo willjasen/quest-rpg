@@ -71,6 +71,10 @@ const soloRestartNearTownTarget = Object.freeze({
   y: -3036,
 });
 const soloLocations = {
+  chest: { name: "Chest", automatic: true,
+    description: "This chest screen is a provisional solo adaptation. Storage, items and gold transactions are not available.",
+    destination: "Solo chest screen", destinationKind: "service",
+    nativeExitTarget: null },
   mining: { name: "Mining", automatic: true,
     description: "The native entrance opens The Mines. Mining selection, timing and resource inventory are not implemented in solo play yet.",
     destination: "The Mines", destinationKind: "interior",
@@ -126,6 +130,24 @@ loadClientArtworkGallery();
 loadRemainingClientResources();
 const canvas = document.querySelector("#map");
 const context = canvas.getContext("2d");
+const gameBoard = document.querySelector("#game-board");
+const gameControls = document.querySelector("#game-controls");
+function fitGameBoard() {
+  if (canvas.hidden || gameBoard.clientHeight === 0) return;
+  const aspect = canvas.width / canvas.height;
+  const controlStyle = getComputedStyle(gameControls);
+  const gap = parseFloat(controlStyle.marginTop);
+  const wideHeight = gameBoard.clientHeight - parseFloat(controlStyle.minHeight) - gap;
+  const wideWidth = Math.min(gameBoard.clientWidth, wideHeight * aspect);
+  gameControls.classList.toggle("compact-controls", wideWidth < 480);
+  const height = gameBoard.clientHeight - gameControls.getBoundingClientRect().height - gap;
+  const width = Math.max(0, Math.floor(Math.min(gameBoard.clientWidth, (height - 2) * aspect + 2)));
+  canvas.style.width = `${width}px`;
+  gameControls.style.width = `${width}px`;
+}
+const gameBoardObserver = new ResizeObserver(fitGameBoard);
+gameBoardObserver.observe(gameBoard);
+gameBoardObserver.observe(gameControls);
 const locationDialog = document.querySelector("#solo-location");
 const armoryPanel = document.querySelector("#armory");
 const armoryCategory = document.querySelector("#armory-category");
@@ -795,8 +817,25 @@ function setupInfoPopup(id) {
   let pinned = false;
   let hovered = false;
 
+  function positionPanel() {
+    if (panel.hidden) return;
+    const rect = button.getBoundingClientRect();
+    const margin = 8;
+    const above = Math.max(0, Math.min(window.innerHeight, rect.top) - margin);
+    const below = Math.max(0, window.innerHeight - Math.max(0, rect.bottom) - margin);
+    const placeBelow = below >= above;
+    panel.style.maxHeight = `${Math.min(window.innerHeight * 0.6, placeBelow ? below : above)}px`;
+    panel.style.top = placeBelow ? `${Math.max(0, rect.bottom)}px` : "auto";
+    panel.style.bottom = placeBelow ? "auto" : `${Math.max(0, window.innerHeight - rect.top)}px`;
+    const width = panel.getBoundingClientRect().width;
+    const left = id === "about" ? rect.left :
+      id === "assets" ? (rect.left + rect.right - width) / 2 : rect.right - width;
+    panel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - width))}px`;
+  }
+
   function show() {
     panel.hidden = false;
+    positionPanel();
     button.setAttribute("aria-expanded", "true");
   }
 
@@ -837,9 +876,12 @@ function setupInfoPopup(id) {
       hide();
     }
   });
+  window.addEventListener("resize", positionPanel);
+  window.addEventListener("scroll", positionPanel);
 }
 
 setupInfoPopup("about");
+setupInfoPopup("assets");
 setupInfoPopup("attribution");
 
 const directions = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -1015,6 +1057,7 @@ function soloEncounterTerrainReady() {
 function currentSoloLocation() {
   if (playMode !== "solo" || !worldMap) return null;
   const tile = worldMap.tiles[mapY * worldMap.width + mapX];
+  if (mapX === 101 && mapY === 91 && tile === 23) return soloLocations.chest;
   return soloLocations[soloLocationTiles.get(tile)] || null;
 }
 

@@ -1,5 +1,26 @@
 # Runbooks
 
+- [Expand the solo game viewport](2026-12-19-expand-game-viewport.md) — Fill available play space proportionally without clipping controls or enabling game-page scrolling.
+
+- [Game page fixed viewport](2026-12-19-game-page-fixed-viewport.md) — Scope fixed, non-scrollable layout to the solo game page while preserving forum scrolling.
+- [Bottom navigation popup CI](2026-12-19-bottom-navigation-popup-ci.md) — Preserve popup positioning coverage after the navigation moved to the page bottom.
+- [Move homepage buttons below the arrows](2026-12-19-move-homepage-buttons-below-arrows.md) — Keep About, Assets, Attribution and Forum Archive after the map controls during solo play.
+- [Chest dispatcher RetDec cross-check](2026-12-19-chest-retdec-cross-check.md) — Compare the chest tile branch with assembly and document a misleading RetDec predicate.
+- [Provisional blue chest screen](2026-12-19-blue-chest-screen.md) — Match the reported chest to the bundled map and open a limited solo screen without inventing storage.
+- [Limit Playwright to browser test inputs](2026-12-19-playwright-input-paths.md) — Skip workflow-only changes while retaining browser, test, fixture, script and dependency coverage.
+- [Restrict Playwright to feature branch pull requests](2026-12-19-playwright-feature-branches.md) — Run browser validation against pull request heads, never pushes or merges to main.
+- [Move inventory and equipment under Assets](2026-12-19-inventory-assets-panel.md) — Place the solo inventory notice in the Assets menu instead of below character stats.
+- [Fix forum navigation CI overlap](2026-12-19-forum-navigation-ci-fix.md) — Reserve space for navigation links and the centered title across font metrics.
+- [Sync the centered forum title branch with main](2026-12-19-center-forum-title-base-sync.md) — Merge the latest base while preserving the navigation layout and forum topic dividers.
+- [Center the forum title in navigation](2026-12-19-center-forum-title-navigation.md) — Move the forum title into a centered, responsive navigation slot and verify it with Playwright.
+- [Keep header pop-ups in the viewport](2026-12-19-header-popup-viewport.md) — Prevent About, Assets and Attribution panels from clipping during solo play.
+- [Topic post dividers](2026-12-19-topic-post-dividers.md) — Separate consecutive posts on saved forum topic pages with a theme-aware divider.
+- [Narrow the forum index](2026-12-19-narrow-forum-index.md) — Align and constrain the forum index layout across desktop and mobile.
+- [Forum Info Center section](2026-12-19-forum-info-center-section.md) — Give the forum Info Center a distinct, responsive, theme-aware card beneath the board list.
+- [Forum Playwright main sync](2026-12-19-forum-playwright-main-sync.md) — Sync the forum test with the Wayback generator and verify the current workflow.
+- [Fix forum title Playwright assertion](2026-12-19-fix-forum-title-playwright.md) — Record the earlier static forum title and navigation fix, superseded by the Wayback generator.
+- [Forum text size and section dividers](2026-12-19-forum-text-size-dividers.md) — Reduce oversized forum typography and separate consecutive board sections.
+- [Restore Attribution navigation](2026-12-19-restore-attribution-navigation.md) — Restore the credits button and cover all four homepage navigation controls.
 - [F06 inventory and equipment recovery](2026-12-19-f06-inventory-recovery.md) — Trace item and equipment behavior before implementing browser inventory.
 - [Monster portrait and client artwork galleries](2026-12-19-monster-portrait-gallery.md) — Include the 144-image Monster Pack and 20 standalone installer illustrations in the browser galleries and static package.
 - [Remaining verified client assets](2026-12-19-remaining-client-assets.md) — Package 238 embedded bitmaps, five map downloads and eight MIDI downloads while keeping gameplay/audio support unchanged.
@@ -56,7 +77,7 @@
 - [F07 native Armory category panel](2026-12-19-f07-native-armory-panel.md) — Sync main, directly validate bounded Ghidra exporters, and expose recovered categories while unsupported trading stays disabled.
 - [F07 RetDec cross-check](2026-12-19-f07-retdec-cross-check.md) — Independently cross-check bounded F07 client routines in RetDec against exact-hash Ghidra exports and assembly.
 - [F07 Armory transaction decompilation](2026-12-19-f07-armory-decompilation.md) — Record bounded Ghidra findings for stock/detail dispatch, optimistic purchases, sale-offer acceptance and unresolved transaction completion.
-- [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Create an issue for each failed Playwright run attempt on main.
+- [Playwright failure issues](2026-12-19-playwright-failure-issues.md) — Record the original main-push failure reporting setup, superseded by pull-request reporting.
 - [Issue 80 coordinate contract](2026-12-19-issue-80-coordinate-contract.md) — State the symbolic native probe formula, numeric and runtime gaps, and browser map-edge boundary.
 - [Armory pricing and proceeds boundary](2026-12-19-armory-pricing-boundary.md) — Identify server-owned price and quote gaps, numeric contract questions, and the trading implementation gate for issue #83.
 - [Refine forum theme control](2026-12-19-forum-theme-control.md) — Place the archive theme toggle at the navigation's top right, remove mojibake separators, and default to system appearance with persistent Light/Dark overrides.
@@ -66,9 +87,10 @@
 - [Run Playwright Actions on pull requests](2026-12-19-playwright-actions-on-pull-requests.md) — Run browser validation on pull request updates and report same-repository failures before merge.
 - [Static forum package](2026-12-19-static-forum-package.md) — Bundle saved forum pages and DocFind for the static solo site, including the live port 8083 repair.
 - [Netlify deployment readiness](2026-12-19-netlify-deployment-readiness.md) — Correct the publish-directory configuration and track missing authorized build inputs and site verification.
+- [Issue #105 Netlify hostname verification](2026-12-19-issue-105-netlify-hostname.md) — Confirm the production hostname and align homepage and crawler metadata.
 - [Netlify web-only deploys](2026-12-19-netlify-web-only-deploys.md) — Skip Git builds without `web/` changes and document the comparison and trigger limitations.
 - [Fix Playwright runner](2026-12-19-fix-playwright-runner.md) — Pin the browser workflow to a supported Ubuntu image after the `ubuntu-latest` upgrade.
-- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Run the complete browser suite on relevant pushes to main and skip documentation-only changes.
+- [Playwright GitHub Action](2026-12-19-playwright-github-action.md) — Record the original main-push browser suite, superseded by pull-request validation.
 - [Simple forum archive styling](2026-12-19-simple-forum-styling.md) — Add a local stylesheet to saved pages and verify it in Chromium.
 - [Solo-only browser mode](2026-12-19-solo-only-browser-mode.md) — Remove the connected-play section and account/server controls from the web prototype.
 - [GitHub issue tracking guidance](2026-12-19-github-issue-tracking-guidance.md) — Require a GitHub issue for each feature or bug fix, reusing an existing issue when available.
