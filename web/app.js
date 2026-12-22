@@ -140,7 +140,9 @@ function applyBattleEffectCounter(counters, field, value) {
 // Called only after an eventual scheduler readiness check. Native order gives
 // the first positive counter priority over the every-third-iteration counter.
 function tickBattleEffectCounters(counters, localIteration) {
-  if (!Number.isInteger(localIteration)) throw new RangeError("Invalid scheduler iteration");
+  if (!Number.isSafeInteger(localIteration) || localIteration < 1) {
+    throw new RangeError("Invalid scheduler iteration");
+  }
   if (counters.attackRecordDelay > 0) {
     counters.attackRecordDelay -= 1;
     return true;

@@ -1288,11 +1288,14 @@ class SoloMovementTests(unittest.TestCase):
             const third = tickBattleEffectCounters(counters, 5);
             const fourth = tickBattleEffectCounters(counters, 6);
             const fifth = tickBattleEffectCounters(counters, 9);
-            return { first, second, third, fourth, fifth, counters };
+            let rejectsZero = false;
+            try { tickBattleEffectCounters(counters, 0); }
+            catch (error) { rejectsZero = error instanceof RangeError; }
+            return { first, second, third, fourth, fifth, rejectsZero, counters };
         }""")
         self.assertEqual(result, {
             "first": True, "second": True, "third": False,
-            "fourth": True, "fifth": True,
+            "fourth": True, "fifth": True, "rejectsZero": True,
             "counters": {"attackRecordDelay": 0, "secondaryDelay": 0},
         })
         self.page.get_by_role("button", name="Move right").click()
