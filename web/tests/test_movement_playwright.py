@@ -432,6 +432,7 @@ class SoloMovementTests(unittest.TestCase):
         button.focus()
         self.page.keyboard.press("Tab")
         self.page.keyboard.press("Tab")
+        self.page.keyboard.press("Tab")
         expect(panel).to_be_hidden()
 
     def test_header_popups_stay_in_viewport_during_solo_play(self):
